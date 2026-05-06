@@ -86,7 +86,12 @@ class SignInScreen extends StatelessWidget {
                         top: MediaQuery.of(context).padding.top + 12,
                         left: 16,
                         child: GestureDetector(
-                          onTap: () => Get.back(),
+                          onTap: () {
+                            // Only go back if there's a previous route
+                            if (Navigator.canPop(context)) {
+                              Get.back();
+                            }
+                          },
                           child: Container(
                             width: 38,
                             height: 38,

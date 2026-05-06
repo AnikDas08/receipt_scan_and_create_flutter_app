@@ -20,112 +20,289 @@ class _VerifyUserState extends State<VerifyUser> {
 
   @override
   void initState() {
-    SignUpController.instance.startTimer();
     super.initState();
+    // Initialize controller if not already initialized
+    try {
+      final controller = SignUpController.instance;
+      controller.startTimer();
+    } catch (e) {
+      // If controller is not found, initialize it
+      Get.put(SignUpController());
+      SignUpController.instance.startTimer();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      /// App Bar Section starts here
-      appBar: AppBar(
-        title: const CommonText(
-          text: AppString.otpVerify,
-          fontWeight: .w700,
-          fontSize: 24,
-        ),
-      ),
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
 
-      /// Body Section starts here
+    return Scaffold(
       body: GetBuilder<SignUpController>(
         builder: (controller) {
+          // Parse "MM:SS" from controller.time
+          final timeParts = controller.time.split(':');
+          final minutes = timeParts.isNotEmpty ? timeParts[0] : '00';
+          final seconds = timeParts.length > 1 ? timeParts[1] : '00';
+          final isExpired = controller.time == '00:00';
+
           return SingleChildScrollView(
-            padding: .symmetric(vertical: 24.h, horizontal: 20.w),
             child: Form(
               key: _formKey,
               child: Column(
-                children: [
-                  /// instruction how to get OTP
-                  Center(
-                    child: CommonText(
-                      text:
-                          '${AppString.codeHasBeenSendTo} ${controller.emailController.text}',
-                      fontSize: 18,
-                      top: 100,
-                      bottom: 60,
-                      maxLines: 3,
-                    ),
-                  ),
-
-                  /// OTP Filed here
-                  Flexible(
-                    flex: 0,
-                    child: PinCodeTextField(
-                      controller: controller.otpController,
-                      autoDisposeControllers: false,
-                      cursorColor: AppColors.black,
-                      appContext: (context),
-                      autoFocus: true,
-                      pinTheme: PinTheme(
-                        shape: PinCodeFieldShape.box,
-                        borderRadius: BorderRadius.circular(16.r),
-                        fieldHeight: 60.h,
-                        fieldWidth: 60.w,
-                        activeFillColor: AppColors.transparent,
-                        selectedFillColor: AppColors.transparent,
-                        inactiveFillColor: AppColors.transparent,
-                        borderWidth: 0.5.w,
-                        selectedColor: AppColors.primaryColor,
-                        activeColor: AppColors.primaryColor,
-                        inactiveColor: AppColors.black,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                // ✅ Blue header
+                Container(
+                  color: AppColors.primaryColor,
+                  height: screenHeight * 0.38,
+                  width: double.infinity,
+                  child: Stack(
+                    children: [
+                      // Back button
+                      Positioned(
+                        top: MediaQuery.of(context).padding.top + 12,
+                        left: 16,
+                        child: GestureDetector(
+                          onTap: () => Get.back(),
+                          child: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: Colors.transparent,
+                              borderRadius: BorderRadius.circular(100),
+                              border: Border.all(
+                                color: const Color(0xFFAFACAC),
+                                width: 1,
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                          ),
+                        ),
                       ),
-                      length: 6,
-                      keyboardType: TextInputType.number,
-                      autovalidateMode: AutovalidateMode.onUnfocus,
-                      enableActiveFill: true,
-                      validator: (value) {
-                        if (value != null && value.length == 6) {
-                          return null;
-                        } else {
-                          return AppString.otpIsInValid;
-                        }
-                      },
+
+                      // Logo + title + subtitle
+                      Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/images/rizipt_image_white_icon.png',
+                              width: 91,
+                              height: 62,
+                            ),
+                            const SizedBox(height: 12),
+                            const CommonText(
+                              text: "OTP Verification",
+                              fontSize: 24,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(height: 6),
+                            const CommonText(
+                              text: "Check your email to see the verification code",
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              color: Color(0xffDADADA),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // ✅ Floating white card with OTP fields
+                Transform.translate(
+                  offset: const Offset(0, -40),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Container(
+                      width: screenWidth - 32,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 20, horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const CommonText(
+                            text: "OTP code",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.textColor,
+                            bottom: 14,
+                          ),
+
+                          // ✅ 4-box OTP field (screenshot shows 4 digits)
+                          PinCodeTextField(
+                            controller: controller.otpController,
+                            cursorColor: AppColors.black,
+                            appContext: context,
+                            autoFocus: true,
+                            pinTheme: PinTheme(
+                              shape: PinCodeFieldShape.box,
+                              borderRadius: BorderRadius.circular(12.r),
+                              fieldHeight: 60.h,
+                              fieldWidth: 60.w,
+                              activeFillColor: const Color(0xFFE6F3FA),
+                              selectedFillColor: const Color(0xFFE6F3FA),
+                              inactiveFillColor: const Color(0xFFE6F3FA),
+                              borderWidth: 0,
+                              selectedColor: Colors.transparent,
+                              activeColor: Colors.transparent,
+                              inactiveColor: Colors.transparent,
+                            ),
+                            length: 4,
+                            keyboardType: TextInputType.number,
+                            autovalidateMode: AutovalidateMode.onUnfocus,
+                            enableActiveFill: true,
+                            textStyle: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                            validator: (value) {
+                              if (value != null && value.length == 4) {
+                                return null;
+                              }
+                              return AppString.otpIsInValid;
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                ),
 
-                  /// Resent OTP or show Timer
-                  GestureDetector(
-                    onTap: controller.time == '00:00'
-                        ? () {
-                            controller.startTimer();
-                            controller.signUpUser();
-                          }
-                        : () {},
-                    child: CommonText(
-                      text: controller.time == '00:00'
-                          ? AppString.resendCode
-                          : '${AppString.resendCodeIn} ${controller.time} ${AppString.minute}',
-                      top: 60,
-                      bottom: 100,
-                      fontSize: 18,
-                    ),
+                // ✅ "Don't receive the code?" + timer boxes + Resend — outside card
+                Transform.translate(
+                  offset: const Offset(0, -24),
+                  child: Column(
+                    children: [
+                      const CommonText(
+                        text: "Don't receive the code?",
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.textColor,
+                        bottom: 12,
+                      ),
+
+                      // Timer row: Show timer when active, resend text when expired
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (isExpired) ...[
+                            // Show only resend text when timer is 0
+                            GestureDetector(
+                              onTap: () {
+                                controller.startTimer();
+                                controller.signUpUser();
+                              },
+                              child: CommonText(
+                                text: "Resend",
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primaryColor,
+                              ),
+                            ),
+                          ] else ...[
+                            // Show timer boxes when timer is counting down
+                            _TimerBox(value: minutes, label: "minutes"),
+                            const SizedBox(width: 8),
+                            _TimerBox(value: seconds, label: "seconds"),
+                            const SizedBox(width: 12),
+                            // Disabled resend text
+                            CommonText(
+                              text: "Resend",
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.grey,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
+                ),
 
-                  ///  Submit Button here
-                  CommonButton(
-                    titleText: AppString.verify,
+                const SizedBox(height: 40),
+
+                // ✅ Reset Password button at the bottom
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                  child: CommonButton(
+                    titleText: "Reset Password",
                     isLoading: controller.isLoadingVerify,
+                    isGradient: true,
+                    gradientColors: AppColors.buttonGradient,
                     onTap: () {
                       if (_formKey.currentState!.validate()) {
                         controller.verifyOtp();
                       }
                     },
                   ),
-                ],
+                ),
+              ],
               ),
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+// ✅ Reusable timer box widget matching the screenshot style
+class _TimerBox extends StatelessWidget {
+  final String value;
+  final String label;
+
+  const _TimerBox({required this.value, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F0FE),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Colors.black87,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w400,
+              color: Colors.black54,
+            ),
+          ),
+        ],
       ),
     );
   }

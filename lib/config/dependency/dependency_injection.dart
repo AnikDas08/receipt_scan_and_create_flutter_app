@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/features/user/home/presentation/controller/offer_details_controller.dart';
+import 'package:rizipt_receipt_app/features/user/home/presentation/controller/offer_redeemt_controller.dart';
 
 import '../../features/common/auth/change_password/presentation/controller/change_password_controller.dart';
 import '../../features/common/auth/forgot password/presentation/controller/forget_password_controller.dart';
@@ -11,6 +13,7 @@ import '../../features/profile/presentation/controller/profile_controller.dart';
 import '../../features/setting/presentation/controller/privacy_policy_controller.dart';
 import '../../features/setting/presentation/controller/setting_controller.dart';
 import '../../features/setting/presentation/controller/terms_of_services_controller.dart';
+import '../../features/user/home/presentation/controller/user_home_controller.dart';
 
 class DependencyInjection extends Bindings {
   @override
@@ -19,6 +22,7 @@ class DependencyInjection extends Bindings {
     Get.lazyPut(() => SignInController(), fenix: true);
     Get.lazyPut(() => ForgetPasswordController(), fenix: true);
     Get.lazyPut(() => ChangePasswordController(), fenix: true);
+    Get.lazyPut(() => HomeController(), fenix: true);
     Get.lazyPut(() => NotificationsController(), fenix: true);
     Get.lazyPut(() => ChatController(), fenix: true);
     Get.lazyPut(() => MessageController(), fenix: true);
@@ -26,5 +30,7 @@ class DependencyInjection extends Bindings {
     Get.lazyPut(() => SettingController(), fenix: true);
     Get.lazyPut(() => PrivacyPolicyController(), fenix: true);
     Get.lazyPut(() => TermsOfServicesController(), fenix: true);
+    Get.lazyPut(() => OfferDetailController(), fenix: true);
+    Get.lazyPut(() => OfferRedeemedController(), fenix: true);
   }
 }

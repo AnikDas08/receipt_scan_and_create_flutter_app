@@ -79,6 +79,7 @@ class SignUpController extends GetxController {
   /// Sign up user API call
   Future<void> signUpUser() async {
     Get.toNamed(AppRoutes.verifyUser);
+    return;
     try {
       _setLoading(true);
 
@@ -161,13 +162,13 @@ class SignUpController extends GetxController {
   @override
   void onClose() {
     _timer?.cancel();
-    nameController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
-    numberController.dispose();
-    locationController.dispose();
-    otpController.dispose();
+    // nameController.dispose();
+    // emailController.dispose();
+    // passwordController.dispose();
+    // confirmPasswordController.dispose();
+    // numberController.dispose();
+    // locationController.dispose();
+    //otpController.dispose();
     super.onClose();
   }
 }

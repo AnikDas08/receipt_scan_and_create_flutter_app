@@ -36,7 +36,7 @@ class CommonText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: .only(
+      padding: EdgeInsets.only(
         left: left.w,
         right: right.w,
         top: top.h,

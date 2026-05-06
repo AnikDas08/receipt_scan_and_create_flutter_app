@@ -5,6 +5,7 @@ import '../../../../../../config/api/api_end_point.dart';
 import '../../../../../../services/api/api_client.dart';
 import '../../../../../../services/api/api_service.dart';
 import '../../../../../../utils/app_snackbar.dart';
+import '../widget/success_popup.dart';
 
 class ChangePasswordController extends GetxController {
   bool isLoading = false;
@@ -17,7 +18,10 @@ class ChangePasswordController extends GetxController {
 
   ///  change password function
   Future<void> changePasswordRepo() async {
-    Get.back();
+    // Show success popup for demo
+    _showSuccessPopup();
+    return;
+    
     isLoading = true;
     update();
     final Map<String, String> body = {
@@ -30,16 +34,11 @@ class ChangePasswordController extends GetxController {
     );
 
     if (response.statusCode == 200) {
-      AppSnackbar.success(
-        title: response.statusCode.toString(),
-        message: response.message,
-      );
-
       currentPasswordController.clear();
       newPasswordController.clear();
       confirmPasswordController.clear();
-
-      Get.back();
+      
+      _showSuccessPopup();
     } else {
       Get.snackbar(response.statusCode.toString(), response.message);
     }
@@ -47,12 +46,20 @@ class ChangePasswordController extends GetxController {
     update();
   }
 
+  /// Show success popup
+  void _showSuccessPopup() {
+    Get.dialog(
+      const SuccessPopup(),
+      barrierDismissible: false,
+    );
+  }
+
   /// dispose Controller
   @override
   void dispose() {
-    currentPasswordController.dispose();
-    newPasswordController.dispose();
-    confirmPasswordController.dispose();
+    // currentPasswordController.dispose();
+    // newPasswordController.dispose();
+    // confirmPasswordController.dispose();
     super.dispose();
   }
 }

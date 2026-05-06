@@ -26,6 +26,14 @@ Future<void> init() async {
       SystemChrome.setPreferredOrientations([.portraitUp, .portraitDown]),
       LocalStorage.init(),
     ]);
+    
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+    );
 
     Future.delayed(const Duration(milliseconds: 300), () {
       SocketService.connect();

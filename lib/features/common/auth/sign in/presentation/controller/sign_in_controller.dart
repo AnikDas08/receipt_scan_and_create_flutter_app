@@ -34,8 +34,8 @@ class SignInController extends GetxController {
       isLoading = true;
       update();
 
-      Get.toNamed(AppRoutes.profile);
-
+      Get.toNamed(AppRoutes.homeNav);
+      return;
       final Map<String, String> body = {
         'email': emailController.text.trim(),
         'password': passwordController.text.trim(),
@@ -54,7 +54,7 @@ class SignInController extends GetxController {
         passwordController.clear();
 
         /// navigate
-        Get.offAllNamed(AppRoutes.profile);
+        Get.offAllNamed(AppRoutes.homeNav);
       } else {
         AppSnackbar.error(
           title: response.statusCode.toString(),
@@ -68,11 +68,17 @@ class SignInController extends GetxController {
       update();
     }
   }
+  @override
+  void dispose() {
+    // emailController.dispose();
+    // passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   void onClose() {
-    emailController.dispose();
-    passwordController.dispose();
+    // emailController.dispose();
+    // passwordController.dispose();
     super.onClose();
   }
 }

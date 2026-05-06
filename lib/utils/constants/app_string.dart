@@ -74,4 +74,12 @@ class AppString {
   static const String thePasswordDoesNotMatch = 'The password does not match';
   static const String startServer = 'Please, start the Server';
   static const String unknownError = 'Unknown Error';
+
+  // Home Screen
+  static const String welcomeBack = 'Welcome back,';
+  static const String totalManaged = 'Total Managed';
+  static const String receiptsThisWeek = 'receipts this week';
+  static const String curatedOffers = 'Curated Offers';
+  static const String viewAll = 'View All >';
+  static const String recentArchives = 'Recent Archives';
 }

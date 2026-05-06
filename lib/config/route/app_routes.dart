@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/features/user/home/presentation/screen/user_home_screen.dart';
 import '../../features/common/auth/change_password/presentation/screen/change_password_screen.dart';
 import '../../features/common/auth/forgot password/presentation/screen/create_password.dart';
 import '../../features/common/auth/forgot password/presentation/screen/forgot_password.dart';
@@ -6,6 +7,7 @@ import '../../features/common/auth/forgot password/presentation/screen/verify_sc
 import '../../features/common/auth/sign in/presentation/screen/sign_in_screen.dart';
 import '../../features/common/auth/sign up/presentation/screen/sign_up_screen.dart';
 import '../../features/common/auth/sign up/presentation/screen/verify_user.dart';
+import '../../features/common/nav_bar/nav_bar.dart';
 import '../../features/common/onboarding_screen/screen/onboarding_screen.dart';
 import '../../features/common/role_selection/screen/role_selection_screen.dart';
 import '../../features/common/splash/splash_screen.dart';
@@ -38,6 +40,8 @@ class AppRoutes {
   static const String privacyPolicy = '/privacy_policy_screen.dart';
   static const String termsOfServices = '/terms_of_services_screen.dart';
   static const String setting = '/setting_screen.dart';
+  static const String homeNav = '/home_nav.dart';
+  static const String homeScreen = '/homeScreen';
 
   static List<GetPage<String>> routes = [
     GetPage(name: splash, page: () => const SplashScreen()),
@@ -58,5 +62,7 @@ class AppRoutes {
     GetPage(name: privacyPolicy, page: () => const PrivacyPolicyScreen()),
     GetPage(name: termsOfServices, page: () => const TermsOfServicesScreen()),
     GetPage(name: setting, page: () => const SettingScreen()),
+    GetPage(name: homeNav, page: () => HomeNavScreen()),
+    GetPage(name: homeScreen, page: () => HomeScreen()),
   ];
 }
