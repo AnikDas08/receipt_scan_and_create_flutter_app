@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/features/user/profile/presentation/controller/user_profile_controller.dart';
+import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/user_profile_screen.dart';
+import 'package:rizipt_receipt_app/features/user/receipt/presentation/screen/rezipt_screen.dart';
 import '../../../utils/constants/app_colors.dart';
 import 'home_nav_controller.dart';
 import '../../user/home/presentation/screen/user_home_screen.dart';
@@ -12,7 +15,7 @@ class HomeNavScreen extends StatelessWidget {
   final List<Map<String, dynamic>> _navItems = [
     {"icon": Icons.home, "label": "Home"},
     {"icon": Icons.camera_alt, "label": "Camera"},
-    {"icon": Icons.folder, "label": "File"},
+    {"icon": Icons.folder, "label": "Receipts"},
     {"icon": Icons.person, "label": "Profile"},
   ];
 
@@ -107,23 +110,9 @@ class HomeNavScreen extends StatelessWidget {
       case 1:
         return const CameraScreen();
       case 2:
-        return Container(
-          child: Center(
-            child: Text(
-              'File Tab',
-              style: TextStyle(fontSize: 24),
-            ),
-          ),
-        );
+        return const ReceiptScreen();
       case 3:
-        return Container(
-          child: Center(
-            child: Text(
-              'Profile Tab',
-              style: TextStyle(fontSize: 24),
-            ),
-          ),
-        );
+        return const UserProfileScreen();
       default:
         return Container(
           child: Center(

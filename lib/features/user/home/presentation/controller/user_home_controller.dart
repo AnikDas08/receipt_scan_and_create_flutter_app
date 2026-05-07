@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../camera/presentation/screens/details_screen.dart';
 import '../screen/viewall_curatedscreen.dart';
 
 class CuratedOffer {
@@ -119,7 +120,7 @@ class HomeController extends GetxController {
   }
 
   void onArchiveTap(RecentArchive archive) {
-    // navigate to archive detail
+    Get.to(() => ScannedDetailsScreen());
   }
 
   @override

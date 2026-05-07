@@ -8,7 +8,6 @@ import '../../../../../component/text/common_text.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
 import '../../../home/presentation/widget/recent_archeive_card.dart';
 
-
 class CameraScreen extends StatelessWidget {
   const CameraScreen({super.key});
 
@@ -20,12 +19,12 @@ class CameraScreen extends StatelessWidget {
         init: CameraControllerHere(),
         builder: (controller) {
           return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
 
-                // ✅ Blue gradient container — ONLY logo, notification,
-                //    title, subtitle. Nothing else.
+                // ── Blue gradient header ──────────────────────────────────
                 Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
@@ -46,7 +45,6 @@ class CameraScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         SizedBox(height: 12.h),
 
                         // Logo + notification row
@@ -55,7 +53,7 @@ class CameraScreen extends StatelessWidget {
                             SizedBox(width: 10.w),
                             CommonImage(
                               imageSrc:
-                              "assets/images/rizipt_image_white_icon.png",
+                              'assets/images/rizipt_image_white_icon.png',
                               height: 42,
                               width: 68,
                             ),
@@ -81,9 +79,8 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 20.h),
 
-                        // Title
                         CommonText(
-                          text: "Upload Receipt",
+                          text: 'Upload Receipt',
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
                           color: AppColors.white,
@@ -91,10 +88,9 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 4.h),
 
-                        // Subtitle
                         CommonText(
                           text:
-                          "Choose a method to curate your digital expenses.",
+                          'Choose a method to curate your digital expenses.',
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
                           color: AppColors.white,
@@ -106,15 +102,16 @@ class CameraScreen extends StatelessWidget {
                   ),
                 ),
 
-                // ✅ Camera Capture card — OUTSIDE the blue container
+                // ── Camera Capture Card ───────────────────────────────────
                 Padding(
                   padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
                   child: Container(
                     width: double.infinity,
                     padding: EdgeInsets.all(20.w),
                     decoration: BoxDecoration(
-                      color: Color(0xff00D2FB).withOpacity(0.2),
+                      color: const Color(0xff00D2FB).withOpacity(0.2),
                       borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(color: Colors.white, width: 1),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.06),
@@ -127,13 +124,14 @@ class CameraScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
 
-                        // Blue camera icon circle
+                        // Camera icon
                         Container(
                           width: 52.w,
                           height: 52.h,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primaryColor,
+                          decoration: BoxDecoration(
+                            color: const Color(0xff00D2FB),
                             shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 1),
                           ),
                           child: const Icon(
                             Icons.camera_alt_outlined,
@@ -145,7 +143,7 @@ class CameraScreen extends StatelessWidget {
                         SizedBox(height: 12.h),
 
                         CommonText(
-                          text: "Camera Capture",
+                          text: 'Camera Capture',
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.black87,
@@ -155,7 +153,7 @@ class CameraScreen extends StatelessWidget {
 
                         CommonText(
                           text:
-                          "Snap a high-definition photo of your physical receipt. Our AI will automatically extract merchant data and totals.",
+                          'Snap a high-definition photo of your physical receipt. Our AI will automatically extract merchant data and totals.',
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
                           color: const Color(0xFF6A7282),
@@ -165,33 +163,53 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 16.h),
 
-                        // Open Camera button
+                        // Open Camera button — shows loading spinner while scanning
                         GestureDetector(
-                          onTap: (){
-
-                          },
+                          onTap: controller.isScanning
+                              ? null
+                              : controller.openCamera,
                           child: Container(
                             padding: EdgeInsets.symmetric(
                                 horizontal: 24.w, vertical: 12.h),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryColor,
+                              color: controller.isScanning
+                                  ? AppColors.primaryColor.withOpacity(0.6)
+                                  : AppColors.primaryColor,
                               borderRadius: BorderRadius.circular(30.r),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                CommonText(
-                                  text: "Open Camera",
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                                SizedBox(width: 8.w),
-                                const Icon(
-                                  Icons.arrow_forward_rounded,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
+                                if (controller.isScanning) ...[
+                                  SizedBox(
+                                    width: 16.w,
+                                    height: 16.h,
+                                    child: const CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  CommonText(
+                                    text: 'Scanning...',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ] else ...[
+                                  CommonText(
+                                    text: 'Open Camera',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 8.w),
+                                  const Icon(
+                                    Icons.arrow_forward_rounded,
+                                    color: Colors.white,
+                                    size: 18,
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -201,15 +219,16 @@ class CameraScreen extends StatelessWidget {
                   ),
                 ),
 
-                // ✅ Upload from Gallery card — OUTSIDE the blue container
+                // ── Upload from Gallery Card ──────────────────────────────
                 Padding(
                   padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
                   child: Container(
                     width: double.infinity,
                     padding: EdgeInsets.all(20.w),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Colors.white.withOpacity(0.6),
                       borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(color: Colors.white, width: 1),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.06),
@@ -222,7 +241,7 @@ class CameraScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
 
-                        // Gray file icon circle
+                        // Gallery icon
                         Container(
                           width: 52.w,
                           height: 52.h,
@@ -240,7 +259,7 @@ class CameraScreen extends StatelessWidget {
                         SizedBox(height: 12.h),
 
                         CommonText(
-                          text: "Upload from Gallery",
+                          text: 'Upload from Gallery',
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.black87,
@@ -250,7 +269,7 @@ class CameraScreen extends StatelessWidget {
 
                         CommonText(
                           text:
-                          "Select a file from your device. We support JPEG, PNG, and PDF formats for seamless digital archiving.",
+                          'Select a file from your device. We support JPEG, PNG, and PDF formats for seamless digital archiving.',
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
                           color: const Color(0xFF6A7282),
@@ -262,9 +281,7 @@ class CameraScreen extends StatelessWidget {
 
                         // Choose File button
                         GestureDetector(
-                          onTap: (){
-
-                          },
+                          onTap: controller.openGallery,
                           child: Container(
                             padding: EdgeInsets.symmetric(
                                 horizontal: 24.w, vertical: 12.h),
@@ -276,7 +293,7 @@ class CameraScreen extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 CommonText(
-                                  text: "Choose File",
+                                  text: 'Choose File',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                   color: const Color(0xFF9E9E9E),
@@ -298,11 +315,11 @@ class CameraScreen extends StatelessWidget {
 
                 SizedBox(height: 24.h),
 
-                // ✅ Recent Captures header
+                // ── Recent Captures header ────────────────────────────────
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: CommonText(
-                    text: "Recent Captures",
+                    text: 'Recent Captures',
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: Colors.black87,
@@ -311,10 +328,35 @@ class CameraScreen extends StatelessWidget {
 
                 SizedBox(height: 12.h),
 
-                // ✅ Recent archives list using existing card
+                // ── Recent archives list ──────────────────────────────────
                 GetBuilder<HomeController>(
                   init: HomeController(),
                   builder: (homeController) {
+                    if (homeController.recentArchives.isEmpty) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 24.h),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              const Icon(
+                                Icons.receipt_long_outlined,
+                                size: 40,
+                                color: Colors.black26,
+                              ),
+                              SizedBox(height: 10.h),
+                              CommonText(
+                                text: 'No recent captures yet.',
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.black38,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
                     return ListView.builder(
                       physics: const NeverScrollableScrollPhysics(),
                       shrinkWrap: true,
