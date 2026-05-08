@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import '../../../../component/image/common_image.dart';
 import '../../../../component/text/common_text.dart';
 import '../../../../utils/extensions/extension.dart';
@@ -33,7 +33,7 @@ class ChatListItem extends StatelessWidget {
                   crossAxisAlignment: .start,
                   children: [
                     /// Name
-                    CommonText(
+                    AppText(
                       text: item.participant.fullName,
                       fontWeight: .w600,
                       fontSize: 16,
@@ -42,13 +42,13 @@ class ChatListItem extends StatelessWidget {
                     4.height,
 
                     /// Last message preview
-                    CommonText(text: message, fontSize: 13, color: Colors.grey),
+                    AppText(text: message, fontSize: 13, color: Colors.grey),
                   ],
                 ),
               ),
 
               /// Optional time
-              CommonText(
+              AppText(
                 text: _formatTime(item.latestMessage.createdAt),
                 fontSize: 11,
                 color: Colors.grey,

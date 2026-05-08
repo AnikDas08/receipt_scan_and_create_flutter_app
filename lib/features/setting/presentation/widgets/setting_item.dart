@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 
 import '../../../../component/text/common_text.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -41,7 +41,7 @@ class SettingItem extends StatelessWidget {
 
               /// Title
               Expanded(
-                child: CommonText(text: title, color: textColor),
+                child: AppText(text: title, color: textColor),
               ),
 
               /// Arrow

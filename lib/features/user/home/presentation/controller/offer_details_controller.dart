@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:get/get.dart';
 
 import '../screen/offer_redeem_screen.dart';

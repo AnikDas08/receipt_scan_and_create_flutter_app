@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 
 import '../../../../../../config/route/app_routes.dart';
@@ -25,7 +25,7 @@ class ChatListScreen extends StatelessWidget {
       /// App bar
       appBar: AppBar(
         centerTitle: true,
-        title: const CommonText(
+        title: const AppText(
           text: AppString.inbox,
           fontWeight: .w600,
           fontSize: 24,
@@ -48,7 +48,7 @@ class ChatListScreen extends StatelessWidget {
             child: Column(
               children: [
                 /// Search bar
-                CommonTextField(
+                AppTextField(
                   prefixIcon: const Icon(Icons.search),
                   hintText: AppString.searchDoctor,
                 ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/controller/user_profile_controller.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/user_profile_screen.dart';

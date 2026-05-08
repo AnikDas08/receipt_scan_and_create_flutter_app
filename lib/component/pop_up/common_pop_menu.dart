@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../services/storage/storage_services.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -110,7 +110,7 @@ void logOutPopUp() {
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 contentPadding: EdgeInsets.all(12.sp),
-                title: const CommonText(
+                title: const AppText(
                   text: AppString.youSureWantToLogout,
                   maxLines: 2,
                   fontWeight: FontWeight.w600,
@@ -119,7 +119,7 @@ void logOutPopUp() {
                   Row(
                     children: [
                       Expanded(
-                        child: CommonButton(
+                        child: AppButton(
                           titleText: AppString.no,
                           borderWidth: 1.5,
                           buttonColor: AppColors.transparent,
@@ -129,10 +129,10 @@ void logOutPopUp() {
                       ),
                       SizedBox(width: 16.w),
                       Expanded(
-                        child: CommonButton(
+                        child: AppButton(
                           titleText: AppString.yes,
                           onTap: () {
-                            LocalStorage.logout();
+                            //LocalStorage.logout();
                           },
                         ),
                       ),
@@ -167,20 +167,20 @@ void deletePopUp({
               crossAxisAlignment: .start,
               children: [
                 Center(
-                  child: CommonText(
+                  child: AppText(
                     text: AppString.areYouSure,
                     fontSize: 20.sp,
                     fontWeight: .w700,
                     bottom: 24.h,
                   ),
                 ),
-                CommonText(
+                AppText(
                   text: AppString.deleteDetails,
                   fontSize: 16.sp,
                   maxLines: 2,
                   bottom: 20.h,
                 ),
-                CommonTextField(
+                AppTextField(
                   controller: controller,
                   labelText: AppString.enterYouPassword,
                   validator: AppValidation.required,
@@ -192,7 +192,7 @@ void deletePopUp({
             Row(
               children: [
                 Expanded(
-                  child: CommonButton(
+                  child: AppButton(
                     titleText: AppString.cancel,
                     titleColor: AppColors.black,
                     borderColor: AppColors.black,
@@ -204,7 +204,7 @@ void deletePopUp({
                 ),
                 SizedBox(width: 16.w),
                 Expanded(
-                  child: CommonButton(
+                  child: AppButton(
                     titleText: AppString.done,
                     buttonRadius: 4.r,
                     buttonHeight: 48.h,

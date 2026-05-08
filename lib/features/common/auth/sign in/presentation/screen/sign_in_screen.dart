@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../../../config/route/app_routes.dart';
 import '../../../../../../../utils/extensions/extension.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../../../component/button/common_button.dart';
 import '../../../../../../component/text/common_text.dart';
@@ -53,19 +53,19 @@ class SignInScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                CommonText(
+                                AppText(
                                   text: "Sign In   ",
                                   fontSize: 24,
                                   fontWeight: FontWeight.w400,
                                   color: AppColors.white,
                                 ),
-                                CommonText(
+                                AppText(
                                   text: "as",
                                   fontSize: 16,
                                   fontWeight: FontWeight.w400,
                                   color: const Color(0xffDADADA),
                                 ),
-                                CommonText(
+                                AppText(
                                   text: "  User",
                                   fontSize: 24,
                                   fontWeight: FontWeight.w400,
@@ -73,7 +73,7 @@ class SignInScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            CommonText(
+                            AppText(
                               text: "Please Sign in to Continue Our App",
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
@@ -135,14 +135,14 @@ class SignInScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const CommonText(
+                              const AppText(
                                 text: AppString.email,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w400,
                                 color: AppColors.textColor,
                               ),
                               const SizedBox(height: 8),
-                              CommonTextField(
+                              AppTextField(
                                 prefixIcon: const Icon(
                                   Icons.email_outlined,
                                   color: Color(0xFF6A7282),
@@ -155,7 +155,7 @@ class SignInScreen extends StatelessWidget {
                                 paddingHorizontal: 16,
                               ),
 
-                              const CommonText(
+                              const AppText(
                                 text: AppString.password,
                                 bottom: 8,
                                 top: 24,
@@ -163,7 +163,7 @@ class SignInScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w400,
                                 color: AppColors.textColor,
                               ),
-                              CommonTextField(
+                              AppTextField(
                                 controller: controller.passwordController,
                                 isPassword: true,
                                 prefixIcon: const Icon(
@@ -261,7 +261,7 @@ class SignInScreen extends StatelessWidget {
                   /// Submit Button
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: CommonButton(
+                    child: AppButton(
                       titleText: AppString.signIn,
                       isLoading: controller.isLoading,
                       isGradient: true,

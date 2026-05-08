@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 
 import '../../../../component/text/common_text.dart';
 import '../../data/model/notification_model.dart';
@@ -53,7 +53,7 @@ class NotificationItem extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: CommonText(
+                        child: AppText(
                           text: item.type,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -62,7 +62,7 @@ class NotificationItem extends StatelessWidget {
 
                       SizedBox(width: 8.w),
 
-                      CommonText(
+                      AppText(
                         text: item.createdAt.checkTime,
                         fontSize: 11,
                         color: Colors.grey,
@@ -73,7 +73,7 @@ class NotificationItem extends StatelessWidget {
                   4.height,
 
                   /// Message
-                  CommonText(text: item.message, fontSize: 13, maxLines: 2),
+                  AppText(text: item.message, fontSize: 13, maxLines: 2),
                 ],
               ),
             ),

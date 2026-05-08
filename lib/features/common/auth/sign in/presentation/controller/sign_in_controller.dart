@@ -35,7 +35,7 @@ class SignInController extends GetxController {
       update();
 
       Get.toNamed(AppRoutes.homeNav);
-      return;
+
       final Map<String, String> body = {
         'email': emailController.text.trim(),
         'password': passwordController.text.trim(),
@@ -45,9 +45,9 @@ class SignInController extends GetxController {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = response.data['data'] ?? '';
-        LocalStorage.saveToken(data['accessToken'] ?? '');
+        /*LocalStorage.saveToken(data['accessToken'] ?? '');
         LocalStorage.saveRefreshToken(data['refreshToken'] ?? '');
-        LocalStorage.saveUser(data['user'] ?? '');
+        LocalStorage.saveUser(data['user'] ?? '');*/
 
         /// clear
         emailController.clear();

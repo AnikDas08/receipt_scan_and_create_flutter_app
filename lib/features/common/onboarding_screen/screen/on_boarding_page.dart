@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 
 import '../../../../component/image/common_image.dart';
 import '../../../../component/text/common_text.dart';
@@ -62,7 +62,7 @@ class OnboardingPage extends StatelessWidget {
           // Description
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: CommonText(
+            child: AppText(
               text: onboardingDescription,
               fontSize: 14,
               maxLines: 3,

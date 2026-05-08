@@ -1,201 +1,98 @@
+
+import 'package:core_kit/app_bar/common_app_bar.dart';
+import 'package:core_kit/core_kit.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
-import '../../../../../../../utils/extensions/extension.dart';
-import '../../../../../../component/button/common_button.dart';
-import '../../../../../../component/text/common_text.dart';
-import '../../../../../../component/text_field/common_text_field.dart';
-import '../../../../../../utils/helpers/validation.dart';
+
+import '../../../../../../utils/constants/app_colors.dart';
+import '../../entity/change_password_entity.dart';
 import '../controller/change_password_controller.dart';
-import '../../../../../../../utils/constants/app_colors.dart';
-import '../../../../../../../utils/constants/app_string.dart';
 
-class ChangePasswordScreen extends StatelessWidget {
-  ChangePasswordScreen({super.key});
+class ChangePasswordScreen extends StatefulWidget {
+  const ChangePasswordScreen({super.key});
 
+  @override
+  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+  late final ChangePasswordController _c;
   final _formKey = GlobalKey<FormState>();
 
   @override
+  void initState() {
+    super.initState();
+    _c = Get.isRegistered<ChangePasswordController>()
+        ? Get.find<ChangePasswordController>()
+        : Get.put(ChangePasswordController());
+
+
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
-
     return Scaffold(
-      body: GetBuilder<ChangePasswordController>(
-        builder: (controller) {
-          return SingleChildScrollView(
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // ✅ Blue header
-                  Container(
-                    color: AppColors.primaryColor,
-                    height: screenHeight * 0.4,
-                    width: double.infinity,
-                    child: Stack(
-                      children: [
-                        // Back button
-                        Positioned(
-                          top: MediaQuery.of(context).padding.top + 12,
-                          left: 16,
-                          child: GestureDetector(
-                            onTap: () => Get.back(),
-                            child: Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(100),
-                                border: Border.all(
-                                  color: const Color(0xFFAFACAC),
-                                  width: 1,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                            ),
-                          ),
-                        ),
+      backgroundColor: const Color(0xFFF2F6FB),
+      appBar: CommonAppBar(
+        title: "Change Password",
+appbarConfig: AppbarConfig(
 
-                        // Logo + title + subtitle
-                        Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/rizipt_image_white_icon.png',
-                                width: 91,
-                                height: 62,
-                              ),
-                              const SizedBox(height: 12),
-                              const CommonText(
-                                text: "Reset Password",
-                                fontSize: 24,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                              const SizedBox(height: 6),
-                              const CommonText(
-                                text: "Enter you new password",
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: Color(0xffDADADA),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+)
+      ),
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: FormBuilder(
+          entity:  ChangePasswordEntity(),
+          builder:(_, formKey, entity)=> Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Column(
+              children: [
+                SizedBox(height: 24.h),
 
-                  // ✅ Floating white card
-                  Transform.translate(
-                    offset: const Offset(0, -40),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Container(
-                        width: screenWidth - 32,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 20, horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // New Password
-                            const CommonText(
-                              text: AppString.newPassword,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black87,
-                              bottom: 8,
-                            ),
-                            CommonTextField(
-                              controller: controller.newPasswordController,
-                              hintText: AppString.newPassword,
-                              isPassword: true,
-                              prefixIcon: const Icon(
-                                Icons.lock_outline,
-                                size: 18,
-                                color: Colors.grey,
-                              ),
-                              //validator: AppValidation.password,
-                            ),
+                CommonTextField(
+                  hintText: 'Current Password',
+                    validationType: .validatePassword,
+                    onSaved: (value, _){
+                      entity.currentPassword = value;
+                    },
 
-                            // "Password must be 8 character" hint
-                            const Padding(
-                              padding: EdgeInsets.only(top: 6, bottom: 12),
-                              child: CommonText(
-                                text: "Password must be 8 character",
-                                fontSize: 12,
-                                fontWeight: FontWeight.w400,
-                                color: Colors.grey,
-                              ),
-                            ),
+                ),CommonTextField(
+                  hintText: 'New Password',
+                    validationType: .validatePassword,
+                    onSaved: (value, _){
+                      entity.newPassword = value;
+                    },
 
-                            // Confirm Password
-                            const CommonText(
-                              text: AppString.confirmPassword,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black87,
-                              bottom: 8,
-                            ),
-                            CommonTextField(
-                              controller: controller.confirmPasswordController,
-                              hintText: AppString.confirmPassword,
-                              isPassword: true,
-                              prefixIcon: const Icon(
-                                Icons.lock_outline,
-                                size: 18,
-                                color: Colors.grey,
-                              ),
-                              // validator: (value) =>
-                              //     AppValidation.confirmPassword(
-                              //       value,
-                              //       controller.newPasswordController,
-                              //     ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                ),CommonTextField(
+                  prefixIcon: Icon(Icons.lock, color: AppColors.primaryColor),
 
-                  // ✅ Confirm button outside the card
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                    child: CommonButton(
-                      titleText: AppString.confirm,
-                      isLoading: controller.isLoading,
-                      isGradient: true,
-                      gradientColors: AppColors.buttonGradient,
-                      onTap: () {
-                        if (_formKey.currentState!.validate()) {
-                          controller.changePasswordRepo();
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
+                  hintText: 'Confirm Password',
+                    validationType: .validateConfirmPassword,
+                    originalPassword: ()=> entity.newPassword ?? '',
+                    onSaved: (value, _){
+                      entity.confirmPassword = value;
+                    },
+
+                ),
+
+
+                CommonButton(titleText: 'Save',
+                 padding: .symmetric(horizontal: 10),
+                 onTap: (){
+                    if(formKey.validateAndSave()){
+                      print(entity.currentPassword);
+                      print(entity.newPassword);
+                      print(entity.confirmPassword);
+                    }
+                 },
+                )
+
+
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }

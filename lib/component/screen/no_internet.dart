@@ -19,9 +19,9 @@ class NoInternet extends StatelessWidget {
           mainAxisAlignment: .center,
           children: [
             const Center(child: Icon(Icons.wifi_off, size: 100)),
-            const CommonText(text: AppString.noInternet, fontSize: 18, top: 16),
-            const CommonText(text: AppString.checkInternet, top: 8, bottom: 20),
-            CommonButton(
+            const AppText(text: AppString.noInternet, fontSize: 18, top: 16),
+            const AppText(text: AppString.checkInternet, top: 8, bottom: 20),
+            AppButton(
               onTap: () => Get.back(),
               titleText: AppString.back,
               buttonWidth: 80,

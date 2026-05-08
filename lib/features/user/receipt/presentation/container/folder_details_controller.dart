@@ -1,9 +1,11 @@
+import 'package:core_kit/core_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../camera/presentation/screens/details_screen.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
 
 class FolderDetailsController extends GetxController {
+  final RxString folderName = ''.obs;
   final RxList<RecentArchive> allArchives = <RecentArchive>[].obs;
   final RxList<RecentArchive> filteredArchives = <RecentArchive>[].obs;
   final RxString searchQuery = ''.obs;
@@ -12,6 +14,11 @@ class FolderDetailsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Get folder name from arguments
+    final arguments = Get.arguments;
+    if (arguments is String) {
+      folderName.value = arguments;
+    }
     _loadArchives();
     debounce(searchQuery, (_) => _filterArchives(),
         time: const Duration(milliseconds: 300));
@@ -19,6 +26,7 @@ class FolderDetailsController extends GetxController {
 
   void _loadArchives() {
     isLoading.value = true;
+
     
     // Mock data - same as home controller but for folder details
     final mockArchives = [

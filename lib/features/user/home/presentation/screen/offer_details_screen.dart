@@ -97,7 +97,7 @@ class OfferDetailScreen extends StatelessWidget {
                               ),
                               height: 180,
                               child: SafeArea(
-                                child: CommonAppBar(
+                                child: CustomAppBar(
                                   title: "Offer Details",
                                   backgroundColor: Colors.transparent,
                                   titleColor: Colors.white,
@@ -382,7 +382,7 @@ class OfferDetailScreen extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.fromLTRB(
                                   16, 0, 16, 30),
-                              child: CommonButton(
+                              child: AppButton(
                                 titleText: "Redeem Now",
                                 isLoading: controller.isLoading,
                                 isGradient: true,

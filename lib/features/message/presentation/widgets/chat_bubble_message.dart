@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 
 import '../../../../../utils/constants/app_colors.dart';
@@ -57,14 +57,14 @@ class ChatBubbleMessage extends StatelessWidget {
                   crossAxisAlignment: .start,
                   children: [
                     /// Message text
-                    CommonText(text: text, color: textColor),
+                    AppText(text: text, color: textColor),
 
                     4.height,
 
                     /// Time
                     Align(
                       alignment: .bottomRight,
-                      child: CommonText(
+                      child: AppText(
                         text:
                             '${time.hour}:${time.minute.toString().padLeft(2, '0')}',
                         fontSize: 10,

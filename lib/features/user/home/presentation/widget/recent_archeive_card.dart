@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:rizipt_receipt_app/component/image/common_image.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 import '../controller/user_home_controller.dart';
@@ -74,14 +74,14 @@ class RecentArchiveCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      CommonText(
+                      AppText(
                         text: archive.title,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: AppColors.titleColor,
                         textAlign: TextAlign.left,
                       ),
-                      CommonText(
+                      AppText(
                         text: '\$${archive.amount.toStringAsFixed(2)}',
                         fontSize: 20,
                         fontWeight: FontWeight.w600,
@@ -94,7 +94,7 @@ class RecentArchiveCard extends StatelessWidget {
                   SizedBox(height: 4.h),
 
                   // Date
-                  CommonText(
+                  AppText(
                     text: archive.date,
                     fontSize: 12,
                     color: Color(0xff6A7282),
@@ -115,7 +115,7 @@ class RecentArchiveCard extends StatelessWidget {
                           color: const Color(0xFFFFB300),
                           borderRadius: BorderRadius.circular(4.r),
                         ),
-                        child: CommonText(
+                        child: AppText(
                           text: archive.tag,
                           fontSize: 9,
                           fontWeight: FontWeight.w700,
@@ -132,7 +132,7 @@ class RecentArchiveCard extends StatelessWidget {
                           color: const Color(0xFFF5F6F7),
                           borderRadius: BorderRadius.circular(4.r),
                         ),
-                        child: CommonText(
+                        child: AppText(
                           text: 'Total Qty: ${archive.totalQty}',
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
@@ -149,7 +149,7 @@ class RecentArchiveCard extends StatelessWidget {
                           color: const Color(0xFFF5F6F7),
                           borderRadius: BorderRadius.circular(4.r),
                         ),
-                        child: CommonText(
+                        child: AppText(
                           text: 'Items: ${archive.items}',
                           fontSize: 10,
                           fontWeight: FontWeight.w500,

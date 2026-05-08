@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/component/image/common_image.dart';
 import 'package:rizipt_receipt_app/features/user/camera/presentation/controller/camera_controller.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
+import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 import '../../../../../component/text/common_text.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
 import '../../../home/presentation/widget/recent_archeive_card.dart';
@@ -67,10 +69,14 @@ class CameraScreen extends StatelessWidget {
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(8.r),
                                 ),
-                                child: const Icon(
-                                  Icons.notifications_outlined,
-                                  color: Color(0xff0094DA),
-                                  size: 24,
+                                child: Padding(
+                                  padding: EdgeInsets.all(4.w),
+                                  child: SvgPicture.asset(
+                                    AppIcons.notificationIcon,
+                                    width: 28,
+                                    height: 28,
+                                    color: const Color(0xff0094DA),
+                                  ),
                                 ),
                               ),
                             ),
@@ -79,7 +85,7 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 20.h),
 
-                        CommonText(
+                        AppText(
                           text: 'Upload Receipt',
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
@@ -88,7 +94,7 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 4.h),
 
-                        CommonText(
+                        AppText(
                           text:
                           'Choose a method to curate your digital expenses.',
                           fontSize: 14,
@@ -142,7 +148,7 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 12.h),
 
-                        CommonText(
+                        AppText(
                           text: 'Camera Capture',
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -151,7 +157,7 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 6.h),
 
-                        CommonText(
+                        AppText(
                           text:
                           'Snap a high-definition photo of your physical receipt. Our AI will automatically extract merchant data and totals.',
                           fontSize: 12,
@@ -190,14 +196,14 @@ class CameraScreen extends StatelessWidget {
                                     ),
                                   ),
                                   SizedBox(width: 8.w),
-                                  CommonText(
+                                  AppText(
                                     text: 'Scanning...',
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     color: Colors.white,
                                   ),
                                 ] else ...[
-                                  CommonText(
+                                  AppText(
                                     text: 'Open Camera',
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -258,7 +264,7 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 12.h),
 
-                        CommonText(
+                        AppText(
                           text: 'Upload from Gallery',
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -267,7 +273,7 @@ class CameraScreen extends StatelessWidget {
 
                         SizedBox(height: 6.h),
 
-                        CommonText(
+                        AppText(
                           text:
                           'Select a file from your device. We support JPEG, PNG, and PDF formats for seamless digital archiving.',
                           fontSize: 12,
@@ -292,7 +298,7 @@ class CameraScreen extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                CommonText(
+                                AppText(
                                   text: 'Choose File',
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -318,7 +324,7 @@ class CameraScreen extends StatelessWidget {
                 // ── Recent Captures header ────────────────────────────────
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: CommonText(
+                  child: AppText(
                     text: 'Recent Captures',
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -345,7 +351,7 @@ class CameraScreen extends StatelessWidget {
                                 color: Colors.black26,
                               ),
                               SizedBox(height: 10.h),
-                              CommonText(
+                              AppText(
                                 text: 'No recent captures yet.',
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400,

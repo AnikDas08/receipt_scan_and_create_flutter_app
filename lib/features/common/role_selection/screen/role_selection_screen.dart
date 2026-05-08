@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/config/route/app_routes.dart';
 
@@ -49,7 +49,7 @@ class RoleSelectionScreen extends StatelessWidget {
                           SizedBox(height: 100.h),
 
                           // Welcome title
-                          CommonText(
+                          AppText(
                             text: 'Welcome to Rizipt',
                             fontSize: 28,
                             fontWeight: FontWeight.w700,
@@ -60,7 +60,7 @@ class RoleSelectionScreen extends StatelessWidget {
                           SizedBox(height: 16.h),
 
                           // Subtitle
-                          CommonText(
+                          AppText(
                             text: 'Choose your account type to get started\nwith seamless management.',
                             fontSize: 16,
                             fontWeight: FontWeight.w400,
@@ -226,14 +226,14 @@ class RoleSelectionScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CommonText(
+                      AppText(
                         text: title,
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: isSelected ? Colors.white : AppColors.titleColor,
                       ),
                       SizedBox(height: 4.h),
-                      CommonText(
+                      AppText(
                         text: subtitle,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -261,7 +261,7 @@ class RoleSelectionScreen extends StatelessWidget {
 
   Widget _buildContinueButton(RoleSelectionController controller) {
     return Obx(
-      () => CommonButton(
+      () => AppButton(
         titleText: 'Continue',
         titleColor: Colors.white,
         buttonColor: controller.isRoleSelected

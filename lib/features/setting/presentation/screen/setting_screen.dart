@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../config/route/app_routes.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../component/bottom_nav_bar/common_bottom_bar.dart';
 import '../../../../component/pop_up/common_pop_menu.dart';
@@ -17,7 +17,7 @@ class SettingScreen extends StatelessWidget {
     return Scaffold(
       /// AppBar
       appBar: AppBar(
-        title: const CommonText(
+        title: const AppText(
           text: AppString.settings,
           fontSize: 20,
           fontWeight: FontWeight.w600,

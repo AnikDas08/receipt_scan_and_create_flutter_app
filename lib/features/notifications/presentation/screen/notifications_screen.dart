@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 
 import '../../../../component/bottom_nav_bar/common_bottom_bar.dart';
@@ -20,7 +20,7 @@ class NotificationScreen extends StatelessWidget {
     return Scaffold(
       /// App bar
       appBar: AppBar(
-        title: CommonText(
+        title: AppText(
           text: AppString.notifications,
           fontWeight: FontWeight.w600,
           fontSize: 24.sp,

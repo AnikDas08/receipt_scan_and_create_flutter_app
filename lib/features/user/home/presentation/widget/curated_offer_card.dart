@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 import '../controller/user_home_controller.dart';
@@ -52,14 +52,14 @@ class CuratedOfferCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CommonText(
+                      AppText(
                         text: offer.categoryIcon,
                         fontSize: 12,
                         color: offer.categoryColor,
                         fontWeight: FontWeight.w400,
                       ),
                       SizedBox(width: 4.w),
-                      CommonText(
+                      AppText(
                         text: offer.category,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -74,7 +74,7 @@ class CuratedOfferCard extends StatelessWidget {
             SizedBox(height: 10.h),
 
             // Title
-            CommonText(
+            AppText(
               text: offer.title,
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -86,7 +86,7 @@ class CuratedOfferCard extends StatelessWidget {
             SizedBox(height: 6.h),
 
             // Valid until
-            CommonText(
+            AppText(
               text: offer.validUntil,
               fontSize: 12,
               color: Colors.black45,

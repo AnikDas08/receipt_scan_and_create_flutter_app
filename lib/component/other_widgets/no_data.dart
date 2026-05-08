@@ -14,7 +14,7 @@ class NoData extends StatelessWidget {
         mainAxisSize: .min,
         children: [
           CommonImage(imageSrc: AppImages.noData, size: 70),
-          CommonText(text: AppString.dataEmpty, fontSize: 16, top: 8),
+          AppText(text: AppString.dataEmpty, fontSize: 16, top: 8),
         ],
       ),
     );

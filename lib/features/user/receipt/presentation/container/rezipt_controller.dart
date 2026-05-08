@@ -116,7 +116,7 @@ class ReceiptController extends GetxController {
   void onSearchChanged(String value) => searchQuery.value = value;
 
   void onFolderTap(FolderItem folder) {
-    Get.to(()=>FoulderDetailsScreen());
+    Get.to(() => FoulderDetailsScreen(), arguments: folder.name);
   }
 
   void onCameraTap() {}

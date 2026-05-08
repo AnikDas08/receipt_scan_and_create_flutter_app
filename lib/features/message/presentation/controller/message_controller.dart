@@ -78,7 +78,7 @@ class MessageController extends GetxController {
           text: model.message,
           image: model.sender.image,
           isNotice: model.type == 'notice',
-          isMe: LocalStorage.user.id == model.sender.id,
+          isMe: LocalStorage.userId == model.sender.id,
         );
       }).toList();
 
@@ -118,7 +118,7 @@ class MessageController extends GetxController {
     if (text.isEmpty) return;
 
     /// Add locally for instant UI
-    messages.insert(
+    /*messages.insert(
       0,
       ChatMessageModel(
         time: DateTime.now(),
@@ -126,14 +126,14 @@ class MessageController extends GetxController {
         image: LocalStorage.user.image,
         isMe: true,
       ),
-    );
+    );*/
 
     update();
 
     final body = {
       'chat': chatId,
       'message': text,
-      'sender': LocalStorage.user.id,
+      'sender': LocalStorage.userId,
     };
 
     messageController.clear();

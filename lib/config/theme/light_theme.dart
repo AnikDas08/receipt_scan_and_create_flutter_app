@@ -9,6 +9,36 @@ ThemeData themeData = ThemeData(
   highlightColor: AppColors.transparent,
   hoverColor: AppColors.transparent,
 
+  inputDecorationTheme: InputDecorationTheme(
+    hintStyle: TextStyle(
+      color: AppColors.secondaryText,
+      fontSize: 12,
+      fontStyle: FontStyle.normal,
+      fontWeight: FontWeight.w400,
+    ),
+    fillColor: AppColors.transparent,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: AppColors.secondaryText),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: AppColors.primaryColor),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: AppColors.secondaryText),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: AppColors.red),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: AppColors.red),
+    ),
+  ),
+
   /// AppBar Theme
   appBarTheme: const AppBarTheme(
     shadowColor: AppColors.transparent,
@@ -22,8 +52,8 @@ ThemeData themeData = ThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: AppColors.primaryColor,
       elevation: 0,
-      maximumSize: const Size(double.infinity, 48),
-      minimumSize: const Size(double.infinity, 48),
+      maximumSize: const Size(100, 48),
+      minimumSize: const Size(80, 48),
       padding: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),

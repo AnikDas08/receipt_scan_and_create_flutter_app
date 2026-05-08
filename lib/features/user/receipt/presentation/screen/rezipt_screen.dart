@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../../../../component/image/common_image.dart';
 import '../../../../../component/text/common_text.dart';
 import '../../../../../utils/constants/app_colors.dart';
+import '../../../../../utils/constants/app_icons.dart';
 import '../container/rezipt_controller.dart';
 import '../widget/folder_list.dart';
 import 'foulder_details_screen.dart';
@@ -66,10 +68,14 @@ class ReceiptScreen extends StatelessWidget {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(8.r),
                               ),
-                              child: const Icon(
-                                Icons.notifications_outlined,
-                                color: Color(0xff0094DA),
-                                size: 24,
+                              child: Padding(
+                                padding: EdgeInsets.all(4.w),
+                                child: SvgPicture.asset(
+                                  AppIcons.notificationIcon,
+                                  width: 28,
+                                  height: 28,
+                                  color: const Color(0xff0094DA),
+                                ),
                               ),
                             ),
                           ),
@@ -78,7 +84,7 @@ class ReceiptScreen extends StatelessWidget {
 
                       SizedBox(height: 20.h),
 
-                      CommonText(
+                      AppText(
                         text: 'Receipts',
                         fontSize: 24,
                         fontWeight: FontWeight.w600,
@@ -132,7 +138,7 @@ class ReceiptScreen extends StatelessWidget {
               Padding(
                 padding:
                 EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-                child: CommonText(
+                child: AppText(
                   text: 'Folder List',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,

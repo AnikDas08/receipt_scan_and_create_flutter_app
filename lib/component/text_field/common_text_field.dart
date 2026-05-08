@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../text/common_text.dart';
 
 // ignore: must_be_immutable
-class CommonTextField extends StatelessWidget {
-  CommonTextField({
+class AppTextField extends StatelessWidget {
+  AppTextField({
     super.key,
     this.hintText,
     this.labelText,
@@ -108,7 +108,7 @@ class CommonTextField extends StatelessWidget {
           labelText: labelText,
           hintStyle: GoogleFonts.roboto(fontSize: 12, fontWeight: FontWeight.w400, color: hintTextColor),
           labelStyle: GoogleFonts.roboto(fontSize: 14, color: labelTextColor),
-          prefix: CommonText(text: prefixText ?? '', fontWeight: .w400),
+          prefix: AppText(text: prefixText ?? '', fontWeight: .w400),
           suffixIcon: isPassword ? _buildPasswordSuffixIcon() : suffixIcon,
         ),
       ),

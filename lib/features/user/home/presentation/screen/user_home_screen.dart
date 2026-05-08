@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import '../controller/user_home_controller.dart';
 import '../widget/curated_offer_card.dart';
 import '../widget/recent_archeive_card.dart';
 import '../../../../../../../utils/constants/app_colors.dart';
 import '../../../../../../../utils/constants/app_string.dart';
+import '../../../../../../../utils/constants/app_icons.dart';
 import '../../../../../../../component/text/common_text.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -68,14 +70,14 @@ class HomeScreen extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                CommonText(
+                                AppText(
                                   text: AppString.welcomeBack,
                                   fontSize: 16,
                                   color: Colors.white,
                                   fontWeight: FontWeight.w400,
                                   textAlign: TextAlign.left,
                                 ),
-                                CommonText(
+                                AppText(
                                   text: controller.userName,
                                   fontSize: 12,
                                   color: Colors.white,
@@ -97,10 +99,14 @@ class HomeScreen extends StatelessWidget {
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(8.r),
                                 ),
-                                child: Icon(
-                                  Icons.notifications_outlined,
-                                  color: Color(0xff0094DA),
-                                  size: 24,
+                                child: Padding(
+                                  padding: EdgeInsets.all(4.w),
+                                  child: SvgPicture.asset(
+                                    AppIcons.notificationIcon,
+                                    width: 28,
+                                    height: 28,
+                                    color: const Color(0xff0094DA),
+                                  ),
                                 ),
                               ),
                             ),
@@ -130,7 +136,7 @@ class HomeScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                CommonText(
+                                AppText(
                                   text: AppString.totalManaged,
                                   fontSize: 16,
                                   color: Color(0xff0094DA),
@@ -138,7 +144,7 @@ class HomeScreen extends StatelessWidget {
                                   textAlign: TextAlign.left,
                                 ),
                                 const SizedBox(height: 6),
-                                CommonText(
+                                AppText(
                                   text: '\$${controller.totalManaged.toStringAsFixed(2)}',
                                   fontSize: 32,
                                   fontWeight: FontWeight.w600,
@@ -174,7 +180,7 @@ class HomeScreen extends StatelessWidget {
                                       ),
                                     ),
                                     SizedBox(width: 8.w),
-                                    CommonText(
+                                    AppText(
                                       text: '+${controller.receiptsThisWeek} ${AppString.receiptsThisWeek}',
                                       fontSize: 12,
                                       color: Color(0xff00D2FB),
@@ -205,7 +211,7 @@ class HomeScreen extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          CommonText(
+                          AppText(
                             text: AppString.curatedOffers,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
@@ -214,7 +220,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           GestureDetector(
                             onTap: controller.onViewAllOffers,
-                            child: CommonText(
+                            child: AppText(
                               text: AppString.viewAll,
                               fontSize: 14,
                               color: Colors.black54,
@@ -249,7 +255,7 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(height: 24),
 
                       // ── Recent Archives header ───────────────────
-                      CommonText(
+                      AppText(
                         text: AppString.recentArchives,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,

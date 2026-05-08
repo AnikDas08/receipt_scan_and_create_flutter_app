@@ -71,14 +71,14 @@ class ForgotPasswordScreen extends StatelessWidget {
                                 height: 62,
                               ),
                               const SizedBox(height: 12),
-                              const CommonText(
+                              const AppText(
                                 text: AppString.forgotPassword,
                                 fontSize: 24,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
                               const SizedBox(height: 6),
-                              const CommonText(
+                              const AppText(
                                 text: "Enter your email account to reset your password",
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400,
@@ -114,14 +114,14 @@ class ForgotPasswordScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const CommonText(
+                            const AppText(
                               text: AppString.email,
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                               color: Colors.black87,
                               bottom: 8,
                             ),
-                            CommonTextField(
+                            AppTextField(
                               controller: controller.emailController,
                               hintText: "your.email@example.com",
                               prefixIcon: const Icon(
@@ -142,7 +142,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                   // ✅ Reset Password button outside the card
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                    child: CommonButton(
+                    child: AppButton(
                       titleText: "Reset Password",
                       isLoading: controller.isLoading,
                       isGradient: true,

@@ -37,7 +37,7 @@ dependencies:
   get: ^4.7.3
   dio: ^5.9.0
   pretty_dio_logger: ^1.4.0
-  flutter_screenutil: ^5.9.3
+#  flutter_screenutil: ^5.9.3
   flutter_svg: ^2.2.3
   google_fonts: ^6.3.3
   shared_preferences: ^2.5.4
@@ -57,6 +57,10 @@ dependencies:
   camera: ^0.10.5+9
   permission_handler: ^11.3.1
   flutter_doc_scanner: ^0.0.20
+  core_kit:
+    git:
+      url: https://github.com/kmmuzahid/flutter_core_kit.git
+      ref: 1.1.33
 
 
 

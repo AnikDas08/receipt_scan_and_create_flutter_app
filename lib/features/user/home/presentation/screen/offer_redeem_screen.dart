@@ -14,7 +14,7 @@ class OfferRedeemedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFE8F4FB),
-      appBar: CommonAppBar(
+      appBar: CustomAppBar(
         title: "Offer Details",
         backgroundColor: Colors.transparent,
       ),
@@ -46,7 +46,7 @@ class OfferRedeemedScreen extends StatelessWidget {
 
 
                 // ✅ Title
-                CommonText(
+                AppText(
                   text: "Offer Redeemed!",
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
@@ -56,7 +56,7 @@ class OfferRedeemedScreen extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 // ✅ Subtitle
-                CommonText(
+                AppText(
                   text: "Show this code at the checkout",
                   fontSize: 16,
                   color: Color(0xff6A7282),
@@ -110,7 +110,7 @@ class OfferRedeemedScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 10),
-                          CommonText(
+                          AppText(
                             text: controller.brandName,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
@@ -165,7 +165,7 @@ class OfferRedeemedScreen extends StatelessWidget {
                           child: Row(
                             children: [
                               Expanded(
-                                child: CommonText(
+                                child: AppText(
                                   text: controller.couponCode,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
@@ -199,7 +199,7 @@ class OfferRedeemedScreen extends StatelessWidget {
                       const SizedBox(height: 10),
 
                       // Valid duration text
-                      CommonText(
+                      AppText(
                         text: controller.validDuration,
                         fontSize: 12,
                         color: Colors.black38,
@@ -215,7 +215,7 @@ class OfferRedeemedScreen extends StatelessWidget {
                 const SizedBox(height: 32),
 
                 // ✅ Back to Home button
-                CommonButton(
+                AppButton(
                   titleText: "Back to Home",
                   isLoading: controller.isLoading,
                   isGradient: true,

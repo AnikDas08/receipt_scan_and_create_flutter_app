@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 
 import '../../../../component/other_widgets/common_loader.dart';
@@ -19,7 +19,7 @@ class TermsOfServicesScreen extends StatelessWidget {
     return Scaffold(
       /// AppBar
       appBar: AppBar(
-        title: const CommonText(
+        title: const AppText(
           text: AppString.termsOfServices,
           fontSize: 20,
           fontWeight: FontWeight.w600,

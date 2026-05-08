@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../../component/appbar/common_app_bar_screen.dart';
 import '../../../../../utils/constants/app_colors.dart';
@@ -15,7 +15,7 @@ class ViewAllCuratedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xffE6F3FA),
-      appBar: CommonAppBar(title: AppString.curatedOffers),
+      appBar: CustomAppBar(title: AppString.curatedOffers),
       body: GetBuilder<HomeController>(
         init: HomeController(),
         builder: (controller) {

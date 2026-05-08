@@ -4,7 +4,7 @@ import '../../utils/constants/app_colors.dart';
 import '../other_widgets/common_loader.dart';
 import '../text/common_text.dart';
 
-class CommonButton extends StatelessWidget {
+class AppButton extends StatelessWidget {
   final VoidCallback? onTap;
   final String titleText;
   final Color titleColor;
@@ -21,7 +21,7 @@ class CommonButton extends StatelessWidget {
   final bool isGradient;
   final List<Color>? gradientColors;
 
-  const CommonButton({
+  const AppButton({
     this.onTap,
     required this.titleText,
     this.titleColor = AppColors.white,
@@ -83,7 +83,7 @@ class CommonButton extends StatelessWidget {
   }
 
   Widget _buildText() {
-    return CommonText(
+    return AppText(
       text: titleText,
       fontSize: titleSize,
       color: titleColor,

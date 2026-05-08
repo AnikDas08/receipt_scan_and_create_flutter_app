@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../../../../utils/extensions/extension.dart';
 import '../../../../../../component/button/common_button.dart';
@@ -21,7 +21,7 @@ class CreatePassword extends StatelessWidget {
     return Scaffold(
       /// App Bar Section starts here
       appBar: AppBar(
-        title: const CommonText(
+        title: const AppText(
           text: AppString.createNewPassword,
           fontWeight: .w700,
           fontSize: 24,
@@ -44,7 +44,7 @@ class CreatePassword extends StatelessWidget {
                     size: 297,
                   ).center,
 
-                  const CommonText(
+                  const AppText(
                     text: AppString.createYourNewPassword,
                     fontSize: 18,
                     textAlign: .start,
@@ -52,20 +52,20 @@ class CreatePassword extends StatelessWidget {
                     bottom: 24,
                   ),
 
-                  const CommonText(text: AppString.password, bottom: 8),
-                  CommonTextField(
+                  const AppText(text: AppString.password, bottom: 8),
+                  AppTextField(
                     controller: controller.passwordController,
                     hintText: AppString.password,
                     isPassword: true,
                     validator: AppValidation.password,
                   ),
 
-                  const CommonText(
+                  const AppText(
                     text: AppString.password,
                     bottom: 8,
                     top: 12,
                   ),
-                  CommonTextField(
+                  AppTextField(
                     controller: controller.confirmPasswordController,
                     hintText: AppString.confirmPassword,
                     validator: (value) => AppValidation.confirmPassword(
@@ -76,7 +76,7 @@ class CreatePassword extends StatelessWidget {
                   ),
 
                   64.height,
-                  CommonButton(
+                  AppButton(
                     titleText: AppString.continues,
                     isLoading: controller.isLoading,
                     onTap: () {

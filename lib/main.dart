@@ -11,7 +11,7 @@ Future<void> main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
     FlutterError.onError = (d) => globalError(d.exception, d.stack);
-    runApp(const MyApp());
+    runApp(const MainEntryApp());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await init();
     });
@@ -24,7 +24,7 @@ Future<void> init() async {
     dI.dependencies();
     await Future.wait([
       SystemChrome.setPreferredOrientations([.portraitUp, .portraitDown]),
-      LocalStorage.init(),
+      LocalStorage.getAllPrefData()
     ]);
     
     SystemChrome.setSystemUIOverlayStyle(

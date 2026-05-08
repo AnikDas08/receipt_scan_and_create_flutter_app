@@ -1,9 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/config/route/app_routes.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/about_us_screen.dart';
+import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 
 import '../../../../../component/image/common_image.dart';
 import '../controller/user_profile_controller.dart';
@@ -123,10 +126,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8.r),
                     ),
-                    child: const Icon(
-                      Icons.notifications_outlined,
-                      color: Color(0xff0094DA),
-                      size: 24,
+                    child: Padding(
+                      padding: EdgeInsets.all(4.w),
+                      child: SvgPicture.asset(
+                        AppIcons.notificationIcon,
+                        width: 28,
+                        height: 28,
+                        color: const Color(0xff0094DA),
+                      ),
                     ),
                   ),
                 ),
@@ -308,7 +315,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           label: 'Change Password',
           trailing: const Icon(Icons.chevron_right,
               color: Color(0xFF667085), size: 22),
-          onTap: _c.onChangePassword,
+          onTap: (){
+            Get.toNamed(AppRoutes.changePassword);
+          },
           showDivider: true,
         ),
         _buildUnderlinedRow(
@@ -316,7 +325,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           label: "FAQ's",
           trailing: const Icon(Icons.chevron_right,
               color: Color(0xFF667085), size: 22),
-          onTap: _c.onFAQs,
+          onTap: (){
+            Get.toNamed(AppRoutes.faqScreen);
+          },
           showDivider: true,
         ),
         _buildUnderlinedRow(

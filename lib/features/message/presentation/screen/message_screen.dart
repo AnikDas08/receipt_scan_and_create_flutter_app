@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 
 import '../../../../component/image/common_image.dart';
 import '../../../../component/text/common_text.dart';
@@ -45,7 +45,7 @@ class MessageScreen extends StatelessWidget {
                   ),
                 ),
                 12.width,
-                CommonText(
+                AppText(
                   text: controller.name,
                   fontWeight: .w700,
                   fontSize: 18,
@@ -86,7 +86,7 @@ class MessageScreen extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             child: Padding(
               padding: .only(left: 20.w, right: 20.w, bottom: 24.h),
-              child: CommonTextField(
+              child: AppTextField(
                 controller: controller.messageController,
                 hintText: AppString.messageHere,
                 borderColor: Colors.white,

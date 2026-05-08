@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../text/common_text.dart';
 
-class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final double fontSize;
   final FontWeight fontWeight;
@@ -15,7 +15,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBackTap;
   final bool showBack;
 
-  const CommonAppBar({
+  const CustomAppBar({
     super.key,
     required this.title,
     this.fontSize = 20,
@@ -71,7 +71,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
           : null,
       title: Padding(
         padding: EdgeInsets.only(right: showBack ? 0 : 16),
-        child: CommonText(
+        child: AppText(
           text: title,
           fontSize: fontSize,
           fontWeight: fontWeight,

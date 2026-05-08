@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../../../../config/route/app_routes.dart';
 import '../../../../../../../utils/constants/app_colors.dart';
@@ -40,7 +40,7 @@ class SuccessPopup extends StatelessWidget {
             SizedBox(height: 24.h),
             
             // Success Message
-            const CommonText(
+            const AppText(
               text: "Successfully!",
               fontSize: 20,
               fontWeight: FontWeight.w600,
@@ -50,7 +50,7 @@ class SuccessPopup extends StatelessWidget {
             
             SizedBox(height: 8.h),
             
-            const CommonText(
+            const AppText(
               text: "Your password has been updated successfully.",
               fontSize: 14,
               fontWeight: FontWeight.w400,
@@ -62,7 +62,7 @@ class SuccessPopup extends StatelessWidget {
             SizedBox(height: 32.h),
             
             // Go to Login Button
-            CommonButton(
+            AppButton(
               titleText: "Go to Login",
               isGradient: true,
               gradientColors: AppColors.buttonGradient,

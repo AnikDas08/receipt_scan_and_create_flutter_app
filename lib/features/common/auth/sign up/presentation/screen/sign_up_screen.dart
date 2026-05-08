@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../../utils/extensions/extension.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../../../component/button/common_button.dart';
 import '../../../../../../component/text/common_text.dart';
@@ -76,19 +76,19 @@ class SignUpScreen extends StatelessWidget {
                               const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  CommonText(
+                                  AppText(
                                     text: "Sign Up   ",
                                     fontSize: 24,
                                     fontWeight: FontWeight.w400,
                                     color: AppColors.white,
                                   ),
-                                  CommonText(
+                                  AppText(
                                     text: "as",
                                     fontSize: 16,
                                     fontWeight: FontWeight.w400,
                                     color: Color(0xffDADADA),
                                   ),
-                                  CommonText(
+                                  AppText(
                                     text: "  User",
                                     fontSize: 24,
                                     fontWeight: FontWeight.w400,
@@ -96,7 +96,7 @@ class SignUpScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              const CommonText(
+                              const AppText(
                                 text: "Please Sign up to Continue Our App",
                                 fontSize: 14,
                                 fontWeight: FontWeight.w400,
@@ -137,7 +137,7 @@ class SignUpScreen extends StatelessWidget {
                   // ✅ Button outside the card, naturally below it
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: CommonButton(
+                    child: AppButton(
                       titleText: AppString.signUp,
                       isLoading: controller.isLoading,
                       isGradient: true,

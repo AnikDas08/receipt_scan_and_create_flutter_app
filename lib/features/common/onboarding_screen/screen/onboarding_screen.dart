@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../component/button/common_button.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -94,7 +94,7 @@ class OnboardingScreen extends StatelessWidget {
                       () => SizedBox(
                     width: double.infinity,
                     height: 56.h,
-                    child: CommonButton(
+                    child: AppButton(
                       titleText: controller.currentPage.value < controller.pages.length - 1
                           ? 'Next'
                           : 'Get Started',

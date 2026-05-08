@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../../../component/button/common_button.dart';
 import '../../../../../../component/text/common_text.dart';
@@ -97,14 +97,14 @@ class _VerifyUserState extends State<VerifyUser> {
                               height: 62,
                             ),
                             const SizedBox(height: 12),
-                            const CommonText(
+                            const AppText(
                               text: "OTP Verification",
                               fontSize: 24,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                             const SizedBox(height: 6),
-                            const CommonText(
+                            const AppText(
                               text: "Check your email to see the verification code",
                               fontSize: 13,
                               fontWeight: FontWeight.w400,
@@ -140,7 +140,7 @@ class _VerifyUserState extends State<VerifyUser> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const CommonText(
+                          const AppText(
                             text: "OTP code",
                             fontSize: 14,
                             fontWeight: FontWeight.w400,
@@ -194,7 +194,7 @@ class _VerifyUserState extends State<VerifyUser> {
                   offset: const Offset(0, -24),
                   child: Column(
                     children: [
-                      const CommonText(
+                      const AppText(
                         text: "Don't receive the code?",
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
@@ -214,7 +214,7 @@ class _VerifyUserState extends State<VerifyUser> {
                                 controller.startTimer();
                                 controller.signUpUser();
                               },
-                              child: CommonText(
+                              child: AppText(
                                 text: "Resend",
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -228,7 +228,7 @@ class _VerifyUserState extends State<VerifyUser> {
                             _TimerBox(value: seconds, label: "seconds"),
                             const SizedBox(width: 12),
                             // Disabled resend text
-                            CommonText(
+                            AppText(
                               text: "Resend",
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -246,7 +246,7 @@ class _VerifyUserState extends State<VerifyUser> {
                 // ✅ Reset Password button at the bottom
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                  child: CommonButton(
+                  child: AppButton(
                     titleText: "Reset Password",
                     isLoading: controller.isLoadingVerify,
                     isGradient: true,

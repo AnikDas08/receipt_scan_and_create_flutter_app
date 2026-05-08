@@ -19,14 +19,14 @@ class SignUpAllField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         /// User Name here
-        const CommonText(
+        const AppText(
           text: AppString.fullName,
           fontSize: 14,
           fontWeight: FontWeight.w400,
           color: AppColors.textColor,
           bottom: 8,
         ),
-        CommonTextField(
+        AppTextField(
           prefixIcon: const Icon(
             Icons.person_outline,
             color: Color(0xFF6A7282),
@@ -40,7 +40,7 @@ class SignUpAllField extends StatelessWidget {
         ),
 
         /// User Email here
-        const CommonText(
+        const AppText(
           text: AppString.email,
           fontSize: 14,
           fontWeight: FontWeight.w400,
@@ -48,7 +48,7 @@ class SignUpAllField extends StatelessWidget {
           top: 24,
           bottom: 8,
         ),
-        CommonTextField(
+        AppTextField(
           prefixIcon: const Icon(
             Icons.email_outlined,
             color: Color(0xFF6A7282),
@@ -62,7 +62,7 @@ class SignUpAllField extends StatelessWidget {
         ),
 
         /// Phone Number here
-        const CommonText(
+        const AppText(
           text: AppString.phoneNumber,
           fontSize: 14,
           fontWeight: FontWeight.w400,
@@ -70,7 +70,7 @@ class SignUpAllField extends StatelessWidget {
           top: 24,
           bottom: 8,
         ),
-        CommonTextField(
+        AppTextField(
           prefixIcon: const Icon(
             Icons.phone_outlined,
             color: Color(0xFF6A7282),
@@ -85,7 +85,7 @@ class SignUpAllField extends StatelessWidget {
         ),
 
         /// Location here
-        const CommonText(
+        const AppText(
           text: AppString.location,
           fontSize: 14,
           fontWeight: FontWeight.w400,
@@ -93,7 +93,7 @@ class SignUpAllField extends StatelessWidget {
           top: 24,
           bottom: 8,
         ),
-        CommonTextField(
+        AppTextField(
           prefixIcon: const Icon(
             Icons.location_on_outlined,
             color: Color(0xFF6A7282),
@@ -107,7 +107,7 @@ class SignUpAllField extends StatelessWidget {
         ),
 
         /// User Password here
-        const CommonText(
+        const AppText(
           text: AppString.password,
           fontSize: 14,
           fontWeight: FontWeight.w400,
@@ -115,7 +115,7 @@ class SignUpAllField extends StatelessWidget {
           top: 24,
           bottom: 8,
         ),
-        CommonTextField(
+        AppTextField(
           controller: controller.passwordController,
           isPassword: true,
           prefixIcon: const Icon(
@@ -130,7 +130,7 @@ class SignUpAllField extends StatelessWidget {
         ),
 
         /// User Confirm Password here
-        const CommonText(
+        const AppText(
           text: AppString.confirmPassword,
           fontSize: 14,
           fontWeight: FontWeight.w400,
@@ -138,7 +138,7 @@ class SignUpAllField extends StatelessWidget {
           top: 24,
           bottom: 8,
         ),
-        CommonTextField(
+        AppTextField(
           controller: controller.confirmPasswordController,
           isPassword: true,
           prefixIcon: const Icon(

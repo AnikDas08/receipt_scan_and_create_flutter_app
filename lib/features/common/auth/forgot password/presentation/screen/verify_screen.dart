@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/features/common/auth/forgot%20password/presentation/controller/forget_password_controller.dart';
 import '../../../../../../component/button/common_button.dart';
@@ -89,14 +89,14 @@ class _VerifyScreenState extends State<VerifyScreen> {
                                 height: 62,
                               ),
                               const SizedBox(height: 12),
-                              const CommonText(
+                              const AppText(
                                 text: "OTP Verification",
                                 fontSize: 24,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
                               ),
                               const SizedBox(height: 6),
-                              const CommonText(
+                              const AppText(
                                 text: "Check your email to see the verification code",
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400,
@@ -132,7 +132,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const CommonText(
+                            const AppText(
                               text: "OTP code",
                               fontSize: 14,
                               fontWeight: FontWeight.w400,
@@ -186,7 +186,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                     offset: const Offset(0, -24),
                     child: Column(
                       children: [
-                        const CommonText(
+                        const AppText(
                           text: "Don't receive the code?",
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
@@ -206,7 +206,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                                   controller.startTimer();
                                   controller.sendForgetPasswordEmail();
                                 },
-                                child: CommonText(
+                                child: AppText(
                                   text: "Resend",
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -220,7 +220,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                               _TimerBox(value: seconds, label: "seconds"),
                               const SizedBox(width: 12),
                               // Disabled resend text
-                              CommonText(
+                              AppText(
                                 text: "Resend",
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -238,7 +238,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                   // ✅ Verify OTP button at the bottom
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
-                    child: CommonButton(
+                    child: AppButton(
                       titleText: "Reset Password",
                       isLoading: controller.isLoading,
                       isGradient: true,

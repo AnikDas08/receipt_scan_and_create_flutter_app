@@ -7,7 +7,8 @@ class AppColors {
   static const Color titleColor = Color(0xff121212);
   static const Color textColor = Color(0xff333333);
   static const Color secondary = Color(0xff454545);
-  static const Color background = Color(0xFFFAFAFA);
+  static const Color background = Color(0xFFE6F3FA);
+  static const Color secondaryText = Color(0xFF6A7282);
 
   static const Color transparent = Colors.transparent;
   static const Color white = Colors.white;
