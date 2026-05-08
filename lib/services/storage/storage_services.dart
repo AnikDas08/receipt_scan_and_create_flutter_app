@@ -13,11 +13,11 @@ class LocalStorage {
   static String myImage = '';
   static String myName = '';
   static String myEmail = '';
-  static String myRole = '';
+  static String role = '';
 
   static SharedPreferences? preferences;
 
-  static bool get isChef => myRole.toLowerCase() == 'chef';
+  static bool get isChef => role.toLowerCase() == 'chef';
 
   static Future<SharedPreferences> _getStorage() async {
     preferences ??= await SharedPreferences.getInstance();
@@ -35,7 +35,7 @@ class LocalStorage {
     //myImage = localStorage.getString(LocalStorageKeys.myImage) ?? '';
     //myName = localStorage.getString(LocalStorageKeys.myName) ?? '';
     //myEmail = localStorage.getString(LocalStorageKeys.myEmail) ?? '';
-    myRole = localStorage.getString(LocalStorageKeys.role) ?? '';
+    role = localStorage.getString(LocalStorageKeys.role) ?? '';
 
     appLog(userId, source: 'Local Storage');
   }

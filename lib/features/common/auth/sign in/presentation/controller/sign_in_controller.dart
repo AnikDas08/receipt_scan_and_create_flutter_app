@@ -35,6 +35,7 @@ class SignInController extends GetxController {
       update();
 
       Get.toNamed(AppRoutes.homeNav);
+      return;
 
       final Map<String, String> body = {
         'email': emailController.text.trim(),

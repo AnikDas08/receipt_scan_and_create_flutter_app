@@ -52,8 +52,8 @@ ThemeData themeData = ThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: AppColors.primaryColor,
       elevation: 0,
-      maximumSize: const Size(100, 48),
-      minimumSize: const Size(80, 48),
+      maximumSize: const Size(double.infinity, 48),
+      minimumSize: const Size(double.infinity, 48),
       padding: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),

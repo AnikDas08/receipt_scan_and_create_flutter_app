@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/config/route/app_routes.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/about_us_screen.dart';
+import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 
 import '../../../../../component/image/common_image.dart';
@@ -668,9 +669,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   // Yes button
                   Expanded(
                     child: GestureDetector(
-                      onTap: () {
-                        Navigator.of(ctx).pop();
-                        _c.onLogout();
+                      onTap: ()async {
+                       await LocalStorage.removeAllPrefData();
+                       Get.offAllNamed(AppRoutes.onboarding);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 13),
