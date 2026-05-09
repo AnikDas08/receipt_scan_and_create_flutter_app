@@ -31,7 +31,7 @@ class AlreadyAccountRichText extends StatelessWidget {
             text: AppString.signIn,
             recognizer: TapGestureRecognizer()
               ..onTap = () {
-                Get.toNamed(AppRoutes.signIn);
+                Get.offNamed(AppRoutes.signIn);
               },
             style: GoogleFonts.plusJakartaSans(
               color: AppColors.titleColor,

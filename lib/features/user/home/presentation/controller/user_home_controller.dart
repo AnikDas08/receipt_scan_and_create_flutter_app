@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../common/nav_bar/home_nav_controller.dart';
 import '../../../camera/presentation/screens/details_screen.dart';
 import '../screen/viewall_curatedscreen.dart';
 
@@ -116,7 +117,7 @@ class HomeController extends GetxController {
   }
 
   void onCameraTap() {
-    // open camera
+    Get.find<HomeNavController>().changeIndex(1);
   }
 
   void onArchiveTap(RecentArchive archive) {

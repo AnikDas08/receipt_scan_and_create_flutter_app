@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/features/merchant/home/merchent_home_screen/presentation/screens/merchant_home_screen.dart';
+import 'package:rizipt_receipt_app/features/merchant/offer/presentation/screens/offer_screen.dart';
+import 'package:rizipt_receipt_app/features/merchant/profile/presentation/screen/merchant_profile_screen.dart';
+import 'package:rizipt_receipt_app/features/merchant/receipts/presentation/screen/merchantt_receipt_screen.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/user_profile_screen.dart';
 import 'package:rizipt_receipt_app/features/user/receipt/presentation/screen/rezipt_screen.dart';
 import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
@@ -16,7 +19,7 @@ class HomeNavScreen extends StatelessWidget {
   // ── Personal tabs ──────────────────────────────────────────────────────
   final List<Map<String, dynamic>> _personalNavItems = [
     {"icon": Icons.home, "label": "Home"},
-    {"icon": Icons.camera_alt, "label": "Camera"},
+    {"icon": Icons.camera_alt, "label": "Scan"},
     {"icon": Icons.folder, "label": "Receipts"},
     {"icon": Icons.person, "label": "Profile"},
   ];
@@ -180,17 +183,11 @@ class HomeNavScreen extends StatelessWidget {
       case 0:
         return const MerchantHomeScreen();
       case 1:
-      // TODO: replace with MerchantInvoicesScreen()
-        return const Scaffold(
-          body: Center(child: Text('Invoices', style: TextStyle(fontSize: 24))),
-        );
+        return const MerchantReceiptScreen();
       case 2:
-      // TODO: replace with MerchantStoreScreen()
-        return const Scaffold(
-          body: Center(child: Text('Store', style: TextStyle(fontSize: 24))),
-        );
+        return OfferScreen();
       case 3:
-        return const UserProfileScreen();
+        return const MerchantProfileScreen();
       default:
         return const Scaffold(
           body: Center(child: Text('Dashboard', style: TextStyle(fontSize: 24))),

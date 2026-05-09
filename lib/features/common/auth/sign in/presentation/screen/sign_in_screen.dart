@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import '../../../../../../../config/route/app_routes.dart';
 import '../../../../../../../utils/extensions/extension.dart';
 import 'package:core_kit/utils/core_screen_utils.dart';
@@ -7,6 +8,7 @@ import '../../../../../../component/button/common_button.dart';
 import '../../../../../../component/text/common_text.dart';
 import '../../../../../../component/text_field/common_text_field.dart';
 import '../../../../../../utils/helpers/validation.dart';
+import '../../../sign up/presentation/screen/business_setup_screen.dart';
 import '../controller/sign_in_controller.dart';
 
 import '../../../../../../../utils/constants/app_colors.dart';
@@ -268,7 +270,12 @@ class SignInScreen extends StatelessWidget {
                       gradientColors: AppColors.buttonGradient,
                       onTap: () {
                         if (!_formKey.currentState!.validate()) return;
-                        controller.signInUser();
+                        if(LocalStorage.role=="PERSONAL"){
+                          Get.toNamed(AppRoutes.homeNav);
+                        }
+                        else{
+                          Get.to(()=> BusinessSetupStep1Screen());
+                        }
                       },
                     ),
                   ),

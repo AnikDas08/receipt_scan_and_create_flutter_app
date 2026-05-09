@@ -1,226 +1,201 @@
-import 'package:core_kit/app_bar/common_app_bar.dart';
-import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:rizipt_receipt_app/component/button/common_button.dart';
-import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
-
+import '../../../../../../../utils/extensions/extension.dart';
+import '../../../../../../component/button/common_button.dart';
+import '../../../../../../component/text/common_text.dart';
+import '../../../../../../component/text_field/common_text_field.dart';
+import '../../../../../../utils/helpers/validation.dart';
 import '../controller/change_password_controller.dart';
+import '../../../../../../../utils/constants/app_colors.dart';
+import '../../../../../../../utils/constants/app_string.dart';
 
-class ChangePasswordScreen extends StatefulWidget {
-  const ChangePasswordScreen({super.key});
+class ChangePasswordScreen extends StatelessWidget {
+  ChangePasswordScreen({super.key});
 
-  @override
-  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
-}
-
-class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
-  late final ChangePasswordController _c;
   final _formKey = GlobalKey<FormState>();
 
   @override
-  void initState() {
-    super.initState();
-    _c = Get.isRegistered<ChangePasswordController>()
-        ? Get.find<ChangePasswordController>()
-        : Get.put(ChangePasswordController());
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: CommonAppBar(
-        title: "Change Password",
-      ),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Form(
-          key: _formKey,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: Column(
-              children: [
-                SizedBox(height: 24.h),
+      body: GetBuilder<ChangePasswordController>(
+        builder: (controller) {
+          return SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // ✅ Blue header
+                  Container(
+                    color: AppColors.primaryColor,
+                    height: screenHeight * 0.4,
+                    width: double.infinity,
+                    child: Stack(
+                      children: [
+                        // Back button
+                        Positioned(
+                          top: MediaQuery.of(context).padding.top + 12,
+                          left: 16,
+                          child: GestureDetector(
+                            onTap: () => Get.back(),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(100),
+                                border: Border.all(
+                                  color: const Color(0xFFAFACAC),
+                                  width: 1,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back_ios_new_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ),
 
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
+                        // Logo + title + subtitle
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/images/rizipt_image_white_icon.png',
+                                width: 91,
+                                height: 62,
+                              ),
+                              const SizedBox(height: 12),
+                              const AppText(
+                                text: "Reset Password",
+                                fontSize: 24,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(height: 6),
+                              const AppText(
+                                text: "Enter you new password",
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: Color(0xffDADADA),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // ✅ Floating white card
+                  Transform.translate(
+                    offset: const Offset(0, -40),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Container(
+                        width: screenWidth - 32,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 20, horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // New Password
+                            const AppText(
+                              text: AppString.newPassword,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                              bottom: 8,
+                            ),
+                            AppTextField(
+                              controller: controller.newPasswordController,
+                              hintText: AppString.newPassword,
+                              isPassword: true,
+                              prefixIcon: const Icon(
+                                Icons.lock_outline,
+                                size: 18,
+                                color: Colors.grey,
+                              ),
+                              //validator: AppValidation.password,
+                            ),
+
+                            // "Password must be 8 character" hint
+                            const Padding(
+                              padding: EdgeInsets.only(top: 6, bottom: 12),
+                              child: AppText(
+                                text: "Password must be 8 character",
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.grey,
+                              ),
+                            ),
+
+                            // Confirm Password
+                            const AppText(
+                              text: AppString.confirmPassword,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                              bottom: 8,
+                            ),
+                            AppTextField(
+                              controller: controller.confirmPasswordController,
+                              hintText: AppString.confirmPassword,
+                              isPassword: true,
+                              prefixIcon: const Icon(
+                                Icons.lock_outline,
+                                size: 18,
+                                color: Colors.grey,
+                              ),
+                              // validator: (value) =>
+                              //     AppValidation.confirmPassword(
+                              //       value,
+                              //       controller.newPasswordController,
+                              //     ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                  child: _buildPasswordField(
-                    controller: _c.currentPasswordController,
-                    hintText: 'Enter your current password',
-                    obscureObs: _c.obscureCurrent,
-                    validator: (val) {
-                      if (val == null || val.isEmpty) {
-                        return 'Current password is required';
-                      }
-                      return null;
-                    },
-                    showDivider: true,
-                  ),
-                ),
-                12.height,
 
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                  // ✅ Confirm button outside the card
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    child: AppButton(
+                      titleText: AppString.confirm,
+                      isLoading: controller.isLoading,
+                      isGradient: true,
+                      gradientColors: AppColors.buttonGradient,
+                      onTap: () {
+                        if (_formKey.currentState!.validate()) {
+                          controller.changePasswordRepo();
+                        }
+                      },
+                    ),
                   ),
-                  child: _buildPasswordField(
-                    controller: _c.newPasswordController,
-                    hintText: 'Enter new password',
-                    obscureObs: _c.obscureNew,
-                    validator: (val) {
-                      if (val == null || val.isEmpty) {
-                        return 'New password is required';
-                      }
-                      if (val.length < 8) {
-                        return 'Password must be at least 8 characters';
-                      }
-                      return null;
-                    },
-                    showDivider: true,
-                  ),
-                ),
-                12.height,
-
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: _buildPasswordField(
-                    controller: _c.confirmPasswordController,
-                    hintText: 'Re-enter new password',
-                    obscureObs: _c.obscureConfirm,
-                    validator: (val) {
-                      if (val == null || val.isEmpty) {
-                        return 'Please confirm your password';
-                      }
-                      if (val != _c.newPasswordController.text) {
-                        return 'Passwords do not match';
-                      }
-                      return null;
-                    },
-                    showDivider: false,
-                  ),
-                ),
-
-                SizedBox(height: 40.h),
-
-                AppButton(
-                    titleText: "Save",
-                  isGradient: true,
-                  gradientColors: AppColors.buttonGradient,
-                ),
-
-                SizedBox(height: 40.h),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // Single password field row
-  // ─────────────────────────────────────────────────────────────────────────
-  Widget _buildPasswordField({
-    required TextEditingController controller,
-    required String hintText,
-    required RxBool obscureObs,
-    required String? Function(String?) validator,
-    required bool showDivider,
-  }) {
-    return Column(
-      children: [
-        Obx(
-              () => TextFormField(
-            controller: controller,
-            obscureText: obscureObs.value,
-            validator: validator,
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.textColor,
-            ),
-            decoration: InputDecoration(
-              hintText: hintText,
-              hintStyle: TextStyle(
-                fontSize: 12,
-                color: Color(0xFF99A1AF),
-                fontWeight: FontWeight.w400,
-              ),
-              prefixIcon: const Padding(
-                padding: EdgeInsets.all(12),
-                child: Icon(
-                  Icons.lock_outline,
-                  size: 20,
-                  color: Color(0xFF99A1AF),
-                ),
-              ),
-              suffixIcon: GestureDetector(
-                onTap: () => obscureObs.value = !obscureObs.value,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Icon(
-                    obscureObs.value
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    size: 20,
-                    color: const Color(0xFF99A1AF),
-                  ),
-                ),
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 18,
-              ),
-              errorStyle: const TextStyle(
-                fontSize: 11,
-                color: Color(0xFFE03131),
-              ),
-            ),
-          ),
-        ),
-        if (showDivider)
-          const Divider(
-            height: 1,
-            thickness: 1,
-            indent: 16,
-            endIndent: 16,
-            color: Color(0xFFF2F4F7),
-          ),
-      ],
-    );
-  }
-
 }

@@ -38,7 +38,7 @@ class MessageScreen extends StatelessWidget {
                   radius: 24.sp,
                   backgroundColor: Colors.transparent,
                   child: ClipOval(
-                    child: CommonImage(
+                    child: AppImage(
                       imageSrc: Get.parameters['image'] ?? '',
                       size: 48,
                     ),

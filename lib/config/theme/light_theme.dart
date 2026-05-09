@@ -12,29 +12,29 @@ ThemeData themeData = ThemeData(
   inputDecorationTheme: InputDecorationTheme(
     hintStyle: TextStyle(
       color: AppColors.secondaryText,
-      fontSize: 12,
+      fontSize: 14,
       fontStyle: FontStyle.normal,
       fontWeight: FontWeight.w400,
     ),
     fillColor: AppColors.transparent,
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(color: AppColors.secondaryText),
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: AppColors.transparent),
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(color: AppColors.primaryColor),
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: AppColors.transparent),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(color: AppColors.secondaryText),
+      borderRadius: BorderRadius.circular(30),
+      borderSide: BorderSide(color: AppColors.transparent),
     ),
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(30),
       borderSide: BorderSide(color: AppColors.red),
     ),
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(30),
       borderSide: BorderSide(color: AppColors.red),
     ),
   ),

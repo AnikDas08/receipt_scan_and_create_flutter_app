@@ -7,6 +7,7 @@ import '../../../../../component/image/common_image.dart';
 import '../../../../../component/text/common_text.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_icons.dart';
+import '../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../container/rezipt_controller.dart';
 import '../widget/folder_list.dart';
 import 'foulder_details_screen.dart';
@@ -18,7 +19,6 @@ class ReceiptScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F6FB),
-      floatingActionButton: _buildFAB(),
       body: GetBuilder<ReceiptController>(
         init: ReceiptController(),
         builder: (ReceiptController controller) {
@@ -52,7 +52,7 @@ class ReceiptScreen extends StatelessWidget {
                       Row(
                         children: [
                           SizedBox(width: 10.w),
-                          CommonImage(
+                          AppImage(
                             imageSrc:
                             'assets/images/rizipt_image_white_icon.png',
                             height: 42,
@@ -60,7 +60,9 @@ class ReceiptScreen extends StatelessWidget {
                           ),
                           const Spacer(),
                           GestureDetector(
-                            onTap: controller.onNotificationTap,
+                            onTap: (){
+                              Get.to(()=>NotificationScreen());
+                            },
                             child: Container(
                               width: 42.w,
                               height: 42.h,
@@ -95,7 +97,7 @@ class ReceiptScreen extends StatelessWidget {
 
                       // ── Search field ─────────────────────────────────────
                       Container(
-                        height: 58.h,
+                        height: 48.h,
                         decoration: BoxDecoration(
                           color: Colors.transparent,
                           borderRadius: BorderRadius.circular(30.r),
@@ -121,7 +123,13 @@ class ReceiptScreen extends StatelessWidget {
                               color: Colors.white,
                               size: 20,
                             ),
-                            border: InputBorder.none,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30.r),
+                              borderSide: BorderSide(
+                                color: Colors.white,
+                              ),
+                            ),
+
                             contentPadding: EdgeInsets.symmetric(
                                 vertical: 13.h),
                           ),
@@ -192,22 +200,6 @@ class ReceiptScreen extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildFAB() {
-    return GetBuilder<ReceiptController>(
-      builder: (controller) => FloatingActionButton(
-        onPressed: controller.onCameraTap,
-        backgroundColor: const Color(0xFF008DFE),
-        elevation: 6,
-        shape: const CircleBorder(),
-        child: const Icon(
-          Icons.camera_alt_rounded,
-          color: Colors.white,
-          size: 26,
-        ),
       ),
     );
   }

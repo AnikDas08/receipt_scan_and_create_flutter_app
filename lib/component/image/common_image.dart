@@ -6,7 +6,7 @@ import '../../config/api/api_end_point.dart';
 import '../../utils/constants/app_images.dart';
 import '../../utils/log/error_log.dart';
 
-class CommonImage extends StatelessWidget {
+class AppImage extends StatelessWidget {
   final String imageSrc;
   final String defaultImage;
   final Color? imageColor;
@@ -17,7 +17,7 @@ class CommonImage extends StatelessWidget {
 
   final BoxFit fill;
 
-  const CommonImage({
+  const AppImage({
     required this.imageSrc,
     this.imageColor,
     this.height,

@@ -40,7 +40,7 @@ class Item extends StatelessWidget {
               children: [
                 icon != null
                     ? Icon(icon, color: color)
-                    : CommonImage(imageSrc: image),
+                    : AppImage(imageSrc: image),
                 AppText(
                   text: title,
                   color: color,

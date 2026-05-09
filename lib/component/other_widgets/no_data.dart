@@ -13,7 +13,7 @@ class NoData extends StatelessWidget {
       child: Column(
         mainAxisSize: .min,
         children: [
-          CommonImage(imageSrc: AppImages.noData, size: 70),
+          AppImage(imageSrc: AppImages.noData, size: 70),
           AppText(text: AppString.dataEmpty, fontSize: 16, top: 8),
         ],
       ),

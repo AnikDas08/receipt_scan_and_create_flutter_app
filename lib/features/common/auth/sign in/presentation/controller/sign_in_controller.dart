@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/features/common/auth/sign%20up/presentation/screen/business_setup_screen.dart';
 import '../../../../../../config/api/api_end_point.dart';
 import '../../../../../../config/route/app_routes.dart';
 import '../../../../../../services/api/api_client.dart';
@@ -33,7 +34,12 @@ class SignInController extends GetxController {
     try {
       isLoading = true;
       update();
-
+      if(LocalStorage.role=="USER"){
+        Get.toNamed(AppRoutes.homeNav);
+      }
+      else{
+        Get.to(()=> BusinessSetupStep1Screen());
+      }
       Get.toNamed(AppRoutes.homeNav);
       return;
 

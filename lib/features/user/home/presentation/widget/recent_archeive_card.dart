@@ -57,7 +57,7 @@ class RecentArchiveCard extends StatelessWidget {
                 color: const Color(0xFFF5F5F5),
                 borderRadius: BorderRadius.circular(8.r),
               ),
-              child: CommonImage(
+              child: AppImage(
                   imageSrc: "assets/images/temp_image.png",
                 fill: BoxFit.fill,
               )

@@ -1,5 +1,8 @@
+import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/component/button/common_button.dart';
+import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 import '../controller/details_controller.dart';
 
 class ScannedDetailsScreen extends StatelessWidget {
@@ -407,6 +410,154 @@ class ScannedDetailsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildSaveReceiptDialog(BuildContext context) {
+    final TextEditingController folderNameController =
+    TextEditingController(text: 'Starbucks');
+    final TextEditingController fileNameController =
+    TextEditingController(text: 'Receipt 1');
+
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: Colors.white,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 16.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Title ──────────────────────────────────────────────────
+            Center(
+              child: Text(
+                'Save the Receipt',
+                style: TextStyle(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF101828),
+                ),
+              ),
+            ),
+
+            SizedBox(height: 20.h),
+
+            // ── Folder Name ────────────────────────────────────────────
+            _buildDialogLabel('Folder Name'),
+            SizedBox(height: 6.h),
+            _buildDialogTextField(controller: folderNameController),
+
+            SizedBox(height: 16.h),
+
+            // ── File Name ──────────────────────────────────────────────
+            _buildDialogLabel('File Name'),
+            SizedBox(height: 6.h),
+            _buildDialogTextField(controller: fileNameController),
+
+            SizedBox(height: 24.h),
+
+            // ── Buttons ────────────────────────────────────────────────
+            Row(
+              children: [
+                // Cancel
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 13.h),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8.r),
+                        border: Border.all(
+                            color: const Color(0xFFD0D5DD), width: 1.2),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF344054),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                SizedBox(width: 12.w),
+
+                // Save
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      final folder = folderNameController.text.trim();
+                      final file = fileNameController.text.trim();
+                      Navigator.of(context).pop();
+                      // TODO: pass folder + file to your save logic
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 13.h),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF008DFE), Color(0xFF00D2FB)],
+                        ),
+                        borderRadius: BorderRadius.circular(8.r),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        'Save',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            SizedBox(height: 4.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDialogLabel(String text) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 12.sp,
+        fontWeight: FontWeight.w500,
+        color: const Color(0xFF344054),
+      ),
+    );
+  }
+
+  Widget _buildDialogTextField({required TextEditingController controller}) {
+    return TextField(
+      controller: controller,
+      style: TextStyle(fontSize: 13.sp, color: const Color(0xFF101828)),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: const Color(0xFFF9FAFB),
+        contentPadding:
+        EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.r),
+          borderSide: const BorderSide(color: Color(0xFFE4E7EC)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.r),
+          borderSide: const BorderSide(color: Color(0xFFE4E7EC)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.r),
+          borderSide: const BorderSide(color: Color(0xFF0094DA), width: 1.5),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBottomBar(ScannedDetailsController controller) {
     return Container(
       color: const Color(0xFFF0F4F8),
@@ -449,7 +600,12 @@ class ScannedDetailsScreen extends StatelessWidget {
           // Save button
           Expanded(
             child: GestureDetector(
-              onTap: controller.onSave,
+              onTap: () {
+                showDialog(
+                  context: Get.context!,
+                  builder: (context) => _buildSaveReceiptDialog(context),
+                );
+              },
               child: Container(
                 height: 52,
                 decoration: BoxDecoration(
@@ -480,4 +636,5 @@ class ScannedDetailsScreen extends StatelessWidget {
       ),
     );
   }
+
 }

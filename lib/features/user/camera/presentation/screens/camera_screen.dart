@@ -7,6 +7,7 @@ import 'package:rizipt_receipt_app/features/user/camera/presentation/controller/
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 import '../../../../../component/text/common_text.dart';
+import '../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
 import '../../../home/presentation/widget/recent_archeive_card.dart';
 
@@ -53,7 +54,7 @@ class CameraScreen extends StatelessWidget {
                         Row(
                           children: [
                             SizedBox(width: 10.w),
-                            CommonImage(
+                            AppImage(
                               imageSrc:
                               'assets/images/rizipt_image_white_icon.png',
                               height: 42,
@@ -61,7 +62,9 @@ class CameraScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             GestureDetector(
-                              onTap: () {},
+                              onTap: () {
+                                Get.to(()=>NotificationScreen());
+                              },
                               child: Container(
                                 width: 42.w,
                                 height: 42.h,

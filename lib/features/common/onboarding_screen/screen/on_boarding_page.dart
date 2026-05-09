@@ -38,7 +38,7 @@ class OnboardingPage extends StatelessWidget {
       child: Column(
         children: [
           // Image at the top
-          CommonImage(
+          AppImage(
             imageSrc: onboardingImage,
             width: double.infinity,
             height: 380.h,
@@ -49,7 +49,7 @@ class OnboardingPage extends StatelessWidget {
           SizedBox(height: 16.h),
           
           // Text image under the main image
-          CommonImage(
+          AppImage(
             imageSrc: onboardingTextImage,
             width: double.infinity,
             height: 85.h,

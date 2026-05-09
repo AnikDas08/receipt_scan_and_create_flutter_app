@@ -7,6 +7,7 @@ import '../../../../../component/image/common_image.dart';
 import '../../../../../component/text/common_text.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_icons.dart';
+import '../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
 import '../../../home/presentation/widget/recent_archeive_card.dart';
 import '../container/folder_details_controller.dart';
@@ -19,7 +20,6 @@ class FoulderDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF2F6FB),
-      floatingActionButton: _buildFAB(),
       body: GetBuilder<FolderDetailsController>(
         init: FolderDetailsController(),
         builder: (FolderDetailsController controller) {
@@ -53,7 +53,7 @@ class FoulderDetailsScreen extends StatelessWidget {
                       Row(
                         children: [
                           SizedBox(width: 10.w),
-                          CommonImage(
+                          AppImage(
                             imageSrc:
                             'assets/images/rizipt_image_white_icon.png',
                             height: 42,
@@ -61,7 +61,9 @@ class FoulderDetailsScreen extends StatelessWidget {
                           ),
                           const Spacer(),
                           GestureDetector(
-                            onTap: controller.onNotificationTap,
+                            onTap: (){
+                              Get.to(()=>NotificationScreen());
+                            },
                             child: Container(
                               width: 42.w,
                               height: 42.h,
@@ -96,7 +98,7 @@ class FoulderDetailsScreen extends StatelessWidget {
 
                       // ── Search field ─────────────────────────────────────
                       Container(
-                        height: 58.h,
+                        height: 48.h,
                         decoration: BoxDecoration(
                           color: Colors.transparent,
                           borderRadius: BorderRadius.circular(30.r),
@@ -231,19 +233,4 @@ class FoulderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFAB() {
-    return GetBuilder<FolderDetailsController>(
-      builder: (controller) => FloatingActionButton(
-        onPressed: controller.onCameraTap,
-        backgroundColor: const Color(0xFF008DFE),
-        elevation: 6,
-        shape: const CircleBorder(),
-        child: const Icon(
-          Icons.camera_alt_rounded,
-          color: Colors.white,
-          size: 26,
-        ),
-      ),
-    );
-  }
 }

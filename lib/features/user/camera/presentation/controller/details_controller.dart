@@ -120,7 +120,7 @@ class ScannedDetailsController extends GetxController {
 
   /// Called when the user taps EDIT
   void onEdit() {
-    Get.toNamed('/edit-scanned-details', arguments: {
+    /*Get.toNamed('/edit-scanned-details', arguments: {
       'merchantName': merchantName.value,
       'merchantType': merchantType.value,
       'category': category.value,
@@ -128,7 +128,7 @@ class ScannedDetailsController extends GetxController {
       'reference': reference.value,
       'taxPercent': taxPercent.value,
       'items': items.map((e) => e.toJson()).toList(),
-    });
+    });*/
   }
 
   /// Called when the user taps Save

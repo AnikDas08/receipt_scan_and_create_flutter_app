@@ -20,7 +20,7 @@ class ChatListItem extends StatelessWidget {
         children: [
           Row(
             children: [
-              CommonImage(
+              AppImage(
                 imageSrc: item.participant.image,
                 size: 56,
                 borderRadius: 500,

@@ -11,6 +11,7 @@ import '../../../../../../component/text/common_text.dart';
 import '../../../../../../utils/constants/app_colors.dart';
 import '../../../../../../utils/constants/app_icons.dart';
 import '../../../../../../utils/constants/app_string.dart';
+import '../../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../controller/merchant_home_controller.dart';
 import '../widget/activity_cards.dart';
 
@@ -135,7 +136,9 @@ class MerchantHomeScreen extends StatelessWidget {
 
                 // Notification icon
                 GestureDetector(
-                  onTap: () {},
+                  onTap: () {
+                    Get.to(()=>NotificationScreen());
+                  },
                   child: Container(
                     width: 42.w,
                     height: 42.h,
@@ -251,8 +254,8 @@ class MerchantHomeScreen extends StatelessWidget {
     return AppText(
       text: title,
       fontSize: 18,
-      fontWeight: FontWeight.w700,
-      color: AppColors.titleColor,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textColor,
     );
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:get/get.dart';
 import '../../../../component/button/common_button.dart';
+import '../../../../component/text/common_text.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../controller/onboarding_controller.dart';
 import 'on_boarding_page.dart';
@@ -26,20 +27,21 @@ class OnboardingScreen extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.topRight,
                   child: Obx(
-                        () =>
-                    controller.currentPage.value < controller.pages.length - 1
-                        ? TextButton(
-                      onPressed: controller.skipToEnd,
-                      child: Text(
-                        'Skip',
-                        style: TextStyle(
-                          fontSize: 16.sp,
+                    () => Visibility(
+                      visible: controller.currentPage.value < controller.pages.length - 1,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: TextButton(
+                        onPressed: controller.skipToEnd,
+                        child: AppText(
+                          text: 'Skip',
+                          fontSize: 16,
                           color: const Color(0xFF3B82F6),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                    )
-                        : const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

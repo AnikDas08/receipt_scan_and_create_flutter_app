@@ -43,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen> {
           children: [
             const Expanded(
               child: Center(
-                child: CommonImage(
+                child: AppImage(
                   imageSrc: AppImages.logo,
                   height: 126,
                   width: 126,
@@ -52,7 +52,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 40.0),
-              child: CommonImage(
+              child: AppImage(
                 imageSrc: AppImages.riziptImage,
                 width: 134,
                 height: 35,

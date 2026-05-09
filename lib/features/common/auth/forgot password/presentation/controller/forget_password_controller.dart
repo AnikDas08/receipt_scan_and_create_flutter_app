@@ -8,6 +8,7 @@ import '../../../../../../services/api/api_client.dart';
 import '../../../../../../services/api/api_service.dart';
 import '../../../../../../utils/app_snackbar.dart';
 import '../../../../../../utils/enum/enum.dart';
+import '../../../change_password/presentation/widget/success_popup.dart';
 
 class ForgetPasswordController extends GetxController {
   @override
@@ -106,7 +107,8 @@ class ForgetPasswordController extends GetxController {
 
   /// ===================== VERIFY OTP Repo =====================
   Future<void> verifyOtp() async {
-    Get.toNamed(AppRoutes.changePassword);
+    Get.toNamed(AppRoutes.createPassword);
+    AppSnackbar.success(title: 'Success', message: 'OTP verified successfully');
     return;
     try {
       _setLoading(true);
@@ -149,9 +151,11 @@ class ForgetPasswordController extends GetxController {
         },
       );
       if (response.statusCode == 200) {
-        AppSnackbar.success(title: 'Success', message: response.message);
         _clearAll();
-        Get.offAllNamed(AppRoutes.signIn);
+        Get.dialog(
+          const SuccessPopup(),
+          barrierDismissible: false,
+        );
       } else {
         AppSnackbar.error(title: 'Error', message: response.message);
       }
@@ -171,10 +175,10 @@ class ForgetPasswordController extends GetxController {
   }
 
   void _clearAll() {
-    emailController.clear();
+    /*emailController.clear();
     otpController.clear();
     passwordController.clear();
-    confirmPasswordController.clear();
+    confirmPasswordController.clear();*/
     _timer?.cancel();
     _seconds = 0;
   }

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/features/merchant/profile/presentation/screen/business_information_screen.dart';
 import 'package:rizipt_receipt_app/features/user/home/presentation/screen/user_home_screen.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/about_us_screen.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/faq_screen.dart';
@@ -44,6 +45,7 @@ class AppRoutes {
   static const String homeScreen = '/homeScreen';
   static const String aboutUsScreen = '/aboutUsScreen';
   static const String faqScreen = '/faqScreen';
+  static const String businessInformationScreen = '/businessInformationScreen';
 
   static List<GetPage<String>> routes = [
     GetPage(name: splash, page: () => const SplashScreen()),
@@ -66,5 +68,6 @@ class AppRoutes {
     GetPage(name: homeScreen, page: () => HomeScreen()),
     GetPage(name: aboutUsScreen, page: () => AboutUsScreen()),
     GetPage(name: faqScreen, page: () => FaqsScreen()),
+    GetPage(name: businessInformationScreen, page: () => BusinessInformationScreen()),
   ];
 }

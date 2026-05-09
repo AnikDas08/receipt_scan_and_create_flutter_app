@@ -14,13 +14,9 @@ class ChangePasswordController extends GetxController {
   TextEditingController newPasswordController = TextEditingController();
   TextEditingController confirmPasswordController = TextEditingController();
 
-  final RxBool obscureCurrent = true.obs;
-  final RxBool obscureNew = true.obs;
-  final RxBool obscureConfirm = true.obs;
-
   final ApiClient apiClient = DioApiClient();
 
-  /// change password function
+  ///  change password function
   Future<void> changePasswordRepo() async {
     // Show success popup for demo
     _showSuccessPopup();
@@ -41,6 +37,7 @@ class ChangePasswordController extends GetxController {
       currentPasswordController.clear();
       newPasswordController.clear();
       confirmPasswordController.clear();
+
       _showSuccessPopup();
     } else {
       Get.snackbar(response.statusCode.toString(), response.message);
@@ -57,8 +54,12 @@ class ChangePasswordController extends GetxController {
     );
   }
 
+  /// dispose Controller
   @override
   void dispose() {
+    // currentPasswordController.dispose();
+    // newPasswordController.dispose();
+    // confirmPasswordController.dispose();
     super.dispose();
   }
 }

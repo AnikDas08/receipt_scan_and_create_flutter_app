@@ -34,7 +34,7 @@ class RoleSelectionScreen extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CommonImage(
+                            AppImage(
                               imageSrc: AppImages.riziptImage,
                               width: 143.w,
                               height: 80.h,

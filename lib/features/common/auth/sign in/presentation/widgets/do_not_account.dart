@@ -30,7 +30,7 @@ class DoNotHaveAccount extends StatelessWidget {
             text: AppString.signUp,
             recognizer: TapGestureRecognizer()
               ..onTap = () {
-                Get.toNamed(AppRoutes.signUp);
+                Get.offNamed(AppRoutes.signUp);
               },
             style: GoogleFonts.poppins(
               color: AppColors.titleColor,

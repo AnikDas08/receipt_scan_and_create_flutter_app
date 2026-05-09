@@ -10,6 +10,7 @@ import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 
 import '../../../../../component/image/common_image.dart';
+import '../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../controller/user_profile_controller.dart';
 
 class UserProfileScreen extends StatefulWidget {
@@ -109,7 +110,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             Row(
               children: [
                 SizedBox(width: 10.w),
-                CommonImage(
+                AppImage(
                   imageSrc:
                   'assets/images/rizipt_image_white_icon.png',
                   height: 42,
@@ -118,7 +119,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 const Spacer(),
                 GestureDetector(
                   onTap: (){
-
+                    Get.to(()=>NotificationScreen());
                   },
                   child: Container(
                     width: 42.w,

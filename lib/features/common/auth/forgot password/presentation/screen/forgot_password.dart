@@ -129,7 +129,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                 size: 18,
                                 color: Colors.grey,
                               ),
-                              validator: AppValidation.email,
+                              //validator: AppValidation.email,
                             ),
                           ],
                         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/features/notifications/presentation/screen/notifications_screen.dart';
 import '../controller/user_home_controller.dart';
 import '../widget/curated_offer_card.dart';
 import '../widget/recent_archeive_card.dart';
@@ -91,7 +92,9 @@ class HomeScreen extends StatelessWidget {
 
                             // Notification icon
                             GestureDetector(
-                              onTap: controller.onNotificationTap,
+                              onTap: (){
+                                Get.to(()=>NotificationScreen());
+                              },
                               child: Container(
                                 width: 42.w,
                                 height: 42.h,
