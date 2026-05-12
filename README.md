@@ -152,4 +152,3 @@ This project follows clean architecture principles and Flutter best practices. W
 
 ## License
 
-This project is proprietary and not published to pub.dev. All rights reserved.
