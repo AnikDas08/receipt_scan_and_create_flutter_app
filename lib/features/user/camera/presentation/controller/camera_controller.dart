@@ -1,54 +1,31 @@
 import 'dart:io';
+import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_doc_scanner/flutter_doc_scanner.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../screens/document_confirmation_screen.dart';
 import '../screens/details_screen.dart';
 
-/// ─────────────────────────────────────────────────────────────────────────────
-/// CameraControllerHere
+/// Uses cunning_document_scanner for the camera path.
 ///
-/// Uses [flutter_doc_scanner ^0.0.20] for the camera path.
+/// Why cunning_document_scanner instead of flutter_doc_scanner:
+///   - It returns the scanned image path via a Future that completes AFTER
+///     the native UI fully closes — no ActivityResult race condition.
+///   - Navigation fires only after the Future resolves, so Get.off() works
+///     reliably without any delays or postFrameCallbacks.
 ///
-/// How flutter_doc_scanner works
-/// ──────────────────────────────
-/// • It launches the NATIVE OS scanner UI (ML Kit on Android, VisionKit on iOS).
-/// • There is NO embedded Flutter widget — the whole camera + crop + confirm
-///   experience is handled by the OS. We just call one async method and get
-///   back a list of image file paths.
-/// • Because the native UI already includes its own confirm/retake flow,
-///   we skip our custom DocumentScannerScreen and DocumentConfirmScreen for
-///   the CAMERA path.
-/// • For the GALLERY path we still show DocumentConfirmScreen so the user
-///   can review before OCR.
-///
-/// Flow
-/// ────
-/// Camera:
-///   CameraScreen
-///     └─ openCamera()
-///          └─ FlutterDocScanner().getScannedDocumentAsImages(page:1)
-///               └─ native OS scanner opens (crop + auto-detect + confirm inside)
-///                    └─ returns [{ 'images': ['/path/to/cropped.jpg'], 'count': 1 }]
-///                         └─ DocumentScannedDetailsScreen (OCR)
-///
-/// Gallery:
-///   CameraScreen
-///     └─ openGallery()
-///          └─ image_picker
-///               └─ DocumentConfirmScreen  (manual review)
-///                    └─ DocumentScannedDetailsScreen (OCR)
-///
+/// Flow:
+///   Camera  → cunning_document_scanner → ScannedDetailsScreen (directly)
+///   Gallery → image_picker → DocumentConfirmScreen → ScannedDetailsScreen
 class CameraControllerHere extends GetxController {
   bool isScanning = false;
 
   final ImagePicker _picker = ImagePicker();
 
   // ─────────────────────────────────────────────────────────────────────────
-  // CAMERA — launches native ML Kit / VisionKit scanner
+  // CAMERA — cunning_document_scanner with edge detection
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> openCamera() async {
     if (isScanning) return;
@@ -57,35 +34,35 @@ class CameraControllerHere extends GetxController {
     update();
 
     try {
-      // getScannedDocumentAsImages returns:
-      //   { 'images': List<String> (file paths), 'count': int }
-      // page: 1  → limit to single page (one receipt)
-      final dynamic result = await FlutterDocScanner()
-          .getScannedDocumentAsImages(page: 1);
+      // getPictures returns List<String> of scanned image file paths.
+      // noOfPages: 1 → single page / one receipt.
+      // The Future completes only after the native scanner is fully dismissed.
+      final List<String>? pictures =
+      await CunningDocumentScanner.getPictures(noOfPages: 1);
 
       isScanning = false;
       update();
 
-      if (result == null) return; // user cancelled
+      if (pictures == null || pictures.isEmpty) return; // user cancelled
 
-      // Extract image paths from result map
-      final List<String> imagePaths = _extractImagePaths(result);
-      if (imagePaths.isEmpty) return;
+      final String scannedPath = pictures.first;
+      debugPrint('>>> Scanned path: $scannedPath');
 
-      final File scannedFile = File(imagePaths.first);
-
-      // Native scanner already did crop + confirm — go straight to details
-      Get.to(
+      // ✅ Get.off() replaces CameraScreen with ScannedDetailsScreen.
+      // Works reliably because cunning_document_scanner's Future completes
+      // only after the native UI is gone — no route popping race condition.
+      Get.off(
             () => const ScannedDetailsScreen(),
         transition: Transition.fadeIn,
+        arguments: {
+          'receiptImageUrl': scannedPath,
+        },
       );
     } on PlatformException catch (e) {
       isScanning = false;
       update();
+      debugPrint('cunning_document_scanner error: $e');
 
-      debugPrint('flutter_doc_scanner error: $e');
-
-      // Show only if it's a real error, not a user cancel
       if (e.code != 'CANCELLED') {
         Get.snackbar(
           'Scanner Error',
@@ -105,7 +82,7 @@ class CameraControllerHere extends GetxController {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
-  // GALLERY — image_picker → DocumentConfirmScreen → OCR
+  // GALLERY — image_picker → DocumentConfirmScreen → ScannedDetailsScreen
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> openGallery() async {
     try {
@@ -113,11 +90,10 @@ class CameraControllerHere extends GetxController {
         source: ImageSource.gallery,
         imageQuality: 90,
       );
-      if (picked == null) return; // cancelled
+      if (picked == null) return;
 
       final File imageFile = File(picked.path);
 
-      // Show confirm screen so user can review before OCR
       await Get.to(
             () => DocumentConfirmScreen(imageFile: imageFile),
         transition: Transition.fadeIn,
@@ -134,32 +110,5 @@ class CameraControllerHere extends GetxController {
         borderRadius: 12,
       );
     }
-  }
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // Helper — extract file paths from the dynamic result map
-  //
-  // The package returns either:
-  //   { 'images': ['path1', 'path2'], 'count': 2 }   (new API)
-  //   { 'Uri': ['path1'], 'Count': 1 }                (legacy Android API)
-  // ─────────────────────────────────────────────────────────────────────────
-  List<String> _extractImagePaths(dynamic result) {
-    if (result is Map) {
-      // New key
-      if (result.containsKey('images')) {
-        final raw = result['images'];
-        if (raw is List) return raw.whereType<String>().toList();
-      }
-      // Legacy key
-      if (result.containsKey('Uri')) {
-        final raw = result['Uri'];
-        if (raw is List) return raw.whereType<String>().toList();
-        if (raw is String && raw.isNotEmpty) return [raw];
-      }
-    }
-    if (result is List) {
-      return result.whereType<String>().toList();
-    }
-    return [];
   }
 }

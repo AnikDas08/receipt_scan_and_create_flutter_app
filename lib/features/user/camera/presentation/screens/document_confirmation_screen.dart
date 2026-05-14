@@ -5,13 +5,11 @@ import 'package:get/get.dart';
 
 import 'details_screen.dart';
 
-/// Shown ONLY for the gallery path.
+/// Shown for BOTH camera and gallery paths.
 ///
-/// Displays the picked image with a blue corner-frame overlay so the user
-/// can review it before OCR is triggered.
-///
-///  • Retake  → goes back to CameraScreen (Get.back)
-///  • Confirm → navigates to DocumentScannedDetailsScreen
+/// Displays the picked/captured image so the user can review it.
+///   • Retake  → Get.back() to CameraScreen
+///   • Confirm → Get.off() to ScannedDetailsScreen (replaces this screen)
 class DocumentConfirmScreen extends StatelessWidget {
   final File imageFile;
 
@@ -31,7 +29,6 @@ class DocumentConfirmScreen extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Stack(
                 children: [
-                  // Drop-shadow + image
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4.r),
@@ -53,8 +50,6 @@ class DocumentConfirmScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-
-                  // Blue corner-bracket overlay
                   Positioned.fill(
                     child: CustomPaint(
                       painter: _CornerFramePainter(),
@@ -68,12 +63,11 @@ class DocumentConfirmScreen extends StatelessWidget {
 
             // ── Action buttons ─────────────────────────────────────────────
             Padding(
-              padding:
-              EdgeInsets.symmetric(horizontal: 60.w, vertical: 32.h),
+              padding: EdgeInsets.symmetric(horizontal: 60.w, vertical: 32.h),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Retake — go back, user can pick another image
+                  // Retake — go back to CameraScreen
                   _CircleButton(
                     color: Colors.white,
                     shadowColor: Colors.black.withOpacity(0.12),
@@ -87,16 +81,20 @@ class DocumentConfirmScreen extends StatelessWidget {
 
                   SizedBox(width: 40.w),
 
-                  // Confirm — proceed to OCR
+                  // ✅ Confirm — Get.off() replaces this screen with details
+                  // so the back stack is: CameraScreen → ScannedDetailsScreen
                   _CircleButton(
                     color: const Color(0xFF00D2FB),
                     shadowColor: const Color(0xFF00D2FB).withOpacity(0.40),
                     spreadRadius: 2,
                     onTap: () {
                       Get.off(
-                        () => const ScannedDetailsScreen(),
-                    transition: Transition.fadeIn,
-                  );
+                            () => const ScannedDetailsScreen(),
+                        transition: Transition.fadeIn,
+                        arguments: {
+                          'receiptImageUrl': imageFile.path,
+                        },
+                      );
                     },
                     child: const Icon(
                       Icons.check_rounded,
@@ -166,10 +164,10 @@ class _CornerFramePainter extends CustomPainter {
       ..strokeCap = StrokeCap.square;
 
     const double len = 32.0;
-    final l = 0.0;
-    final t = 0.0;
-    final r = size.width;
-    final b = size.height;
+    final double l = 0.0;
+    final double t = 0.0;
+    final double r = size.width;
+    final double b = size.height;
 
     // Top-left
     canvas.drawLine(Offset(l, t + len), Offset(l, t), paint);

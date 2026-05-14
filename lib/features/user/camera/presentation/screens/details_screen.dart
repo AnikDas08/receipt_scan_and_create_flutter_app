@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:core_kit/utils/core_screen_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -73,6 +74,7 @@ class ScannedDetailsScreen extends StatelessWidget {
     );
   }
 
+  // ✅ FIXED: supports network URL, local file path, and fallback placeholder
   Widget _buildReceiptImage(ScannedDetailsController controller) {
     return Center(
       child: Container(
@@ -91,43 +93,34 @@ class ScannedDetailsScreen extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: controller.receiptImageUrl.isNotEmpty
-              ? Image.network(controller.receiptImageUrl.value,
-              fit: BoxFit.cover)
-              : _buildFakeReceiptContent(),
+          child: _buildImageWidget(controller.receiptImageUrl.value),
         ),
       ),
     );
   }
 
-  /*Widget _buildReceiptImage(ScannedDetailsController controller) {
-    return Center(
-      child: Container(
-        width: 140,
-        height: 110,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.10),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: controller.receiptImageUrl.isNotEmpty
-              ? Image.file(
-                  File(controller.receiptImageUrl.value),
-                  fit: BoxFit.cover,
-                )
-              : _buildFakeReceiptContent(),
-        ),
-      ),
+  /// Returns the correct image widget based on the URL type:
+  ///   - Empty            → placeholder asset
+  ///   - Starts with http → Image.network
+  ///   - Anything else    → Image.file (local path from camera/gallery)
+  Widget _buildImageWidget(String url) {
+    if (url.isEmpty) {
+      return _buildFakeReceiptContent();
+    }
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _buildFakeReceiptContent(),
+      );
+    }
+    // Local file path (from camera scan or gallery pick)
+    return Image.file(
+      File(url),
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => _buildFakeReceiptContent(),
     );
-  }*/
+  }
 
   Widget _buildFakeReceiptContent() {
     return Image.asset(
@@ -137,15 +130,6 @@ class ScannedDetailsScreen extends StatelessWidget {
       height: double.infinity,
     );
   }
-
-  /*Widget _buildFakeReceiptContent() {
-    return Image.asset(
-      'assets/images/temp_image.png',
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-    );
-  }*/
 
   Widget _buildMainCard(ScannedDetailsController controller) {
     return Container(
@@ -425,7 +409,6 @@ class ScannedDetailsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Title ──────────────────────────────────────────────────
             Center(
               child: Text(
                 'Save the Receipt',
@@ -439,24 +422,20 @@ class ScannedDetailsScreen extends StatelessWidget {
 
             SizedBox(height: 20.h),
 
-            // ── Folder Name ────────────────────────────────────────────
             _buildDialogLabel('Folder Name'),
             SizedBox(height: 6.h),
             _buildDialogTextField(controller: folderNameController),
 
             SizedBox(height: 16.h),
 
-            // ── File Name ──────────────────────────────────────────────
             _buildDialogLabel('File Name'),
             SizedBox(height: 6.h),
             _buildDialogTextField(controller: fileNameController),
 
             SizedBox(height: 24.h),
 
-            // ── Buttons ────────────────────────────────────────────────
             Row(
               children: [
-                // Cancel
                 Expanded(
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
@@ -483,7 +462,6 @@ class ScannedDetailsScreen extends StatelessWidget {
 
                 SizedBox(width: 12.w),
 
-                // Save
                 Expanded(
                   child: GestureDetector(
                     onTap: () {
@@ -564,7 +542,6 @@ class ScannedDetailsScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
       child: Row(
         children: [
-          // Edit button
           GestureDetector(
             onTap: controller.onEdit,
             child: Container(
@@ -597,7 +574,6 @@ class ScannedDetailsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          // Save button
           Expanded(
             child: GestureDetector(
               onTap: () {
@@ -636,5 +612,4 @@ class ScannedDetailsScreen extends StatelessWidget {
       ),
     );
   }
-
 }

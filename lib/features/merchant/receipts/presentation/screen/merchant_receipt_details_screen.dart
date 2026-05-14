@@ -7,7 +7,6 @@ import 'package:rizipt_receipt_app/features/merchant/home/merchent_home_screen/p
 import '../../../../../../utils/constants/app_colors.dart';
 import '../controller/merchant_recept_details_controller.dart';
 
-
 class ReceiptDetailsScreen extends StatefulWidget {
   const ReceiptDetailsScreen({super.key});
 
@@ -30,7 +29,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFE6F3FA),
-      appBar: CommonAppBar(title: "Receipt Details",),
+      appBar: CommonAppBar(title: "Receipt Details"),
       body: Column(
         children: [
           Expanded(
@@ -75,7 +74,6 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
     );
   }
 
-
   // ─────────────────────────────────────────────────────────────────────────
   // Amount hero — green check icon + amount
   // ─────────────────────────────────────────────────────────────────────────
@@ -89,7 +87,10 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
               if (_c.isSent)
                 Container(
                   margin: EdgeInsets.only(right: 16.w),
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 5.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF34A853),
                     borderRadius: BorderRadius.circular(6.r),
@@ -104,7 +105,10 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
               if (_c.isDraft)
                 Container(
                   margin: EdgeInsets.only(right: 16.w),
-                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12.w,
+                    vertical: 5.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFE4E7EC),
                     borderRadius: BorderRadius.circular(6.r),
@@ -288,8 +292,11 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                   ),
                   GestureDetector(
                     onTap: () => _c.selectedCustomer.value = null,
-                    child: const Icon(Icons.close,
-                        size: 16, color: Color(0xFF667085)),
+                    child: const Icon(
+                      Icons.close,
+                      size: 16,
+                      color: Color(0xFF667085),
+                    ),
                   ),
                 ],
               );
@@ -308,8 +315,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                       color: Color(0xFF667085),
                     ),
                     GestureDetector(
-                      onTap: () =>
-                          _c.showAddNewCustomerPopup(context),
+                      onTap: () => _c.showAddNewCustomerPopup(context),
                       child: const AppText(
                         text: '+ Add New',
                         fontSize: 12,
@@ -326,33 +332,40 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                   controller: _c.searchController,
                   onChanged: _c.onSearchChanged,
                   style: TextStyle(
-                      fontSize: 13.sp,
-                      color: const Color(0xFF101828)),
+                    fontSize: 13.sp,
+                    color: const Color(0xFF101828),
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Search here...',
                     hintStyle: TextStyle(
-                        fontSize: 13.sp,
-                        color: const Color(0xFFB0B8C1)),
-                    prefixIcon: const Icon(Icons.search,
-                        color: Color(0xFFB0B8C1), size: 18),
+                      fontSize: 13.sp,
+                      color: const Color(0xFFB0B8C1),
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: Color(0xFFB0B8C1),
+                      size: 18,
+                    ),
                     filled: true,
                     fillColor: const Color(0xFFF9FAFB),
                     contentPadding: EdgeInsets.symmetric(
-                        horizontal: 12.w, vertical: 10.h),
+                      horizontal: 12.w,
+                      vertical: 10.h,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8.r),
-                      borderSide: const BorderSide(
-                          color: Color(0xFFE4E7EC)),
+                      borderSide: const BorderSide(color: Color(0xFFE4E7EC)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8.r),
-                      borderSide: const BorderSide(
-                          color: Color(0xFFE4E7EC)),
+                      borderSide: const BorderSide(color: Color(0xFFE4E7EC)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8.r),
                       borderSide: const BorderSide(
-                          color: Color(0xFF0094DA), width: 1.5),
+                        color: Color(0xFF0094DA),
+                        width: 1.5,
+                      ),
                     ),
                   ),
                 ),
@@ -367,8 +380,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8.r),
-                      border: Border.all(
-                          color: const Color(0xFFE4E7EC)),
+                      border: Border.all(color: const Color(0xFFE4E7EC)),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(0.05),
@@ -383,14 +395,14 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                           onTap: () => _c.selectCustomer(c),
                           child: Padding(
                             padding: EdgeInsets.symmetric(
-                                horizontal: 12.w,
-                                vertical: 10.h),
+                              horizontal: 12.w,
+                              vertical: 10.h,
+                            ),
                             child: Row(
                               children: [
                                 CircleAvatar(
                                   radius: 16.r,
-                                  backgroundColor:
-                                  const Color(0xFF0094DA),
+                                  backgroundColor: const Color(0xFF0094DA),
                                   child: AppText(
                                     text: c.initials,
                                     fontSize: 11,
@@ -400,8 +412,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                                 ),
                                 SizedBox(width: 8.w),
                                 Column(
-                                  crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     AppText(
                                       text: c.name,
@@ -519,21 +530,26 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
       ),
       child: Column(
         children: [
-          _buildTotalRow('Subtotal',
-              '\$${_c.subtotal.toStringAsFixed(2)}', false),
+          _buildTotalRow(
+            'Subtotal',
+            '\$${_c.subtotal.toStringAsFixed(2)}',
+            false,
+          ),
           SizedBox(height: 6.h),
           _buildTotalRow(
-              'Tax (${(_c.taxRate * 100).toInt()}%)',
-              '\$${_c.taxAmount.toStringAsFixed(2)}',
-              false),
+            'Tax (${(_c.taxRate * 100).toInt()}%)',
+            '\$${_c.taxAmount.toStringAsFixed(2)}',
+            false,
+          ),
           Padding(
             padding: EdgeInsets.symmetric(vertical: 10.h),
             child: const Divider(height: 1, color: Color(0xFFF2F4F7)),
           ),
           _buildTotalRow(
-              'Total Paid',
-              '\$${_c.totalPaid.toStringAsFixed(2)}',
-              true),
+            'Total Paid',
+            '\$${_c.totalPaid.toStringAsFixed(2)}',
+            true,
+          ),
         ],
       ),
     );
@@ -575,9 +591,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
         ],
       ),
       child: SafeArea(
-        child: _c.isSent
-            ? _buildSentBottomBar()
-            : _buildDraftBottomBar(),
+        child: _c.isSent ? _buildSentBottomBar() : _buildDraftBottomBar(),
       ),
     );
   }
@@ -588,15 +602,21 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
       children: [
         Expanded(
           child: InkWell(
-            onTap: ()=>Get.snackbar('Share', 'Sharing...',
-                snackPosition: SnackPosition.BOTTOM),
+            onTap: () => Get.snackbar(
+              'Share',
+              'Sharing...',
+              snackPosition: SnackPosition.BOTTOM,
+            ),
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 16.h),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.share_outlined,
-                      color: Color(0xFF667085), size: 22),
+                  const Icon(
+                    Icons.share_outlined,
+                    color: Color(0xFF667085),
+                    size: 22,
+                  ),
                   SizedBox(height: 4.h),
                   const AppText(
                     text: 'SHARE RECEIPT',
@@ -618,8 +638,11 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.print_outlined,
-                      color: Color(0xFF667085), size: 22),
+                  const Icon(
+                    Icons.print_outlined,
+                    color: Color(0xFF667085),
+                    size: 22,
+                  ),
                   SizedBox(height: 4.h),
                   const AppText(
                     text: 'PRINT PDF',
