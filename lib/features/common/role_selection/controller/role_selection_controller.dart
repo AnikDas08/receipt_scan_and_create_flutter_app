@@ -12,7 +12,7 @@ class RoleSelectionController extends GetxController {
     selectedRole.value = title;
 
     // Map card title → storage value
-    final roleValue = title == 'Personal Account' ? 'PERSONAL' : 'MERCHANT';
+    final roleValue = title == 'User Account' ? 'PERSONAL' : 'MERCHANT';
 
     LocalStorage.role = roleValue;
     await LocalStorage.setString(LocalStorageKeys.role, roleValue);

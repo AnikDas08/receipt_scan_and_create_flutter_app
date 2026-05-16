@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/config/route/app_routes.dart';
 import 'package:rizipt_receipt_app/features/merchant/profile/presentation/controller/merchant_profile_controller.dart';
+import 'package:rizipt_receipt_app/features/setting/presentation/screen/setting_screen.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/about_us_screen.dart';
 import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
@@ -82,8 +83,6 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                   SizedBox(height: 24.h),
                   _buildLogoutButton(),
                   SizedBox(height: 12.h),
-                  _buildDeleteAccountButton(),
-                  SizedBox(height: 40.h),
                 ],
               ),
             ),
@@ -329,7 +328,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
           icon: Icons.lock_outline,
           label: 'Change Password',
           trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF667085), size: 22),
+              color: Color(0xFF0094DA), size: 22),
           onTap: (){
             Get.toNamed(AppRoutes.changePassword);
           },
@@ -339,7 +338,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
           icon: Icons.help_outline,
           label: "FAQ's",
           trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF667085), size: 22),
+              color: Color(0xFF0094DA), size: 22),
           onTap: (){
             Get.toNamed(AppRoutes.faqScreen);
           },
@@ -349,9 +348,19 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
           icon: Icons.info_outline,
           label: 'About Us',
           trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF667085), size: 22),
+              color: Color(0xFF0094DA), size: 22),
           onTap: (){
             Get.to(()=>AboutUsScreen());
+          },
+          showDivider: false,
+        ),
+        _buildUnderlinedRow(
+          icon: Icons.info_outline,
+          label: 'Settings',
+          trailing: const Icon(Icons.chevron_right,
+              color: Color(0xFF0094DA), size: 22),
+          onTap: (){
+            Get.to(()=>SettingScreen());
           },
           showDivider: false,
         ),

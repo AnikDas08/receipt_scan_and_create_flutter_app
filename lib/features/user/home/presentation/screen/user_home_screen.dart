@@ -215,7 +215,7 @@ class HomeScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           AppText(
-                            text: AppString.curatedOffers,
+                            text: AppString.curatedCoupons,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                             color: AppColors.titleColor,

@@ -28,7 +28,7 @@ class HomeNavScreen extends StatelessWidget {
   final List<Map<String, dynamic>> _merchantNavItems = [
     {"icon": Icons.home, "label": "Home"},
     {"icon": Icons.receipt_long_outlined, "label": "Receipts"},
-    {"icon": Icons.local_offer_outlined, "label": "Offer"},
+    {"icon": Icons.local_offer_outlined, "label": "Coupons"},
     {"icon": Icons.person_outline, "label": "Profile"},
   ];
 

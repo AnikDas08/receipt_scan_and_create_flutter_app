@@ -1,3 +1,4 @@
+import 'package:core_kit/core_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../../../utils/extensions/extension.dart';
@@ -73,7 +74,7 @@ class ChangePasswordScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 12),
                               const AppText(
-                                text: "Reset Password",
+                                text: "Change you password",
                                 fontSize: 24,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white,
@@ -117,6 +118,25 @@ class ChangePasswordScreen extends StatelessWidget {
                           children: [
                             // New Password
                             const AppText(
+                              text: AppString.currentPassword,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                              bottom: 8,
+                            ),
+                            AppTextField(
+                              controller: controller.currentPasswordController,
+                              hintText: AppString.currentPassword,
+                              isPassword: true,
+                              prefixIcon: const Icon(
+                                Icons.lock_outline,
+                                size: 18,
+                                color: Colors.grey,
+                              ),
+                              //validator: AppValidation.password,
+                            ),
+                            SizedBox(height: 12.h,),
+                            const AppText(
                               text: AppString.newPassword,
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
@@ -134,9 +154,10 @@ class ChangePasswordScreen extends StatelessWidget {
                               ),
                               //validator: AppValidation.password,
                             ),
+                            SizedBox(height: 12.h,),
 
                             // "Password must be 8 character" hint
-                            const Padding(
+                            /*const Padding(
                               padding: EdgeInsets.only(top: 6, bottom: 12),
                               child: AppText(
                                 text: "Password must be 8 character",
@@ -144,7 +165,7 @@ class ChangePasswordScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
                               ),
-                            ),
+                            ),*/
 
                             // Confirm Password
                             const AppText(

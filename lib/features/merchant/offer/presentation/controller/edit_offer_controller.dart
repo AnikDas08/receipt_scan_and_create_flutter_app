@@ -75,9 +75,9 @@ class EditOfferController extends GetxController {
   Future<void> deleteOffer() async {
     final confirmed = await Get.dialog<bool>(
       AlertDialog(
-        title: const Text('Delete Offer'),
+        title: const Text('Delete Coupon'),
         content: const Text(
-            'Are you sure you want to permanently delete this offer?'),
+            'Are you sure you want to permanently delete this Coupon?'),
         actions: [
           TextButton(
               onPressed: () => Get.back(result: false),

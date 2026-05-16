@@ -673,7 +673,7 @@ class _CreateReceiptScreenState extends State<CreateReceiptScreen> {
         width: double.infinity,
         padding: EdgeInsets.symmetric(vertical: 14.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
             color: AppColors.titleColor,
@@ -697,8 +697,8 @@ class _CreateReceiptScreenState extends State<CreateReceiptScreen> {
             const Text(
               'Add Line Item',
               style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
                 color: AppColors.titleColor,
               ),
             ),

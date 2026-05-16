@@ -123,7 +123,7 @@ class _Header extends StatelessWidget {
 
             // ── title ──────────────────────────────────────────────────────
             AppText(
-              text: 'Active Offers',
+              text: 'Active Coupon',
               fontSize: 24,
               fontWeight: FontWeight.w600,
               color: AppColors.white,

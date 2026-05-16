@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 class CreateOfferController extends GetxController {
   final TextEditingController offerTitleController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController couponcode = TextEditingController();
   final TextEditingController expiryDateController = TextEditingController();
 
   final Rx<File?> uploadedImage = Rx<File?>(null);

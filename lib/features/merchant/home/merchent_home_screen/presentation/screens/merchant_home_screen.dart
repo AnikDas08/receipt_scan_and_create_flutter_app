@@ -190,7 +190,7 @@ class MerchantHomeScreen extends StatelessWidget {
             icon: Icons.local_offer_outlined,
             iconColor: const Color(0xFF00D2FB),
             iconBg: const Color(0xFF00D2FB).withOpacity(0.08),
-            label: 'Create Offer',
+            label: 'Create Coupon',
             onTap: (){
               Get.to(()=>CreateOfferScreen());
             },

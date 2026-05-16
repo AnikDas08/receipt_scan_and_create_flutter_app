@@ -15,7 +15,7 @@ class ViewAllCuratedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xffE6F3FA),
-      appBar: CustomAppBar(title: AppString.curatedOffers),
+      appBar: CustomAppBar(title: AppString.curatedCoupons),
       body: GetBuilder<HomeController>(
         init: HomeController(),
         builder: (controller) {

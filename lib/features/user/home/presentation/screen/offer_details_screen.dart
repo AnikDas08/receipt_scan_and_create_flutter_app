@@ -98,7 +98,7 @@ class OfferDetailScreen extends StatelessWidget {
                               height: 180,
                               child: SafeArea(
                                 child: CustomAppBar(
-                                  title: "Offer Details",
+                                  title: "Coupon Details",
                                   backgroundColor: Colors.transparent,
                                   titleColor: Colors.white,
                               

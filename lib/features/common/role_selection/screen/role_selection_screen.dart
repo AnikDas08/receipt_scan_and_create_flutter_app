@@ -118,7 +118,7 @@ class RoleSelectionScreen extends StatelessWidget {
         // ✅ No outer GestureDetector — selectRole() handles everything
         _buildAccountCard(
           controller,
-          'Personal Account',
+          'User Account',
           'Scan & track expenses',
           Icons.person_outline,
         ),

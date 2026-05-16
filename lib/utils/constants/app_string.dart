@@ -79,7 +79,7 @@ class AppString {
   static const String welcomeBack = 'Welcome back,';
   static const String totalManaged = 'Total Managed';
   static const String receiptsThisWeek = 'receipts this week';
-  static const String curatedOffers = 'Curated Offers';
+  static const String curatedCoupons = 'Curated Coupons';
   static const String viewAll = 'View All >';
   static const String recentArchives = 'Recent Archives';
 }

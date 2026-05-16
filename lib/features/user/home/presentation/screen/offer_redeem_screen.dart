@@ -15,7 +15,7 @@ class OfferRedeemedScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFE8F4FB),
       appBar: CustomAppBar(
-        title: "Offer Details",
+        title: "Coupon Details",
         backgroundColor: Colors.transparent,
       ),
       body: GetBuilder<OfferRedeemedController>(
@@ -47,7 +47,7 @@ class OfferRedeemedScreen extends StatelessWidget {
 
                 // ✅ Title
                 AppText(
-                  text: "Offer Redeemed!",
+                  text: "Coupon Redeemed!",
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: AppColors.titleColor,

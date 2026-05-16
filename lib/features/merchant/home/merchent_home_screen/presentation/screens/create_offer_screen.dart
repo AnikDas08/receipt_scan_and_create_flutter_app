@@ -27,7 +27,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFE6F3FA),
-      appBar: CommonAppBar(title: "Create Offer",),
+      appBar: CommonAppBar(title: "Create Coupon",),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -42,7 +42,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
             SizedBox(height: 18.h),
 
             // ── Offer Title ──────────────────────────────────────────────
-            _buildLabel('Offer Title'),
+            _buildLabel('Coupon Title'),
             SizedBox(height: 8.h),
             _buildTextField(
               controller: _c.offerTitleController,
@@ -58,6 +58,15 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
               controller: _c.descriptionController,
               hintText: 'Tell customers about the offer',
               maxLines: 4,
+            ),
+
+            SizedBox(height: 18.h,),
+
+            _buildLabel('Coupon Code'),
+            SizedBox(height: 8.h),
+            _buildTextField(
+              controller: _c.couponcode,
+              hintText: 'Enter the offer title',
             ),
 
             SizedBox(height: 18.h),
@@ -82,10 +91,10 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
             // ── Disclaimer ───────────────────────────────────────────────
             Center(
               child: Text(
-                'YOUR OFFER WILL BE LIVE IMMEDIATELY AFTER\nPUBLISHING',
+                'Your Coupon will be live immediately after\npublishing',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 10.sp,
+                  fontSize: 12.sp,
                   fontWeight: FontWeight.w500,
                   color: const Color(0xFF98A2B3),
                   letterSpacing: 0.3,
@@ -365,7 +374,7 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
             Text(
-              'Publish Offer',
+              'Publish Coupon',
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

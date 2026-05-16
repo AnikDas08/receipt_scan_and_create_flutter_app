@@ -61,6 +61,28 @@ class SignUpAllField extends StatelessWidget {
           paddingHorizontal: 16,
         ),
 
+        /// Location here
+        const AppText(
+          text: AppString.location,
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: AppColors.textColor,
+          top: 24,
+          bottom: 8,
+        ),
+        AppTextField(
+          prefixIcon: const Icon(
+            Icons.location_on_outlined,
+            color: Color(0xFF6A7282),
+            size: 18,
+          ),
+          controller: controller.locationController,
+          hintText: AppString.location,
+          //validator: AppValidation.required,
+          paddingVertical: 12,
+          paddingHorizontal: 16,
+        ),
+
         /// Phone Number here
         const AppText(
           text: AppString.phoneNumber,
@@ -84,27 +106,6 @@ class SignUpAllField extends StatelessWidget {
           keyboardType: TextInputType.phone,
         ),
 
-        /// Location here
-        const AppText(
-          text: AppString.location,
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          color: AppColors.textColor,
-          top: 24,
-          bottom: 8,
-        ),
-        AppTextField(
-          prefixIcon: const Icon(
-            Icons.location_on_outlined,
-            color: Color(0xFF6A7282),
-            size: 18,
-          ),
-          controller: controller.locationController,
-          hintText: AppString.location,
-          //validator: AppValidation.required,
-          paddingVertical: 12,
-          paddingHorizontal: 16,
-        ),
 
         /// User Password here
         const AppText(

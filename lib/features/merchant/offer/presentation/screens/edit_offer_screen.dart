@@ -30,7 +30,7 @@ class EditOfferScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Color(0xffE6F3FA),
-      appBar: CommonAppBar(title: "Edit Offer",),
+      appBar: CommonAppBar(title: "Edit Coupon",),
       body: GetBuilder<EditOfferController>(
         init: EditOfferController(),
         builder: (controller) => Column(
@@ -66,7 +66,7 @@ class EditOfferScreen extends StatelessWidget {
                     SizedBox(height: 20.h),
 
                     // ── Offer Title field ─────────────────────────────────
-                    _FieldLabel(label: 'Offer Title'),
+                    _FieldLabel(label: 'Coupon Title'),
                     SizedBox(height: 6.h),
                     _InputField(
                       controller: controller.titleController,
@@ -465,7 +465,7 @@ class _DeleteButton extends StatelessWidget {
                   size: 18.sp, color: const Color(0xFFE53935)),
               SizedBox(width: 6.w),
               Text(
-                'Delete Offer Permanentetly',
+                'Delete Coupon Permanentely',
                 style: TextStyle(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w700,
