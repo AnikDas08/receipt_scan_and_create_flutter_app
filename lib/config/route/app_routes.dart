@@ -3,6 +3,7 @@ import 'package:rizipt_receipt_app/features/merchant/profile/presentation/screen
 import 'package:rizipt_receipt_app/features/user/home/presentation/screen/user_home_screen.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/about_us_screen.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/faq_screen.dart';
+import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/my_coupon_screen_here.dart';
 import '../../features/common/auth/change_password/presentation/screen/change_password_screen.dart';
 import '../../features/common/auth/forgot password/presentation/screen/create_password.dart';
 import '../../features/common/auth/forgot password/presentation/screen/forgot_password.dart';
@@ -46,6 +47,7 @@ class AppRoutes {
   static const String aboutUsScreen = '/aboutUsScreen';
   static const String faqScreen = '/faqScreen';
   static const String businessInformationScreen = '/businessInformationScreen';
+  static const String myCouponScreen = '/myCouponScreen';
 
   static List<GetPage<String>> routes = [
     GetPage(name: splash, page: () => const SplashScreen()),
@@ -69,5 +71,6 @@ class AppRoutes {
     GetPage(name: aboutUsScreen, page: () => AboutUsScreen()),
     GetPage(name: faqScreen, page: () => FaqsScreen()),
     GetPage(name: businessInformationScreen, page: () => BusinessInformationScreen()),
+    GetPage(name: myCouponScreen, page: () => MyCouponScreen()),
   ];
 }

@@ -313,6 +313,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         const SizedBox(height: 10),
         _buildUnderlinedRow(
           icon: Icons.lock_outline,
+          label: 'My Coupons',
+          trailing: const Icon(Icons.chevron_right,
+              color: Color(0xFF0094DA), size: 22),
+          onTap: (){
+            Get.toNamed(AppRoutes.myCouponScreen);
+          },
+          showDivider: true,
+        ),
+        _buildUnderlinedRow(
+          icon: Icons.lock_outline,
           label: 'Change Password',
           trailing: const Icon(Icons.chevron_right,
               color: Color(0xFF0094DA), size: 22),

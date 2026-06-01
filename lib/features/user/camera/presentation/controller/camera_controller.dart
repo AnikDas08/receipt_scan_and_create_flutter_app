@@ -24,7 +24,7 @@ class CameraControllerHere extends GetxController {
 
   final ImagePicker _picker = ImagePicker();
 
-  // ─────────────────────────────────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────────────────
   // CAMERA — cunning_document_scanner with edge detection
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> openCamera() async {
