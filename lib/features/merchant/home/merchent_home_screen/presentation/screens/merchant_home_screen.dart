@@ -26,14 +26,13 @@ class MerchantHomeScreen extends StatelessWidget {
         init: MerchantHomeController(),
         builder: (controller) {
           return SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Gradient header ────────────────────────────────────────
+                // ── Gradient header (Fixed at top) ──────────────────────────
                 _buildHeader(controller),
 
-                // ── Body content ───────────────────────────────────────────
+                // ── Scrollable Body content ─────────────────────────────────
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Column(

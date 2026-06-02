@@ -76,10 +76,21 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
 
             SizedBox(height: 18.h),
 
+            _buildLabel('Start Date'),
+            SizedBox(height: 8.h),
+            _buildDateField(
+              controller: _c.startDateController,
+              onTap: () => _c.pickStartDate(context),
+            ),
+            SizedBox(height: 12.h),
+
             // ── Expiry Date ──────────────────────────────────────────────
             _buildLabel('Expiry Date'),
             SizedBox(height: 8.h),
-            _buildDateField(),
+            _buildDateField(
+              controller: _c.expiryDateController,
+              onTap: () => _c.pickExpiryDate(context),
+            ),
 
             SizedBox(height: 32.h),
 
@@ -300,17 +311,20 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
   }
 
   // ─────────────────────────────────────────────────────────────────────────
-  // Expiry date field
+  // Date field
   // ─────────────────────────────────────────────────────────────────────────
-  Widget _buildDateField() {
+  Widget _buildDateField({
+    required TextEditingController controller,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
-      onTap: () => _c.pickExpiryDate(context),
+      onTap: onTap,
       child: AbsorbPointer(
         child: TextField(
-          controller: _c.expiryDateController,
+          controller: controller,
           style: TextStyle(fontSize: 13.sp, color: const Color(0xFF101828)),
           decoration: InputDecoration(
-            hintText: 'mm/dd/yyyy',
+            hintText: 'dd/mm/yyyy',
             hintStyle:
             TextStyle(fontSize: 13.sp, color: const Color(0xFFB0B8C1)),
             filled: true,

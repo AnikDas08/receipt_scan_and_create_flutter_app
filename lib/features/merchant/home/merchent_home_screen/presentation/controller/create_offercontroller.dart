@@ -7,6 +7,7 @@ class CreateOfferController extends GetxController {
   final TextEditingController offerTitleController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController couponcode = TextEditingController();
+  final TextEditingController startDateController = TextEditingController();
   final TextEditingController expiryDateController = TextEditingController();
 
   final Rx<File?> uploadedImage = Rx<File?>(null);
@@ -45,8 +46,33 @@ class CreateOfferController extends GetxController {
     );
     if (picked != null) {
       final formatted =
-          '${picked.month.toString().padLeft(2, '0')}/${picked.day.toString().padLeft(2, '0')}/${picked.year}';
+          '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
       expiryDateController.text = formatted;
+    }
+  }
+
+  // ── Pick start date ────────────────────────────────────────────────────
+  Future<void> pickStartDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
+      lastDate: DateTime(2100),
+      builder: (ctx, child) => Theme(
+        data: Theme.of(ctx).copyWith(
+          colorScheme: const ColorScheme.light(
+            primary: Color(0xFF0094DA),
+            onPrimary: Colors.white,
+            onSurface: Color(0xFF101828),
+          ),
+        ),
+        child: child!,
+      ),
+    );
+    if (picked != null) {
+      final formatted =
+          '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+      startDateController.text = formatted;
     }
   }
 
@@ -80,7 +106,9 @@ class CreateOfferController extends GetxController {
   void onClose() {
     offerTitleController.dispose();
     descriptionController.dispose();
+    startDateController.dispose();
     expiryDateController.dispose();
+    couponcode.dispose();
     super.onClose();
   }
 }

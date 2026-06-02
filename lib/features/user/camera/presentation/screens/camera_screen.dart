@@ -22,7 +22,7 @@ class CameraScreen extends StatelessWidget {
         init: CameraControllerHere(),
         builder: (controller) {
           return SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+            physics: ClampingScrollPhysics(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

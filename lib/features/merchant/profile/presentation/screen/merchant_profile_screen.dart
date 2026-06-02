@@ -37,16 +37,17 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFE6F3FA),
       body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         child: Column(
           children: [
-            // ── Gradient header (no avatar inside) ────────────────────────
+            // ── Gradient header (Fixed at top) ──────────────────────────
             _buildGradientHeader(),
 
-            // ── Avatar overlapping via negative margin ─────────────────────
+            // ── Fixed Profile Info & Notification ────────────────────────
             Transform.translate(
-              offset: const Offset(0, -40), // reduced negative offset
+              offset: const Offset(0, -40),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildAvatar(50),
                   const SizedBox(height: 8),
@@ -55,35 +56,34 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
               ),
             ),
 
-            // ── Rest of the body ──────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.only(
-                left: 16.w,
-                right: 16.w,
-                top: 0, // negative translate already handled spacing
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildNotificationRow(),
-                  const Divider(height: 1, thickness: 1, color: Color(0xFFE4E7EC)),
-                  SizedBox(height: 10.h),
-                  _buildUnderlinedRow(
-                    icon: Icons.edit,
-                    label: 'Business Information',
-                    trailing: const Icon(Icons.chevron_right,
-                        color: Color(0xFF667085), size: 22),
-                    onTap: (){
-                      Get.toNamed(AppRoutes.businessInformationScreen);
-                    },
-                    showDivider: true,
-                  ),
-                  SizedBox(height: 20.h),
-                  _buildAccountSection(),
-                  SizedBox(height: 24.h),
-                  _buildLogoutButton(),
-                  SizedBox(height: 12.h),
-                ],
+            // ── Scrollable Body content ─────────────────────────────────
+            Transform.translate(
+              offset: const Offset(0, -40),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildNotificationRow(),
+                    const Divider(height: 1, thickness: 1, color: Color(0xFFE4E7EC)),
+                    SizedBox(height: 10.h),
+                    _buildUnderlinedRow(
+                      icon: Icons.edit,
+                      label: 'Business Information',
+                      trailing: const Icon(Icons.chevron_right,
+                          color: Color(0xFF667085), size: 22),
+                      onTap: (){
+                        Get.toNamed(AppRoutes.businessInformationScreen);
+                      },
+                      showDivider: true,
+                    ),
+                    SizedBox(height: 20.h),
+                    _buildAccountSection(),
+                    SizedBox(height: 24.h),
+                    _buildLogoutButton(),
+                    SizedBox(height: 12.h),
+                  ],
+                ),
               ),
             ),
           ],

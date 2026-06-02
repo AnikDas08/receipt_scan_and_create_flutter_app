@@ -22,12 +22,12 @@ class OfferDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
 
-                // ✅ Stack — image behind, white card overlapping on top
+                ///Stack — image behind, white card overlapping on top
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
 
-                    // ── Top image section ──────────────────────────
+                    /// Top image section
                     SizedBox(
                       height: screenHeight * 0.42,
                       width: double.infinity,
@@ -42,7 +42,7 @@ class OfferDetailScreen extends StatelessWidget {
                             ),
                           ),
 
-                          // Dark gradient overlay at bottom
+                          /// Dark gradient overlay at bottom
                           Positioned.fill(
                             child: Container(
                               decoration: const BoxDecoration(
@@ -67,10 +67,10 @@ class OfferDetailScreen extends StatelessWidget {
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
                                   colors: [
-                                    Colors.black45,      // ✅ dark at top (covers status bar area)
+                                    Colors.black45,
                                     Colors.transparent,
                                     Colors.transparent,
-                                    Colors.black54,      // dark at bottom (behind brand info)
+                                    Colors.black54,
                                   ],
                                   stops: [0.0, 0.25, 0.45, 1.0],
                                 ),
@@ -108,7 +108,7 @@ class OfferDetailScreen extends StatelessWidget {
                             ),
                           ),
 
-                          // Brand info at bottom of image
+                          /// Brand info at bottom of image
                           Positioned(
                             bottom: 36,
                             left: 16,
@@ -117,7 +117,7 @@ class OfferDetailScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
 
-                                // Brand logo circle
+                                /// Brand logo circle
                                 Container(
                                   width: 52,
                                   height: 52,
