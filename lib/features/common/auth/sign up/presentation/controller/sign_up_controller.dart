@@ -26,7 +26,8 @@ class SignUpController extends GetxController {
   int _seconds = 0;
 
   /// Form controllers
-  final nameController = TextEditingController();
+  final firstNameController = TextEditingController();
+  final lastNameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
@@ -84,7 +85,7 @@ class SignUpController extends GetxController {
       _setLoading(true);
 
       final body = {
-        'fullName': nameController.text.trim(),
+        'fullName': '${firstNameController.text.trim()} ${lastNameController.text.trim()}',
         'email': emailController.text.trim(),
         'phoneNumber': numberController.text.trim(),
         'location': locationController.text.trim(),
@@ -163,13 +164,14 @@ class SignUpController extends GetxController {
   @override
   void onClose() {
     _timer?.cancel();
-    // nameController.dispose();
-    // emailController.dispose();
-    // passwordController.dispose();
-    // confirmPasswordController.dispose();
-    // numberController.dispose();
-    // locationController.dispose();
-    //otpController.dispose();
+    firstNameController.dispose();
+    lastNameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    numberController.dispose();
+    locationController.dispose();
+    otpController.dispose();
     super.onClose();
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../image/common_image.dart';
 import '../text/common_text.dart';

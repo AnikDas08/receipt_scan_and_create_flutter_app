@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/features/merchant/home/merchent_home_screen/presentation/screens/merchant_home_screen.dart';
 import 'package:rizipt_receipt_app/features/merchant/offer/presentation/screens/offer_screen.dart';

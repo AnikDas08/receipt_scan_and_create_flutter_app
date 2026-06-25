@@ -1,5 +1,5 @@
-import 'package:core_kit/app_bar/common_app_bar.dart';
-import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';

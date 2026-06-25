@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../../../utils/extensions/extension.dart';
-import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../../component/button/common_button.dart';
 import '../../../../../../component/text/common_text.dart';
@@ -22,6 +22,7 @@ class SignUpScreen extends StatelessWidget {
 
     return Scaffold(
       body: GetBuilder<SignUpController>(
+        init: SignUpController(),
         builder: (controller) {
           return SingleChildScrollView(
             child: Form(

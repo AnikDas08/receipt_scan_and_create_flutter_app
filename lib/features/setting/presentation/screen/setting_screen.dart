@@ -1,9 +1,9 @@
-import 'package:core_kit/app_bar/common_app_bar.dart';
+import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:rizipt_receipt_app/features/setting/presentation/screen/privacy_policy_screen.dart';
 import 'package:rizipt_receipt_app/features/setting/presentation/screen/terms_of_services_screen.dart';
 import '../../../../../../config/route/app_routes.dart';
-import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../component/bottom_nav_bar/common_bottom_bar.dart';
 import '../../../../component/pop_up/common_pop_menu.dart';

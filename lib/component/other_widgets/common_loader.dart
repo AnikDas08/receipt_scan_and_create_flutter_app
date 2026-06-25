@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:core_kit/utils/core_screen_utils.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CommonLoader extends StatelessWidget {
   const CommonLoader({super.key, this.size = 60, this.strokeWidth = 4});

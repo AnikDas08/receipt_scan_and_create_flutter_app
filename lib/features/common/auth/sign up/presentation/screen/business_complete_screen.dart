@@ -1,4 +1,4 @@
-import 'package:core_kit/core_kit.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/component/button/common_button.dart';

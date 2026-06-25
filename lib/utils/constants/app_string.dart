@@ -43,6 +43,8 @@ class AppString {
   static const String signUp = 'Sign up';
   static const String alreadyHaveAccount = 'Already have an account? ';
   static const String fullName = 'Full Name';
+  static const String firstName = 'First Name';
+  static const String lastName = 'Last Name';
   static const String location = 'Location';
   static const String createYourAccount = 'Create Your Account';
   static const String otpVerify = 'OTP Verify';

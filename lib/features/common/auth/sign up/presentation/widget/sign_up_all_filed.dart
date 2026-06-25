@@ -18,9 +18,9 @@ class SignUpAllField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// User Name here
+        /// First Name here
         const AppText(
-          text: AppString.fullName,
+          text: AppString.firstName,
           fontSize: 14,
           fontWeight: FontWeight.w400,
           color: AppColors.textColor,
@@ -32,8 +32,30 @@ class SignUpAllField extends StatelessWidget {
             color: Color(0xFF6A7282),
             size: 18,
           ),
-          hintText: AppString.fullName,
-          controller: controller.nameController,
+          hintText: AppString.firstName,
+          controller: controller.firstNameController,
+          //validator: AppValidation.required,
+          paddingVertical: 12,
+          paddingHorizontal: 16,
+        ),
+
+        /// Last Name here
+        const AppText(
+          text: AppString.lastName,
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: AppColors.textColor,
+          top: 24,
+          bottom: 8,
+        ),
+        AppTextField(
+          prefixIcon: const Icon(
+            Icons.person_outline,
+            color: Color(0xFF6A7282),
+            size: 18,
+          ),
+          hintText: AppString.lastName,
+          controller: controller.lastNameController,
           //validator: AppValidation.required,
           paddingVertical: 12,
           paddingHorizontal: 16,
