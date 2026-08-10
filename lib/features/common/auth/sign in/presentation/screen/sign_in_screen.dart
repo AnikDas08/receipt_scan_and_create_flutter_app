@@ -68,7 +68,7 @@ class SignInScreen extends StatelessWidget {
                                   color: const Color(0xffDADADA),
                                 ),
                                 AppText(
-                                  text: "  User",
+                                  text: LocalStorage.role.toLowerCase() == 'merchant' ? "  Merchant" : "  User",
                                   fontSize: 24,
                                   fontWeight: FontWeight.w400,
                                   color: AppColors.white,
@@ -152,7 +152,7 @@ class SignInScreen extends StatelessWidget {
                                 ),
                                 controller: controller.emailController,
                                 hintText: "Enter your email address",
-                                //validator: AppValidation.email,
+                                validator: AppValidation.email,
                                 paddingVertical: 12,
                                 paddingHorizontal: 16,
                               ),
@@ -174,7 +174,7 @@ class SignInScreen extends StatelessWidget {
                                   size: 18,
                                 ),
                                 hintText: AppString.password,
-                                //validator: AppValidation.password,
+                                validator: AppValidation.password,
                                 paddingVertical: 12,
                                 paddingHorizontal: 16,
                               ),
@@ -269,12 +269,8 @@ class SignInScreen extends StatelessWidget {
                       isGradient: true,
                       gradientColors: AppColors.buttonGradient,
                       onTap: () {
-                        if (!_formKey.currentState!.validate()) return;
-                        if(LocalStorage.role=="PERSONAL"){
-                          Get.toNamed(AppRoutes.homeNav);
-                        }
-                        else{
-                          Get.to(()=> BusinessSetupStep1Screen());
+                        if (_formKey.currentState!.validate()) {
+                          controller.signInUser();
                         }
                       },
                     ),

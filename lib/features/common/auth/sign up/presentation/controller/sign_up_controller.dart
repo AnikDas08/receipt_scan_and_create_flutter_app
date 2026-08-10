@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl_phone_field/countries.dart';
+import 'package:rizipt_receipt_app/features/common/auth/sign%20up/presentation/entity/sign_up_entity.dart';
 import '../../../../../../config/api/api_end_point.dart';
 import '../../../../../../config/route/app_routes.dart';
 import '../../../../../../services/api/api_client.dart';
@@ -26,14 +27,15 @@ class SignUpController extends GetxController {
   int _seconds = 0;
 
   /// Form controllers
-  final firstNameController = TextEditingController();
-  final lastNameController = TextEditingController();
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
-  final confirmPasswordController = TextEditingController();
-  final numberController = TextEditingController();
-  final locationController = TextEditingController();
-  final otpController = TextEditingController();
+  // final firstNameController = TextEditingController();
+  // final lastNameController = TextEditingController();
+  // final emailController = TextEditingController();
+  // final passwordController = TextEditingController();
+  // final confirmPasswordController = TextEditingController();
+  // final numberController = TextEditingController();
+  // final locationController = TextEditingController();
+  // final otpController = TextEditingController();
+  SignUpEntity signUpEntity = SignUpEntity();
 
   /// Get formatted timer text (mm:ss)
   String get time {
@@ -85,12 +87,12 @@ class SignUpController extends GetxController {
       _setLoading(true);
 
       final body = {
-        'fullName': '${firstNameController.text.trim()} ${lastNameController.text.trim()}',
-        'email': emailController.text.trim(),
-        'phoneNumber': numberController.text.trim(),
-        'location': locationController.text.trim(),
+        'fullName': '${signUpEntity.firstName?.trim()??''} ${signUpEntity.lastName?.trim()??''}',
+        'email': signUpEntity.email?.trim()??'',
+        'phoneNumber': signUpEntity.phoneNumber?.trim()??'',
+        'location': signUpEntity.location?.trim()??'',
         'countryCode': countryCode,
-        'password': passwordController.text.trim(),
+        'password': signUpEntity.password?.trim()??'',
         'role': selectRole.toLowerCase(),
       };
 
@@ -130,11 +132,10 @@ class SignUpController extends GetxController {
 
   /// Verify OTP API call
   Future<void> verifyOtp() async {
-    Get.offAllNamed(AppRoutes.signIn);
-    return;
+    Get.offAllNamed(AppRoutes.signIn); return;
     try {
       _setVerifyLoading(true);
-      final body = {'otp': otpController.text};
+      final body = {'otp':signUpEntity.otp };
       final headers = {'SignUpToken': 'signUpToken $signUpToken'};
       final response = await apiClient.post(
         ApiEndPoint.verifyEmail,
@@ -164,14 +165,14 @@ class SignUpController extends GetxController {
   @override
   void onClose() {
     _timer?.cancel();
-    firstNameController.dispose();
-    lastNameController.dispose();
-    emailController.dispose();
-    passwordController.dispose();
-    confirmPasswordController.dispose();
-    numberController.dispose();
-    locationController.dispose();
-    otpController.dispose();
+    // firstNameController.dispose();
+    // lastNameController.dispose();
+    // emailController.dispose();
+    // passwordController.dispose();
+    // confirmPasswordController.dispose();
+    // numberController.dispose();
+    // locationController.dispose();
+    // otpController.dispose();
     super.onClose();
   }
 }

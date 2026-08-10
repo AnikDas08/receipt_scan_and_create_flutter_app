@@ -150,8 +150,10 @@ class _VerifyUserState extends State<VerifyUser> {
 
                           // ✅ 4-box OTP field (screenshot shows 4 digits)
                           PinCodeTextField(
-                            controller: controller.otpController,
                             cursorColor: AppColors.black,
+                            onChanged: (value){
+                              controller.signUpEntity.otp;
+                            },
                             appContext: context,
                             autoFocus: true,
                             pinTheme: PinTheme(

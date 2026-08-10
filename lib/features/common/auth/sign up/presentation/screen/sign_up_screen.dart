@@ -1,3 +1,4 @@
+import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import 'package:flutter/material.dart';
 import '../../../../../../../utils/extensions/extension.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,7 +23,6 @@ class SignUpScreen extends StatelessWidget {
 
     return Scaffold(
       body: GetBuilder<SignUpController>(
-        init: SignUpController(),
         builder: (controller) {
           return SingleChildScrollView(
             child: Form(
@@ -74,23 +74,23 @@ class SignUpScreen extends StatelessWidget {
                                 height: 62,
                               ),
                               const SizedBox(height: 12),
-                              const Row(
+                              Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  AppText(
+                                  const AppText(
                                     text: "Sign Up   ",
                                     fontSize: 24,
                                     fontWeight: FontWeight.w400,
                                     color: AppColors.white,
                                   ),
-                                  AppText(
+                                  const AppText(
                                     text: "as",
                                     fontSize: 16,
                                     fontWeight: FontWeight.w400,
                                     color: Color(0xffDADADA),
                                   ),
                                   AppText(
-                                    text: "  User",
+                                    text: LocalStorage.role.toLowerCase() == 'merchant' ? "  Merchant" : "  User",
                                     fontSize: 24,
                                     fontWeight: FontWeight.w400,
                                     color: AppColors.white,

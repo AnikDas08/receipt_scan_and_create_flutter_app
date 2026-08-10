@@ -1,13 +1,13 @@
 class ApiEndPoint {
 
-  static const baseUrl = 'http://103.145.138.74:3000/api/v1';
-  static const imageUrl = 'http://103.145.138.74:3000';
-  static const socketUrl = 'http://103.145.138.74:3001';
+  static const baseUrl = 'http://10.10.26.188:5010/api/v1/';
+  static const imageUrl = 'http://10.10.26.188:5010';
+  static const socketUrl = 'http://10.10.26.188:5010';
   static const refreshToken = '';
 
-  static const signUp = 'users/sign-up';
+  static const signUp = 'users/create-user';
   static const verifyEmail = 'users/verify-email';
-  static const signIn = 'users/sign-in';
+  static const signIn = 'auth/login';
   static const forgotPassword = 'users/forget-password';
   static const verifyOtp = 'users/verify-otp';
   static const resetPassword = 'users/reset-password';

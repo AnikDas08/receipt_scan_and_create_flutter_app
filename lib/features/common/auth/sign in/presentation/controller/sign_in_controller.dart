@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/features/common/auth/sign%20up/presentation/screen/business_setup_screen.dart';
+import 'package:rizipt_receipt_app/services/storage/storage_keys.dart';
 import '../../../../../../config/api/api_end_point.dart';
 import '../../../../../../config/route/app_routes.dart';
 import '../../../../../../services/api/api_client.dart';
@@ -34,15 +35,6 @@ class SignInController extends GetxController {
     try {
       isLoading = true;
       update();
-      if(LocalStorage.role=="USER"){
-        Get.toNamed(AppRoutes.homeNav);
-      }
-      else{
-        Get.to(()=> BusinessSetupStep1Screen());
-      }
-      Get.toNamed(AppRoutes.homeNav);
-      return;
-
       final Map<String, String> body = {
         'email': emailController.text.trim(),
         'password': passwordController.text.trim(),
@@ -51,17 +43,32 @@ class SignInController extends GetxController {
       final response = await apiClient.post(ApiEndPoint.signIn, body: body);
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> data = response.data['data'] ?? '';
-        /*LocalStorage.saveToken(data['accessToken'] ?? '');
-        LocalStorage.saveRefreshToken(data['refreshToken'] ?? '');
-        LocalStorage.saveUser(data['user'] ?? '');*/
+        final Map<String, dynamic> data = response.data['data'] ?? {};
+        final token = data['accessToken'] ?? '';
+        final refreshToken = data['refreshToken'] ?? '';
+        final userId = data['_id'] ?? '';
+        final role = data['role'] ?? LocalStorage.role;
+
+        LocalStorage.token = token;
+        LocalStorage.refreshToken = refreshToken;
+        LocalStorage.userId = userId;
+        LocalStorage.role = role;
+
+        await LocalStorage.setString(LocalStorageKeys.token, token);
+        await LocalStorage.setString(LocalStorageKeys.refreshToken, refreshToken);
+        await LocalStorage.setString(LocalStorageKeys.userId, userId);
+        await LocalStorage.setString(LocalStorageKeys.role, role);
 
         /// clear
         emailController.clear();
         passwordController.clear();
 
-        /// navigate
-        Get.offAllNamed(AppRoutes.homeNav);
+        /// navigate based on role
+        if (LocalStorage.role.toLowerCase() == "user") {
+          Get.offAllNamed(AppRoutes.homeNav);
+        } else {
+          Get.offAll(() => BusinessSetupStep1Screen());
+        }
       } else {
         AppSnackbar.error(
           title: response.statusCode.toString(),
