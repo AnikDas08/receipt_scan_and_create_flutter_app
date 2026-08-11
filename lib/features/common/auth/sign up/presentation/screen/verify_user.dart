@@ -151,8 +151,8 @@ class _VerifyUserState extends State<VerifyUser> {
                           // ✅ 4-box OTP field (screenshot shows 4 digits)
                           PinCodeTextField(
                             cursorColor: AppColors.black,
-                            onChanged: (value){
-                              controller.signUpEntity.otp;
+                            onChanged: (value) {
+                              controller.signUpEntity.otp = value;
                             },
                             appContext: context,
                             autoFocus: true,
@@ -245,11 +245,11 @@ class _VerifyUserState extends State<VerifyUser> {
 
                 const SizedBox(height: 40),
 
-                // ✅ Reset Password button at the bottom
+                // ✅ Verify button at the bottom
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
                   child: AppButton(
-                    titleText: "Reset Password",
+                    titleText: AppString.verify,
                     isLoading: controller.isLoadingVerify,
                     isGradient: true,
                     gradientColors: AppColors.buttonGradient,

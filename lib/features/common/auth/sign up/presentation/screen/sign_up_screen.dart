@@ -1,4 +1,5 @@
 import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
+import 'package:rizipt_receipt_app/utils/app_snackbar.dart';
 import 'package:flutter/material.dart';
 import '../../../../../../../utils/extensions/extension.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -23,6 +24,7 @@ class SignUpScreen extends StatelessWidget {
 
     return Scaffold(
       body: GetBuilder<SignUpController>(
+        init: Get.put(SignUpController()),
         builder: (controller) {
           return SingleChildScrollView(
             child: Form(
@@ -145,6 +147,14 @@ class SignUpScreen extends StatelessWidget {
                       gradientColors: AppColors.buttonGradient,
                       onTap: () {
                         if (!_formKey.currentState!.validate()) return;
+                        if (!controller.termsAccepted) {
+                          AppSnackbar.error(
+                            title: 'Terms & Conditions',
+                            message:
+                                'Please accept Privacy Policy and Terms & Conditions to proceed',
+                          );
+                          return;
+                        }
                         controller.signUpUser();
                       },
                     ),

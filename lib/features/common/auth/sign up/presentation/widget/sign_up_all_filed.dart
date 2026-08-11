@@ -27,17 +27,16 @@ class SignUpAllField extends StatelessWidget {
           bottom: 8,
         ),
         AppTextField(
-
           prefixIcon: const Icon(
             Icons.person_outline,
             color: Color(0xFF6A7282),
             size: 18,
           ),
           hintText: AppString.firstName,
-          onChanged: (value){
-            controller.signUpEntity.firstName=value;
+          onChanged: (value) {
+            controller.signUpEntity.firstName = value;
           },
-          //validator: AppValidation.required,
+          validator: AppValidation.required,
           paddingVertical: 12,
           paddingHorizontal: 16,
         ),
@@ -58,9 +57,10 @@ class SignUpAllField extends StatelessWidget {
             size: 18,
           ),
           hintText: AppString.lastName,
-          onChanged: (value){
-            controller.signUpEntity.lastName=value;
+          onChanged: (value) {
+            controller.signUpEntity.lastName = value;
           },
+          validator: AppValidation.required,
           paddingVertical: 12,
           paddingHorizontal: 16,
         ),
@@ -81,10 +81,10 @@ class SignUpAllField extends StatelessWidget {
             size: 18,
           ),
           hintText: "Enter your email address",
-          //validator: AppValidation.email,
+          validator: AppValidation.email,
           paddingVertical: 12,
-          onChanged: (value){
-            controller.signUpEntity.email=value;
+          onChanged: (value) {
+            controller.signUpEntity.email = value;
           },
           paddingHorizontal: 16,
         ),
@@ -99,16 +99,34 @@ class SignUpAllField extends StatelessWidget {
           bottom: 8,
         ),
         AppTextField(
-          prefixIcon: const Icon(
-            Icons.location_on_outlined,
-            color: Color(0xFF6A7282),
-            size: 18,
+          controller: controller.locationController,
+          prefixIcon: GestureDetector(
+            onTap: () => controller.fetchDeviceLocation(isManualClick: true),
+            child: const Icon(
+              Icons.location_on_outlined,
+              color: Color(0xFF6A7282),
+              size: 18,
+            ),
+          ),
+          suffixIcon: IconButton(
+            icon: controller.isFetchingLocation
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(
+                    Icons.my_location,
+                    color: AppColors.primaryColor,
+                    size: 18,
+                  ),
+            onPressed: () => controller.fetchDeviceLocation(isManualClick: true),
           ),
           hintText: AppString.location,
-          //validator: AppValidation.required,
+          validator: AppValidation.required,
           paddingVertical: 12,
-          onChanged: (value){
-            controller.signUpEntity.location=value;
+          onChanged: (value) {
+            controller.signUpEntity.location = value;
           },
           paddingHorizontal: 16,
         ),
@@ -129,15 +147,14 @@ class SignUpAllField extends StatelessWidget {
             size: 18,
           ),
           hintText: AppString.phoneNumber,
-          //validator: AppValidation.required,
+          validator: AppValidation.required,
           paddingVertical: 12,
-          onChanged: (value){
-            controller.signUpEntity.phoneNumber=value;
+          onChanged: (value) {
+            controller.signUpEntity.phoneNumber = value;
           },
           paddingHorizontal: 16,
           keyboardType: TextInputType.phone,
         ),
-
 
         /// User Password here
         const AppText(
@@ -149,6 +166,7 @@ class SignUpAllField extends StatelessWidget {
           bottom: 8,
         ),
         AppTextField(
+          controller: controller.passwordController,
           isPassword: true,
           prefixIcon: const Icon(
             Icons.lock_open_outlined,
@@ -156,10 +174,10 @@ class SignUpAllField extends StatelessWidget {
             size: 18,
           ),
           hintText: AppString.password,
-          // validator: AppValidation.password,
+          validator: AppValidation.password,
           paddingVertical: 12,
-          onChanged: (value){
-            controller.signUpEntity.password=value;
+          onChanged: (value) {
+            controller.signUpEntity.password = value;
           },
           paddingHorizontal: 16,
         ),
@@ -181,13 +199,13 @@ class SignUpAllField extends StatelessWidget {
             size: 18,
           ),
           hintText: AppString.confirmPassword,
-          // validator: (value) => AppValidation.confirmPassword(
-          //   value,
-          //   controller.passwordController,
-          // ),
+          validator: (value) => AppValidation.confirmPassword(
+            value,
+            controller.passwordController,
+          ),
           paddingVertical: 12,
-          onChanged: (value){
-            controller.signUpEntity.confirmPassword=value;
+          onChanged: (value) {
+            controller.signUpEntity.confirmPassword = value;
           },
           paddingHorizontal: 16,
         ),

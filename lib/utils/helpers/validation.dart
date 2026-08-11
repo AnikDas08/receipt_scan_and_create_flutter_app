@@ -7,7 +7,7 @@ class AppValidation {
 
   static final emailRegexp = RegExp(r'^[^@]+@[^@]+\.[^@]+$');
 
-  static final passRegExp = RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$');
+  static final passRegExp = RegExp(r'^(?=.*[a-zA-Z])(?=.*\d).{6,}$');
 
   static String? required(String? value) {
     if (value == null || value.trim().isEmpty) {

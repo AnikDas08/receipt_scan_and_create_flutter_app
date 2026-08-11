@@ -27,6 +27,7 @@ class SignInScreen extends StatelessWidget {
 
     return Scaffold(
       body: GetBuilder<SignInController>(
+        init: Get.put(SignInController()),
         builder: (controller) {
           return SingleChildScrollView(
             child: Form(

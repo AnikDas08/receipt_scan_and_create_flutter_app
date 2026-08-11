@@ -9,6 +9,8 @@ import '../../../../../../services/api/api_service.dart';
 import '../../../../../../services/storage/storage_services.dart';
 import '../../../../../../utils/app_snackbar.dart';
 
+import '../../../sign up/presentation/controller/sign_up_controller.dart';
+
 class SignInController extends GetxController {
   /// Sign in Button Loading variable
   bool isLoading = false;
@@ -19,8 +21,6 @@ class SignInController extends GetxController {
 
   /// Remember me state
   bool rememberMe = false;
-
-  final ApiClient apiClient = DioApiClient();
 
   /// Toggle remember me state
   void toggleRememberMe() {
@@ -40,7 +40,7 @@ class SignInController extends GetxController {
         'password': passwordController.text.trim(),
       };
 
-      final response = await apiClient.post(ApiEndPoint.signIn, body: body);
+      final response = await ApiService.post(ApiEndPoint.signIn, body: body);
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = response.data['data'] ?? {};
@@ -69,11 +69,38 @@ class SignInController extends GetxController {
         } else {
           Get.offAll(() => BusinessSetupStep1Screen());
         }
-      } else {
+      } else if (response.statusCode == 407) {
+        final Map<String, dynamic> data = response.data['data'] ?? response.data ?? {};
+        final token = data['signUpToken'] ?? response.data['signUpToken'] ?? '';
+
+        SignUpController signUpController;
+        if (Get.isRegistered<SignUpController>()) {
+          signUpController = Get.find<SignUpController>();
+        } else {
+          signUpController = Get.put(SignUpController());
+        }
+        signUpController.signUpToken = token;
+        signUpController.signUpEntity.email = emailController.text.trim();
+        signUpController.startTimer();
         AppSnackbar.error(
-          title: response.statusCode.toString(),
-          message: response.message,
+          title: 'Notice',
+          message: 'User need verify first',
         );
+
+        Get.toNamed(AppRoutes.verifyUser);
+      } else {
+        if (response.message.toLowerCase().contains('already exist')) {
+          Get.offAllNamed(AppRoutes.signIn);
+          AppSnackbar.error(
+            title: 'Notice',
+            message: "Email already exist please sign in",
+          );
+        } else {
+          AppSnackbar.error(
+            title: 'Error',
+            message: response.message,
+          );
+        }
       }
     } catch (e) {
       AppSnackbar.error(title: 'Error', message: e.toString());

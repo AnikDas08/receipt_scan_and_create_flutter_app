@@ -6,7 +6,7 @@ class ApiEndPoint {
   static const refreshToken = '';
 
   static const signUp = 'users/create-user';
-  static const verifyEmail = 'users/verify-email';
+  static const verifyEmail = 'auth/verify-email';
   static const signIn = 'auth/login';
   static const forgotPassword = 'users/forget-password';
   static const verifyOtp = 'users/verify-otp';

@@ -17,10 +17,10 @@ class AppSnackbar {
 
   static void error({String? title, required String message}) {
     _showSnackbar(
-      title: kDebugMode ? (title ?? 'Error') : 'Oops',
+      title: title ?? 'Error',
       message: message,
       backgroundColor: AppColors.red,
-      position: .TOP,
+      position: SnackPosition.TOP,
     );
   }
 
