@@ -124,11 +124,16 @@ class _BusinessSetupStep2ScreenState extends State<BusinessSetupStep2Screen> {
 
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: AppButton(
-                titleText: "Save & Next",
-                isGradient: true,
-                gradientColors: AppColors.buttonGradient,
-                onTap: ()=>Get.to(()=>BusinessCompleteScreen()),
+              child: GetBuilder<BusinessSetupController>(
+                builder: (controller) {
+                  return AppButton(
+                    titleText: "Save & Next",
+                    isLoading: controller.isLoading,
+                    isGradient: true,
+                    gradientColors: AppColors.buttonGradient,
+                    onTap: controller.submitMerchantProfile,
+                  );
+                },
               ),
             ),
             SizedBox(height: 20,)

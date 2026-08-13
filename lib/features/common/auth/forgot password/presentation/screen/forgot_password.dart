@@ -20,6 +20,7 @@ class ForgotPasswordScreen extends StatelessWidget {
 
     return Scaffold(
       body: GetBuilder<ForgetPasswordController>(
+        init: Get.put(ForgetPasswordController()),
         builder: (controller) {
           return SingleChildScrollView(
             child: Form(
@@ -129,7 +130,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                 size: 18,
                                 color: Colors.grey,
                               ),
-                              //validator: AppValidation.email,
+                              validator: AppValidation.email,
                             ),
                           ],
                         ),

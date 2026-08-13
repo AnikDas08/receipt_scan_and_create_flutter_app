@@ -49,6 +49,8 @@ class SignInController extends GetxController {
         final userId = data['_id'] ?? '';
         final role = data['role'] ?? LocalStorage.role;
 
+        final bool isMerchantProfileFulfilled = data['isMerchantProfileFulfilled'] ?? false;
+
         LocalStorage.token = token;
         LocalStorage.refreshToken = refreshToken;
         LocalStorage.userId = userId;
@@ -63,11 +65,15 @@ class SignInController extends GetxController {
         emailController.clear();
         passwordController.clear();
 
-        /// navigate based on role
-        if (LocalStorage.role.toLowerCase() == "user") {
+        /// navigate based on role & isMerchantProfileFulfilled
+        if (role.toString().toLowerCase() == "user") {
           Get.offAllNamed(AppRoutes.homeNav);
         } else {
-          Get.offAll(() => BusinessSetupStep1Screen());
+          if (isMerchantProfileFulfilled) {
+            Get.offAllNamed(AppRoutes.homeNav);
+          } else {
+            Get.offAll(() => BusinessSetupStep1Screen());
+          }
         }
       } else if (response.statusCode == 407) {
         final Map<String, dynamic> data = response.data['data'] ?? response.data ?? {};

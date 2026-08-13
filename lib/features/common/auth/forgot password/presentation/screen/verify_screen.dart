@@ -20,8 +20,12 @@ class _VerifyScreenState extends State<VerifyScreen> {
 
   @override
   void initState() {
-    ForgetPasswordController.instance.startTimer();
     super.initState();
+    try {
+      ForgetPasswordController.instance.startTimer();
+    } catch (_) {
+      Get.put(ForgetPasswordController()).startTimer();
+    }
   }
 
   @override
@@ -31,6 +35,9 @@ class _VerifyScreenState extends State<VerifyScreen> {
 
     return Scaffold(
       body: GetBuilder<ForgetPasswordController>(
+        init: Get.isRegistered<ForgetPasswordController>()
+            ? Get.find<ForgetPasswordController>()
+            : Get.put(ForgetPasswordController()),
         builder: (controller) {
           // Parse "MM:SS" from controller.time
           final timeParts = controller.time.split(':');
@@ -142,8 +149,10 @@ class _VerifyScreenState extends State<VerifyScreen> {
 
                             // ✅ 4-box OTP field
                             PinCodeTextField(
-                              controller: controller.otpController,
                               cursorColor: AppColors.black,
+                              onChanged: (value) {
+                                controller.otp = value;
+                              },
                               appContext: context,
                               autoFocus: true,
                               pinTheme: PinTheme(
@@ -239,7 +248,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
                     child: AppButton(
-                      titleText: "Reset Password",
+                      titleText: AppString.verify,
                       isLoading: controller.isLoading,
                       isGradient: true,
                       gradientColors: AppColors.buttonGradient,

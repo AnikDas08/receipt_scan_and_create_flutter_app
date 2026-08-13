@@ -24,7 +24,7 @@ class ForgetPasswordController extends GetxController {
   void setValue() {
     if (kDebugMode) return;
     emailController.text = 'developernaimul00@gmail.com';
-    otpController.text = '123456';
+    otp = '123456';
     passwordController.text = 'hello123';
     confirmPasswordController.text = 'hello123';
   }
@@ -36,8 +36,8 @@ class ForgetPasswordController extends GetxController {
   int _seconds = 0;           // ← renamed from remainingSeconds to match SignUpController
   Timer? _timer;
 
+  String otp = '';
   final emailController = TextEditingController();
-  final otpController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
 
@@ -74,22 +74,21 @@ class ForgetPasswordController extends GetxController {
 
   /// ===================== Forget Password Repo =====================
   Future<void> sendForgetPasswordEmail() async {
-    Get.toNamed(AppRoutes.verifyEmail);
-    return;
     try {
       _setLoading(true);
-      final response = await apiClient.post(
+      final body = {'email': emailController.text.trim()};
+      final response = await ApiService.post(
         ApiEndPoint.forgotPassword,
-        body: {'email': emailController.text.trim()},
+        body: body,
       );
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         AppSnackbar.success(title: 'Success', message: response.message);
         currentStep = ForgetPasswordStep.otp;
         startTimer();
         Get.toNamed(AppRoutes.verifyEmail);
       } else {
         AppSnackbar.error(
-          title: response.statusCode.toString(),
+          title: 'Error',
           message: response.message,
         );
       }
@@ -107,22 +106,20 @@ class ForgetPasswordController extends GetxController {
 
   /// ===================== VERIFY OTP Repo =====================
   Future<void> verifyOtp() async {
-    Get.toNamed(AppRoutes.createPassword);
-    AppSnackbar.success(title: 'Success', message: 'OTP verified successfully');
-    return;
     try {
       _setLoading(true);
-      final response = await apiClient.post(
+      final int otpValue = int.tryParse(otp.trim()) ?? 0;
+      final response = await ApiService.post(
         ApiEndPoint.verifyOtp,
         body: {
           'email': emailController.text.trim(),
-          'otp': otpController.text.trim(),
+          'oneTimeCode': otpValue,
         },
       );
 
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> data = response.data['data'] ?? {};
-        forgetPasswordToken = data['forgetPasswordToken'] ?? '';
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final Map<String, dynamic> data = response.data['data'] ?? response.data ?? {};
+        forgetPasswordToken = data['resetToken'] ?? data['forgetPasswordToken'] ?? data['token'] ?? '';
 
         currentStep = ForgetPasswordStep.resetPassword;
         Get.toNamed(AppRoutes.createPassword);
@@ -142,19 +139,25 @@ class ForgetPasswordController extends GetxController {
   Future<void> resetPassword() async {
     try {
       _setLoading(true);
-      final response = await apiClient.post(
+      final body = {
+        'newPassword': passwordController.text.trim(),
+        'confirmPassword': confirmPasswordController.text.trim(),
+      };
+      final Map<String, String> headers = {};
+      if (forgetPasswordToken.isNotEmpty) {
+        headers['Authorization'] = forgetPasswordToken;
+      }
+      final response = await ApiService.post(
         ApiEndPoint.resetPassword,
-        headers: {'Forget-password': 'Forget-password $forgetPasswordToken'},
-        body: {
-          'email': emailController.text.trim(),
-          'password': passwordController.text.trim(),
-        },
+        header: headers.isNotEmpty ? headers : null,
+        body: body,
       );
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || response.statusCode == 201) {
         _clearAll();
-        Get.dialog(
-          const SuccessPopup(),
-          barrierDismissible: false,
+        Get.offAllNamed(AppRoutes.signIn);
+        AppSnackbar.success(
+          title: "Successful",
+          message: response.message.isNotEmpty ? response.message : "Password Change Successfully",
         );
       } else {
         AppSnackbar.error(title: 'Error', message: response.message);

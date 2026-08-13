@@ -7,6 +7,7 @@ import '../../../../../../component/text/common_text.dart';
 import '../../../../../../component/text_field/common_text_field.dart';
 import '../../../../../../utils/constants/app_colors.dart';
 import '../../../../../../utils/constants/app_string.dart';
+import '../../../../../../utils/helpers/validation.dart';
 import '../controller/forget_password_controller.dart';
 
 class CreatePassword extends StatelessWidget {
@@ -21,6 +22,9 @@ class CreatePassword extends StatelessWidget {
 
     return Scaffold(
       body: GetBuilder<ForgetPasswordController>(
+        init: Get.isRegistered<ForgetPasswordController>()
+            ? Get.find<ForgetPasswordController>()
+            : Get.put(ForgetPasswordController()),
         builder: (controller) {
           return SingleChildScrollView(
             child: Form(
@@ -131,6 +135,7 @@ class CreatePassword extends StatelessWidget {
                                 color: Color(0xFF6A7282),
                                 size: 18,
                               ),
+                              validator: AppValidation.password,
                               paddingVertical: 12,
                               paddingHorizontal: 16,
                             ),
@@ -150,6 +155,10 @@ class CreatePassword extends StatelessWidget {
                                 Icons.lock_open_outlined,
                                 color: Color(0xFF6A7282),
                                 size: 18,
+                              ),
+                              validator: (value) => AppValidation.confirmPassword(
+                                value,
+                                controller.passwordController,
                               ),
                               paddingVertical: 12,
                               paddingHorizontal: 16,
@@ -171,8 +180,9 @@ class CreatePassword extends StatelessWidget {
                       isGradient: true,
                       gradientColors: AppColors.buttonGradient,
                       onTap: () {
-                        Get.offAllNamed(AppRoutes.signIn);
-                        AppSnackbar.success(title: "Successful", message: "Password Change Successfully");
+                        if (_formKey.currentState!.validate()) {
+                          controller.resetPassword();
+                        }
                       },
                     ),
                   ),

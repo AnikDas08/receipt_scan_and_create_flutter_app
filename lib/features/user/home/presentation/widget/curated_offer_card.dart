@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
+import '../../../../../../component/image/common_image.dart';
 import '../controller/user_home_controller.dart';
 import '../../../../../../component/text/common_text.dart';
 import '../screen/offer_details_screen.dart';
@@ -19,89 +20,68 @@ class CuratedOfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: ()=>Get.to(() => const OfferDetailScreen(), arguments: offer),
+      onTap: () => Get.to(() => const OfferDetailScreen(), arguments: offer),
       child: Container(
         width: 170.w,
-        margin: EdgeInsets.only(top: 4.h),
-        child: Container(
-          padding: EdgeInsets.all(14.w),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12.r),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 8.r,
-                offset: Offset(0, -2.h),
-              ),
-            ],
-          ),
+        margin: EdgeInsets.only(top: 4.h, bottom: 4.h),
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 8.r,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Category chip
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding:
-                  EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: offer.categoryColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppText(
-                        text: offer.categoryIcon,
-                        fontSize: 12,
-                        color: offer.categoryColor,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      SizedBox(width: 4.w),
-                      AppText(
-                        text: offer.category,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: offer.categoryColor,
-                      ),
-                    ],
-                  ),
+                // Small Coupon Image
+                const AppImage(
+                  imageSrc: "assets/images/cupon_image.png",
+                  height: 22,
+                  width: 22,
+                ),
+
+                SizedBox(height: 6.h),
+
+                // Title
+                AppText(
+                  text: offer.title,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.titleColor,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.left,
+                ),
+
+                SizedBox(height: 4.h),
+
+                // Valid until
+                AppText(
+                  text: offer.validUntil,
+                  fontSize: 11,
+                  color: Colors.black45,
+                  fontWeight: FontWeight.w400,
+                  textAlign: TextAlign.left,
                 ),
               ],
             ),
-
-            SizedBox(height: 10.h),
-
-            // Title
-            AppText(
-              text: offer.title,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.titleColor,
-              maxLines: 2,
-              textAlign: TextAlign.left,
-            ),
-
-            SizedBox(height: 6.h),
-
-            // Valid until
-            AppText(
-              text: offer.validUntil,
-              fontSize: 12,
-              color: Colors.black45,
-              fontWeight: FontWeight.w400,
-              textAlign: TextAlign.left,
-            ),
-
-            SizedBox(height: 12.h),
             Align(
               alignment: Alignment.centerRight,
               child: GestureDetector(
                 onTap: onTap,
                 child: Container(
-                  width: 32.w,
-                  height: 32.h,
+                  width: 30.w,
+                  height: 30.h,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF0F4FF),
                     borderRadius: BorderRadius.circular(8.r),
@@ -115,7 +95,6 @@ class CuratedOfferCard extends StatelessWidget {
               ),
             ),
           ],
-          ),
         ),
       ),
     );

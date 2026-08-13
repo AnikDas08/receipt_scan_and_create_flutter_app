@@ -8,9 +8,9 @@ class ApiEndPoint {
   static const signUp = 'users/create-user';
   static const verifyEmail = 'auth/verify-email';
   static const signIn = 'auth/login';
-  static const forgotPassword = 'users/forget-password';
-  static const verifyOtp = 'users/verify-otp';
-  static const resetPassword = 'users/reset-password';
+  static const forgotPassword = 'auth/forget-password';
+  static const verifyOtp = 'auth/verify-email';
+  static const resetPassword = 'auth/reset-password';
   static const changePassword = 'users/change-password';
   static const user = 'users';
   static const notifications = 'notifications';
@@ -18,4 +18,6 @@ class ApiEndPoint {
   static const termsOfServices = 'terms-and-conditions';
   static const chats = 'chats';
   static const messages = 'messages';
+  static const uploadMedia = 'media-uploads/upload';
+  static const merchantProfile = 'merchants/profile';
 }

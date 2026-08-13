@@ -14,6 +14,8 @@ import '../../../../../../services/storage/storage_services.dart';
 import '../../../../../../utils/app_snackbar.dart';
 import '../../../../../../utils/helpers/other_helper.dart';
 
+import '../screen/business_setup_screen.dart';
+
 class SignUpController extends GetxController with WidgetsBindingObserver {
   static SignUpController get instance => Get.find<SignUpController>();
 
@@ -273,13 +275,15 @@ class SignUpController extends GetxController with WidgetsBindingObserver {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final Map<String, dynamic> data = response.data['data'] ?? {};
-        if (data['accessToken'] != null) {
-          final token = data['accessToken'] ?? '';
-          final refreshToken = data['refreshToken'] ?? '';
-          final userId = data['_id'] ?? '';
-          final role = data['role'] ?? LocalStorage.role;
+        final Map<String, dynamic> data = response.data['data'] ?? response.data ?? {};
+        final token = data['accessToken'] ?? '';
+        final refreshToken = data['refreshToken'] ?? '';
+        final userId = data['_id'] ?? '';
+        final role = data['role'] ?? LocalStorage.role;
 
+        final bool isMerchantProfileFulfilled = data['isMerchantProfileFulfilled'] ?? false;
+
+        if (token.toString().isNotEmpty) {
           LocalStorage.token = token;
           LocalStorage.refreshToken = refreshToken;
           LocalStorage.userId = userId;
@@ -291,7 +295,16 @@ class SignUpController extends GetxController with WidgetsBindingObserver {
           await LocalStorage.setString(LocalStorageKeys.role, role);
         }
 
-        Get.offAllNamed(AppRoutes.signIn);
+        /// Directly navigate based on user role & isMerchantProfileFulfilled
+        if (role.toString().toLowerCase() == "user") {
+          Get.offAllNamed(AppRoutes.homeNav);
+        } else {
+          if (isMerchantProfileFulfilled) {
+            Get.offAllNamed(AppRoutes.homeNav);
+          } else {
+            Get.offAll(() => BusinessSetupStep1Screen());
+          }
+        }
       } else {
         AppSnackbar.error(
           title: 'Error',
@@ -310,8 +323,6 @@ class SignUpController extends GetxController with WidgetsBindingObserver {
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
-    locationController.dispose();
-    passwordController.dispose();
     super.onClose();
   }
 }

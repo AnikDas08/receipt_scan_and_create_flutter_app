@@ -239,7 +239,7 @@ class HomeScreen extends StatelessWidget {
 
                       // ── Curated Offers horizontal list ───────────
                       SizedBox(
-                        height: 190.h,
+                        height: 175.h,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           // no horizontal padding here since parent already has 16
