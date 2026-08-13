@@ -1,8 +1,14 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/component/appbar/common_app_bar_screen.dart';
+import 'package:rizipt_receipt_app/component/image/common_image.dart';
+import 'package:rizipt_receipt_app/component/shimmer/common_shimmer.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/controller/my_coupon_controller.dart';
+import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 
 class MyCouponScreen extends StatelessWidget {
   const MyCouponScreen({super.key});
@@ -38,9 +44,9 @@ class MyCouponScreen extends StatelessWidget {
                   hintText: 'Search here...',
                   hintStyle: TextStyle(
                     fontSize: 14.sp,
-                    color: Color(0xff6A7282),
+                    color: const Color(0xff6A7282),
                   ),
-                  prefixIcon: Icon(
+                  prefixIcon: const Icon(
                     Icons.search_rounded,
                     color: Color(0xff6A7282),
                     size: 20,
@@ -56,82 +62,136 @@ class MyCouponScreen extends StatelessWidget {
             SizedBox(height: 20.h),
             Expanded(
               child: Obx(
-                () => ListView.builder(
-                  itemCount: controller.filteredCoupons.length,
-                  padding: EdgeInsets.only(bottom: 20.h),
-                  itemBuilder: (context, index) {
-                    final coupon = controller.filteredCoupons[index];
-                    return Container(
-                      margin: EdgeInsets.only(bottom: 12.h),
-                      padding: EdgeInsets.all(12.r),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Row(
+                () {
+                  if (controller.isLoading.value) {
+                    return const SizedBox.shrink();
+                  }
+
+                  if (controller.filteredRedeems.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
-                            height: 60.h,
-                            width: 60.w,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              image: DecorationImage(
-                                image:AssetImage("assets/images/temp_image.png"),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                          Icon(
+                            Icons.confirmation_number_outlined,
+                            size: 60.sp,
+                            color: Colors.grey.shade400,
                           ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  coupon['title']!,
-                                  style: TextStyle(
-                                    fontSize: 18.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                SizedBox(height: 4.h),
-                                Text(
-                                  "Code: ${coupon['code']}",
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: Colors.grey.shade600,
-                                  ),
-                                ),
-                              ],
+                          SizedBox(height: 12.h),
+                          Text(
+                            "No coupons found",
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.grey.shade600,
                             ),
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                "Used: ${coupon['usedDate']}",
-                                style: TextStyle(
-                                  fontSize: 10.sp,
-                                  color: Colors.green,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              SizedBox(height: 8.h),
-                              Text(
-                                "Expiry Date: ${coupon['expiryDate']}",
-                                style: TextStyle(
-                                  fontSize: 10.sp,
-                                  color: Colors.red,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ),
                     );
-                  },
-                ),
+                  }
+
+                  return ListView.builder(
+                    controller: controller.scrollController,
+                    itemCount: controller.filteredRedeems.length +
+                        (controller.isMoreLoading.value ? 1 : 0),
+                    padding: EdgeInsets.only(bottom: 20.h),
+                    itemBuilder: (context, index) {
+                      if (index == controller.filteredRedeems.length) {
+                        return const SizedBox.shrink();
+                      }
+
+                      final item = controller.filteredRedeems[index];
+                      final Map<String, dynamic> coupon =
+                          item['coupon'] is Map ? item['coupon'] : {};
+                      final String title =
+                          coupon['title']?.toString() ?? 'Coupon';
+                      final String code = coupon['code']?.toString() ?? '';
+                      final String image = coupon['image']?.toString() ?? '';
+                      final String usedDate =
+                          controller.formatDate(item['createdAt']?.toString());
+                      final String expiryDate = controller
+                          .formatDate(coupon['expiresAt']?.toString());
+
+                      return Container(
+                        margin: EdgeInsets.only(bottom: 12.h),
+                        padding: EdgeInsets.all(12.r),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              height: 60.h,
+                              width: 60.w,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                              ),
+                              child: ClipOval(
+                                child: CommonImage(
+                                  imageSrc: image,
+                                  defaultImage: 'assets/images/profile.png',
+                                  fill: BoxFit.cover,
+                                  width: 60.w,
+                                  height: 60.h,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.black,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    "Code: $code",
+                                    style: TextStyle(
+                                      fontSize: 12.sp,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  "Used: $usedDate",
+                                  style: TextStyle(
+                                    fontSize: 10.sp,
+                                    color: Colors.green,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                SizedBox(height: 8.h),
+                                Text(
+                                  "Expiry Date: $expiryDate",
+                                  style: TextStyle(
+                                    fontSize: 10.sp,
+                                    color: Colors.red,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ),
           ],

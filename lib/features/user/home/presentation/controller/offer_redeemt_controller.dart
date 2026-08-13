@@ -1,16 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/config/route/app_routes.dart';
 
 class OfferRedeemedController extends GetxController {
   bool isLoading = false;
 
-  final String brandLogo = 'assets/images/temp_image.png';
-  final String brandName = 'Zara Fashion';
-  final String couponCode = 'LUMEN-ZARA-10';
-  final String validDuration = 'Valid for 24 hours';
+  String brandLogo = '';
+  String brandName = '';
+  String couponCode = '';
+  String validDuration = '';
 
   bool isCopied = false;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final args = Get.arguments;
+    if (args is Map<String, dynamic>) {
+      couponCode = args['code']?.toString() ?? '';
+      validDuration = args['validUntil']?.toString() ?? '';
+      brandName = args['brandName']?.toString() ?? '';
+      brandLogo = args['brandLogo']?.toString() ?? '';
+    }
+  }
 
   void copyCode() async {
     await Clipboard.setData(ClipboardData(text: couponCode));
@@ -22,6 +35,6 @@ class OfferRedeemedController extends GetxController {
   }
 
   void onBackToHome() {
-    Get.back();
+    Get.offAllNamed(AppRoutes.homeNav);
   }
 }

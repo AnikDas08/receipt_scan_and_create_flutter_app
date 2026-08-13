@@ -1,5 +1,3 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../camera/presentation/screens/details_screen.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';

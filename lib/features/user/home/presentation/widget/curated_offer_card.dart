@@ -44,7 +44,7 @@ class CuratedOfferCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Small Coupon Image
-                const AppImage(
+                const CommonImage(
                   imageSrc: "assets/images/cupon_image.png",
                   height: 22,
                   width: 22,
@@ -65,12 +65,14 @@ class CuratedOfferCard extends StatelessWidget {
 
                 SizedBox(height: 4.h),
 
-                // Valid until
+                // Description / Subtitle
                 AppText(
-                  text: offer.validUntil,
+                  text: offer.description.isNotEmpty ? offer.description : offer.validUntil,
                   fontSize: 11,
                   color: Colors.black45,
                   fontWeight: FontWeight.w400,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.left,
                 ),
               ],

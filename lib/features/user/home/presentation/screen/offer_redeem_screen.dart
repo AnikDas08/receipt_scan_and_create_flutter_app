@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../../../../../../component/button/common_button.dart';
+import '../../../../../component/image/common_image.dart';
 import '../../../../../component/appbar/common_app_bar_screen.dart';
 import '../../../../../../../utils/constants/app_colors.dart';
 import '../../../../../../../component/text/common_text.dart';
@@ -90,23 +91,20 @@ class OfferRedeemedScreen extends StatelessWidget {
                         children: [
                           CircleAvatar(
                             radius: 20,
-                            backgroundColor: Colors.black,
+                            backgroundColor: Colors.white,
                             child: ClipOval(
                               child: controller.brandLogo.isNotEmpty
-                                  ? Image.asset(
-                                controller.brandLogo,
-                                fit: BoxFit.cover,
-                                width: 40,
-                                height: 40,
-                              )
-                                  : const Text(
-                                "ZW",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                                  ? CommonImage(
+                                      imageSrc: controller.brandLogo,
+                                      fill: BoxFit.cover,
+                                      width: 40,
+                                      height: 40,
+                                    )
+                                  : const Icon(
+                                      Icons.store_outlined,
+                                      color: Colors.black54,
+                                      size: 24,
+                                    ),
                             ),
                           ),
                           const SizedBox(width: 10),

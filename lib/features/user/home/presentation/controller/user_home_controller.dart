@@ -1,112 +1,213 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../../config/api/api_end_point.dart';
+import '../../../../../services/api/api_service.dart';
 import '../../../../common/nav_bar/home_nav_controller.dart';
 import '../../../camera/presentation/screens/details_screen.dart';
+import '../../data/models/public_coupon_model.dart';
 import '../screen/viewall_curatedscreen.dart';
 
 class CuratedOffer {
+  final String id;
   final String category;
   final String categoryIcon;
   final Color categoryColor;
   final String title;
+  final String description;
   final String validUntil;
+  final PublicCouponModel? rawCoupon;
 
   CuratedOffer({
-    required this.category,
-    required this.categoryIcon,
-    required this.categoryColor,
+    this.id = '',
+    this.category = '',
+    this.categoryIcon = '',
+    this.categoryColor = const Color(0xFF2196F3),
     required this.title,
+    this.description = '',
     required this.validUntil,
+    this.rawCoupon,
   });
+
+  factory CuratedOffer.fromModel(PublicCouponModel model) {
+    return CuratedOffer(
+      id: model.id,
+      title: model.title,
+      description: model.description,
+      validUntil: model.description.isNotEmpty
+          ? model.description
+          : (model.expiresAt.isNotEmpty
+                ? 'Expires ${model.expiresAt.split("T").first}'
+                : ''),
+      rawCoupon: model,
+    );
+  }
 }
 
 class RecentArchive {
+  final String id;
   final String title;
   final String date;
   final String tag;
   final int totalQty;
   final int items;
   final double amount;
+  final Map<String, dynamic>? rawData;
 
   RecentArchive({
+    this.id = '',
     required this.title,
     required this.date,
-    required this.tag,
-    required this.totalQty,
+    this.tag = '',
+    this.totalQty = 0,
     required this.items,
     required this.amount,
+    this.rawData,
   });
+
+  factory RecentArchive.fromJson(Map<String, dynamic> json) {
+    final String title = json['title']?.toString() ?? 'Receipt';
+    final String isoDate = json['createdAt']?.toString() ?? '';
+    String formattedDate = 'Created N/A';
+    if (isoDate.isNotEmpty) {
+      try {
+        final DateTime dt = DateTime.parse(isoDate).toLocal();
+        final day = dt.day.toString().padLeft(2, '0');
+        final month = dt.month.toString().padLeft(2, '0');
+        final year = dt.year;
+        formattedDate = 'Created $day/$month/$year';
+      } catch (_) {
+        formattedDate = 'Created ${isoDate.split("T").first}';
+      }
+    }
+
+    final List<dynamic> lineItems =
+        json['lineItems'] is List ? json['lineItems'] : [];
+    final int itemLength = lineItems.length;
+
+    final num total = json['total'] is num ? json['total'] : 0;
+
+    return RecentArchive(
+      id: json['_id']?.toString() ?? '',
+      title: title,
+      date: formattedDate,
+      items: itemLength,
+      amount: total.toDouble(),
+      rawData: json,
+    );
+  }
 }
 
 class HomeController extends GetxController {
   bool isLoading = false;
-  
+  bool isCouponsLoading = false;
+  bool isArchivesLoading = false;
+
   // Search controller
   late TextEditingController searchController;
 
   String userName = "Alex";
-  String userImage = "assets/images/profile_image.png";
+  String userImage = "assets/images/profile.png";
   double totalManaged = 2564.45;
   int receiptsThisWeek = 12;
 
-  List<CuratedOffer> curatedOffers = [
-    CuratedOffer(
-      category: "Groceries",
-      categoryIcon: "🛍️",
-      categoryColor: const Color(0xFFE91E8C),
-      title: "10% OFF at Whole Foods",
-      validUntil: "Valid until November 28",
-    ),
-    CuratedOffer(
-      category: "Dining",
-      categoryIcon: "🍴",
-      categoryColor: const Color(0xFF2196F3),
-      title: "10% OFF at Whole Foods",
-      validUntil: "Valid until November 28",
-    ),
-    CuratedOffer(
-      category: "Groceries",
-      categoryIcon: "🛍️",
-      categoryColor: const Color(0xFFE91E8C),
-      title: "15% OFF at Trader Joe's",
-      validUntil: "Valid until December 10",
-    ),
-  ];
+  List<PublicCouponModel> publicCoupons = [];
+  List<CuratedOffer> curatedOffers = [];
+  List<RecentArchive> recentArchives = [];
 
-  List<RecentArchive> recentArchives = [
-    RecentArchive(
-      title: "Receipt 1",
-      date: "Created 12/02/2026",
-      tag: "FOOD & DRINK",
-      totalQty: 8,
-      items: 5,
-      amount: 12.40,
-    ),
-    RecentArchive(
-      title: "Receipt 1",
-      date: "Created 12/02/2026",
-      tag: "FOOD & DRINK",
-      totalQty: 8,
-      items: 5,
-      amount: 12.40,
-    ),
-    RecentArchive(
-      title: "Receipt 1",
-      date: "Created 12/02/2026",
-      tag: "FOOD & DRINK",
-      totalQty: 8,
-      items: 5,
-      amount: 12.40,
-    ),
-    RecentArchive(
-      title: "Receipt 1",
-      date: "Created 12/02/2026",
-      tag: "FOOD & DRINK",
-      totalQty: 8,
-      items: 5,
-      amount: 12.40,
-    ),
-  ];
+  Future<void> fetchRecentArchives() async {
+    try {
+      isArchivesLoading = true;
+      update();
+
+      var response = await ApiService.get(ApiEndPoint.receipts);
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> bodyData = response.data;
+        List<dynamic> list =
+            bodyData['data'] is List ? bodyData['data'] : [];
+
+        if (list.isEmpty) {
+          final fallbackResponse = await ApiService.get('receipts');
+          if (fallbackResponse.statusCode == 200) {
+            final Map<String, dynamic> fbData = fallbackResponse.data;
+            final List<dynamic> fallbackList =
+                fbData['data'] is List ? fbData['data'] : [];
+            if (fallbackList.isNotEmpty) {
+              list = fallbackList;
+            }
+          }
+        }
+
+        recentArchives = list
+            .map((e) => RecentArchive.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchRecentArchives error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isArchivesLoading = false;
+      update();
+    }
+  }
+
+  Future<void> fetchPublicCoupons() async {
+    try {
+      isCouponsLoading = true;
+      update();
+
+      final response = await ApiService.get(ApiEndPoint.publicCoupons);
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> bodyData = response.data;
+        final List<dynamic> list =
+            bodyData['data'] is List ? bodyData['data'] : [];
+        publicCoupons = list.map((e) => PublicCouponModel.fromJson(e)).toList();
+
+        if (publicCoupons.isNotEmpty) {
+          curatedOffers = publicCoupons
+              .map((c) => CuratedOffer.fromModel(c))
+              .toList();
+        }
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchPublicCoupons error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isCouponsLoading = false;
+      update();
+    }
+  }
+
+  bool isProfileLoading = false;
+
+  Future<void> fetchUserProfile() async {
+    try {
+      isProfileLoading = true;
+      update();
+
+      final response = await ApiService.get(ApiEndPoint.userProfile);
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = response.data['data'] is Map
+            ? response.data['data']
+            : {};
+        final firstName = data['firstName']?.toString() ?? '';
+        final lastName = data['lastName']?.toString() ?? '';
+        final fullName = '$firstName $lastName'.trim();
+
+        if (fullName.isNotEmpty) {
+          userName = fullName;
+        }
+        if (data['image'] != null && data['image'].toString().isNotEmpty) {
+          userImage = data['image'].toString();
+        }
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchUserProfile error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isProfileLoading = false;
+      update();
+    }
+  }
 
   void onNotificationTap() {
     // navigate to notification screen
@@ -128,6 +229,9 @@ class HomeController extends GetxController {
   void onInit() {
     super.onInit();
     searchController = TextEditingController();
+    fetchUserProfile();
+    fetchPublicCoupons();
+    fetchRecentArchives();
   }
 
   @override

@@ -2,11 +2,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../shimmer/common_shimmer.dart';
 import '../../config/api/api_end_point.dart';
 import '../../utils/constants/app_images.dart';
 import '../../utils/log/error_log.dart';
 
-class AppImage extends StatelessWidget {
+class CommonImage extends StatelessWidget {
   final String imageSrc;
   final String defaultImage;
   final Color? imageColor;
@@ -17,7 +18,7 @@ class AppImage extends StatelessWidget {
 
   final BoxFit fill;
 
-  const AppImage({
+  const CommonImage({
     required this.imageSrc,
     this.imageColor,
     this.height,
@@ -41,27 +42,39 @@ class AppImage extends StatelessWidget {
   }
 
   Widget _buildErrorWidget() {
-    return Image.asset(defaultImage);
+    return Image.asset(
+      defaultImage,
+      fit: fill,
+      height: size?.sp ?? height?.h,
+      width: size?.sp ?? width?.w,
+    );
   }
 
   Widget _buildNetworkImage() {
+    final String formattedUrl = imageSrc.startsWith('http')
+        ? imageSrc
+        : (imageSrc.startsWith('/')
+              ? '${ApiEndPoint.imageUrl}$imageSrc'
+              : '${ApiEndPoint.imageUrl}/$imageSrc');
+
     return ClipRRect(
-      borderRadius: .circular(borderRadius),
+      borderRadius: BorderRadius.circular(borderRadius),
       child: CachedNetworkImage(
         height: size?.sp ?? height?.h,
         width: size?.sp ?? width?.w,
-        imageUrl: imageSrc.startsWith('http')
-            ? imageSrc
-            : '${ApiEndPoint.imageUrl}$imageSrc',
+        imageUrl: formattedUrl,
         fit: fill,
         imageBuilder: (context, imageProvider) => Container(
           decoration: BoxDecoration(
-            borderRadius: .circular(borderRadius),
+            borderRadius: BorderRadius.circular(borderRadius),
             image: DecorationImage(image: imageProvider, fit: fill),
           ),
         ),
-        progressIndicatorBuilder: (context, url, downloadProgress) =>
-            CircularProgressIndicator(value: downloadProgress.progress),
+        placeholder: (context, url) => CommonShimmer(
+          width: size?.sp ?? width?.w ?? double.infinity,
+          height: size?.sp ?? height?.h ?? double.infinity,
+          borderRadius: borderRadius,
+        ),
         errorWidget: (context, url, error) {
           errorLog(error, source: 'Common Image');
 
@@ -83,7 +96,7 @@ class AppImage extends StatelessWidget {
 
   Widget _buildPngImage() {
     return ClipRRect(
-      borderRadius: .circular(borderRadius),
+      borderRadius: BorderRadius.circular(borderRadius),
       child: Image.asset(
         imageSrc,
         color: imageColor,

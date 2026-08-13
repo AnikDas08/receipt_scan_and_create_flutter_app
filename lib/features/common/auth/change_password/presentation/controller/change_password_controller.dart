@@ -1,8 +1,7 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../../../config/api/api_end_point.dart';
-import '../../../../../../services/api/api_client.dart';
 import '../../../../../../services/api/api_service.dart';
 import '../../../../../../utils/app_snackbar.dart';
 import '../widget/success_popup.dart';
@@ -10,40 +9,82 @@ import '../widget/success_popup.dart';
 class ChangePasswordController extends GetxController {
   bool isLoading = false;
 
-  TextEditingController currentPasswordController = TextEditingController();
-  TextEditingController newPasswordController = TextEditingController();
-  TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController currentPasswordController = TextEditingController();
+  final TextEditingController newPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController = TextEditingController();
 
-  final ApiClient apiClient = DioApiClient();
-
-  ///  change password function
+  /// Change password function
   Future<void> changePasswordRepo() async {
-    // Show success popup for demo
-    _showSuccessPopup();
-    return;
+    final currentPass = currentPasswordController.text.trim();
+    final newPass = newPasswordController.text.trim();
+    final confirmPass = confirmPasswordController.text.trim();
 
-    isLoading = true;
-    update();
-    final Map<String, String> body = {
-      'oldPassword': currentPasswordController.text,
-      'newPassword': newPasswordController.text,
-    };
-    final response = await apiClient.patch(
-      ApiEndPoint.changePassword,
-      body: body,
-    );
-
-    if (response.statusCode == 200) {
-      currentPasswordController.clear();
-      newPasswordController.clear();
-      confirmPasswordController.clear();
-
-      _showSuccessPopup();
-    } else {
-      Get.snackbar(response.statusCode.toString(), response.message);
+    if (currentPass.isEmpty) {
+      AppSnackbar.error(
+          title: 'Error', message: 'Please enter your current password');
+      return;
     }
-    isLoading = false;
-    update();
+    if (newPass.isEmpty) {
+      AppSnackbar.error(
+          title: 'Error', message: 'Please enter your new password');
+      return;
+    }
+    if (confirmPass.isEmpty) {
+      AppSnackbar.error(
+          title: 'Error', message: 'Please confirm your new password');
+      return;
+    }
+    if (newPass != confirmPass) {
+      AppSnackbar.error(
+          title: 'Error',
+          message: 'New password and confirm password do not match');
+      return;
+    }
+
+    try {
+      isLoading = true;
+      update();
+
+      final Map<String, dynamic> body = {
+        'currentPassword': currentPass,
+        'newPassword': newPass,
+        'confirmPassword': confirmPass,
+      };
+
+      var response = await ApiService.post(
+        ApiEndPoint.changePassword,
+        body: body,
+      );
+
+      if (response.statusCode == 405) {
+        response = await ApiService.patch(
+          ApiEndPoint.changePassword,
+          body: body,
+        );
+      }
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        currentPasswordController.clear();
+        newPasswordController.clear();
+        confirmPasswordController.clear();
+
+        _showSuccessPopup();
+      } else {
+        AppSnackbar.error(
+          title: 'Error',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to change password.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ changePasswordRepo error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(title: 'Error', message: e.toString());
+    } finally {
+      isLoading = false;
+      update();
+    }
   }
 
   /// Show success popup
@@ -54,12 +95,11 @@ class ChangePasswordController extends GetxController {
     );
   }
 
-  /// dispose Controller
   @override
-  void dispose() {
-    // currentPasswordController.dispose();
-    // newPasswordController.dispose();
-    // confirmPasswordController.dispose();
-    super.dispose();
+  void onClose() {
+    currentPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+    super.onClose();
   }
 }

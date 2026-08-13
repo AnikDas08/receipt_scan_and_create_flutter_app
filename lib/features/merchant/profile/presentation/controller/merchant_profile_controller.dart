@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../../../config/route/app_routes.dart';
 
 class MerchantProfileController extends GetxController {
   final RxString name = "Mr's Alex".obs;
@@ -125,7 +126,7 @@ class MerchantProfileController extends GetxController {
   }
 
   void onChangePassword() {
-    // TODO: navigate to change password
+    Get.toNamed(AppRoutes.changePassword);
   }
 
   void onFAQs() {

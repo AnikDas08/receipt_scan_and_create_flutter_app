@@ -1,14 +1,19 @@
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/features/notifications/presentation/screen/notifications_screen.dart';
+import '../../../../../component/image/common_image.dart';
 import '../controller/user_home_controller.dart';
 import '../widget/curated_offer_card.dart';
 import '../widget/recent_archeive_card.dart';
 import '../../../../../../../utils/constants/app_colors.dart';
 import '../../../../../../../utils/constants/app_string.dart';
 import '../../../../../../../utils/constants/app_icons.dart';
+import '../../../../../../../component/shimmer/common_shimmer.dart';
 import '../../../../../../../component/text/common_text.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -26,7 +31,6 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 // ✅ Top 40% blue container — profile + managed card inside
                 Container(
                   decoration: BoxDecoration(
@@ -42,80 +46,107 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   padding: EdgeInsets.only(
-                      left: 16.w, right: 16.w, bottom: 24.h),
+                    left: 16.w,
+                    right: 16.w,
+                    bottom: 24.h,
+                  ),
                   child: SafeArea(
                     bottom: false,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         SizedBox(height: 12.h),
 
                         // ── Profile row ──────────────────────────
-                        Row(
-                          children: [
-                            // Avatar
-                            CircleAvatar(
-                              radius: 22.r,
-                              backgroundColor: Colors.white24,
-                              backgroundImage: controller.userImage.isNotEmpty
-                                  ? AssetImage(controller.userImage)
-                                  : null,
-                              child: controller.userImage.isEmpty
-                                  ? const Icon(Icons.person,
-                                  color: Colors.white, size: 24)
-                                  : null,
-                            ),
-                            SizedBox(width: 10.w),
-
-                            // Welcome text
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                AppText(
-                                  text: AppString.welcomeBack,
-                                  fontSize: 16,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w400,
-                                  textAlign: TextAlign.left,
+                        if (controller.isProfileLoading)
+                          const ProfileHeaderShimmer()
+                        else
+                          Row(
+                            children: [
+                              // Avatar
+                              Container(
+                                width: 44.r,
+                                height: 44.r,
+                                decoration: const BoxDecoration(
+                                  color: Colors.white24,
+                                  shape: BoxShape.circle,
                                 ),
-                                AppText(
-                                  text: controller.userName,
-                                  fontSize: 12,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  textAlign: TextAlign.left,
+                                child: ClipOval(
+                                  child:
+                                      (controller.userImage.isEmpty ||
+                                          controller.userImage ==
+                                              'assets/images/profile.png' ||
+                                          !controller.userImage.startsWith(
+                                            'http',
+                                          ))
+                                      ? Padding(
+                                          padding: EdgeInsets.all(8.r),
+                                          child: CommonImage(
+                                            imageSrc:
+                                                'assets/images/profile.png',
+                                            defaultImage:
+                                                'assets/images/profile.png',
+                                            fill: BoxFit.contain,
+                                          ),
+                                        )
+                                      : CommonImage(
+                                        imageSrc: controller.userImage,
+                                        defaultImage:
+                                            'assets/images/profile.png',
+                                        fill: BoxFit.cover,
+                                      ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              SizedBox(width: 10.w),
 
-                            const Spacer(),
+                              // Welcome text
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  AppText(
+                                    text: AppString.welcomeBack,
+                                    fontSize: 12,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500,
+                                    textAlign: TextAlign.left,
+                                  ),
+                                  AppText(
+                                    text: controller.userName,
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                    textAlign: TextAlign.left,
+                                  ),
+                                ],
+                              ),
 
-                            // Notification icon
-                            GestureDetector(
-                              onTap: (){
-                                Get.to(()=>NotificationScreen());
-                              },
-                              child: Container(
-                                width: 42.w,
-                                height: 42.h,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(8.r),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.all(4.w),
-                                  child: SvgPicture.asset(
-                                    AppIcons.notificationIcon,
-                                    width: 28,
-                                    height: 28,
-                                    color: const Color(0xff0094DA),
+                              const Spacer(),
+
+                              // Notification icon
+                              GestureDetector(
+                                onTap: () {
+                                  Get.to(() => NotificationScreen());
+                                },
+                                child: Container(
+                                  width: 42.w,
+                                  height: 42.h,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.all(4.w),
+                                    child: SvgPicture.asset(
+                                      AppIcons.notificationIcon,
+                                      width: 28,
+                                      height: 28,
+                                      color: const Color(0xff0094DA),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          ),
 
                         SizedBox(height: 20.h),
 
@@ -149,7 +180,8 @@ class HomeScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 AppText(
-                                  text: '\$${controller.totalManaged.toStringAsFixed(2)}',
+                                  text:
+                                      '\$${controller.totalManaged.toStringAsFixed(2)}',
                                   fontSize: 32,
                                   fontWeight: FontWeight.w600,
                                   color: Color(0xff0094DA),
@@ -185,7 +217,8 @@ class HomeScreen extends StatelessWidget {
                                     ),
                                     SizedBox(width: 8.w),
                                     AppText(
-                                      text: '+${controller.receiptsThisWeek} ${AppString.receiptsThisWeek}',
+                                      text:
+                                          '+${controller.receiptsThisWeek} ${AppString.receiptsThisWeek}',
                                       fontSize: 12,
                                       color: Color(0xff00D2FB),
                                       fontWeight: FontWeight.w400,
@@ -208,7 +241,6 @@ class HomeScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       const SizedBox(height: 24),
 
                       // ── Curated Offers header ────────────────────
@@ -219,7 +251,7 @@ class HomeScreen extends StatelessWidget {
                             text: AppString.curatedCoupons,
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.titleColor,
+                            color: Colors.black87,
                             textAlign: TextAlign.left,
                           ),
                           GestureDetector(
@@ -235,54 +267,95 @@ class HomeScreen extends StatelessWidget {
                         ],
                       ),
 
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 8.h),
 
                       // ── Curated Offers horizontal list ───────────
-                      SizedBox(
-                        height: 175.h,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          // no horizontal padding here since parent already has 16
-                          padding: EdgeInsets.zero,
-                          itemCount: controller.curatedOffers.length,
-                          separatorBuilder: (_, __) =>
-                          const SizedBox(width: 12),
-                          itemBuilder: (context, index) {
-                            return CuratedOfferCard(
-                              offer: controller.curatedOffers[index],
-                              onTap: () {},
-                            );
-                          },
+                      if (controller.isCouponsLoading)
+                        SizedBox(
+                          height: 175.h,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding: EdgeInsets.zero,
+                            itemCount: 4,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (context, index) {
+                              return const CuratedOfferShimmerCard();
+                            },
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          height: 175.h,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            // no horizontal padding here since parent already has 16
+                            padding: EdgeInsets.zero,
+                            itemCount: controller.curatedOffers.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (context, index) {
+                              return CuratedOfferCard(
+                                offer: controller.curatedOffers[index],
+                                onTap: () {},
+                              );
+                            },
+                          ),
                         ),
-                      ),
 
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 12),
 
                       // ── Recent Archives header ───────────────────
                       AppText(
                         text: AppString.recentArchives,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                         color: Colors.black87,
                         textAlign: TextAlign.left,
                       ),
 
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 8.h),
 
                       // ── Recent Archives vertical list ────────────
-                      ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        padding: EdgeInsets.zero,
-                        itemCount: controller.recentArchives.length,
-                        itemBuilder: (context, index) {
-                          return RecentArchiveCard(
-                            archive: controller.recentArchives[index],
-                            onTap: () => controller.onArchiveTap(
-                                controller.recentArchives[index]),
-                          );
-                        },
-                      ),
+                      if (controller.isArchivesLoading)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24.h),
+                          child: Center(
+                            child: Platform.isIOS
+                                ? const CupertinoActivityIndicator(radius: 14)
+                                : const CircularProgressIndicator(
+                                    color: AppColors.primaryColor,
+                                  ),
+                          ),
+                        )
+                      else if (controller.recentArchives.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24.h),
+                          child: Center(
+                            child: Text(
+                              "No recent archives",
+                              style: TextStyle(
+                                fontSize: 14.sp,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          itemCount: controller.recentArchives.length,
+                          itemBuilder: (context, index) {
+                            return RecentArchiveCard(
+                              archive: controller.recentArchives[index],
+                              onTap: () => controller.onArchiveTap(
+                                controller.recentArchives[index],
+                              ),
+                            );
+                          },
+                        ),
 
                       const SizedBox(height: 100),
                     ],

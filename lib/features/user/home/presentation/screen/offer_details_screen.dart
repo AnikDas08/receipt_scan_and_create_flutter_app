@@ -1,8 +1,12 @@
+import 'dart:io';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../component/appbar/common_app_bar_screen.dart';
 import '../../../../../../../component/button/common_button.dart';
 import '../../../../../../../utils/constants/app_colors.dart';
+import '../../../../../component/image/common_image.dart';
+import '../../../../../utils/constants/app_images.dart';
 import '../controller/offer_details_controller.dart';
 
 class OfferDetailScreen extends StatelessWidget {
@@ -17,6 +21,13 @@ class OfferDetailScreen extends StatelessWidget {
       body: GetBuilder<OfferDetailController>(
         init: OfferDetailController(),
         builder: (controller) {
+          if (controller.isLoading) {
+            return Center(
+              child: Platform.isIOS
+                  ? const CupertinoActivityIndicator(radius: 16)
+                  : const CircularProgressIndicator(color: AppColors.primaryColor),
+            );
+          }
           return SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,13 +43,14 @@ class OfferDetailScreen extends StatelessWidget {
                       height: screenHeight * 0.42,
                       width: double.infinity,
                       child: Stack(
-                        children: [
-
-                          // Full bleed image
+                        children: [                          // Full bleed image
                           Positioned.fill(
-                            child: Image.asset(
-                              'assets/images/temp_image.png',
-                              fit: BoxFit.cover,
+                            child: CommonImage(
+                              imageSrc: controller.offerImage.isNotEmpty
+                                  ? controller.offerImage
+                                  : AppImages.noImage,
+                              defaultImage: AppImages.noImage,
+                              fill: BoxFit.cover,
                             ),
                           ),
 
@@ -62,7 +74,7 @@ class OfferDetailScreen extends StatelessWidget {
 
                           Positioned.fill(
                             child: Container(
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
@@ -101,7 +113,6 @@ class OfferDetailScreen extends StatelessWidget {
                                   title: "Coupon Details",
                                   backgroundColor: Colors.transparent,
                                   titleColor: Colors.white,
-                              
                                   buttonColor: Colors.white,
                                 ),
                               ),
@@ -134,16 +145,16 @@ class OfferDetailScreen extends StatelessWidget {
                                   ),
                                   child: controller.brandLogo.isNotEmpty
                                       ? ClipOval(
-                                    child: Image.asset(
-                                      controller.brandLogo,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  )
+                                          child: CommonImage(
+                                            imageSrc: controller.brandLogo,
+                                            fill: BoxFit.cover,
+                                          ),
+                                        )
                                       : const Icon(
-                                    Icons.store_outlined,
-                                    color: Colors.black45,
-                                    size: 26,
-                                  ),
+                                          Icons.store_outlined,
+                                          color: Colors.black45,
+                                          size: 26,
+                                        ),
                                 ),
 
                                 const SizedBox(width: 10),
@@ -152,7 +163,7 @@ class OfferDetailScreen extends StatelessWidget {
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
@@ -165,6 +176,8 @@ class OfferDetailScreen extends StatelessWidget {
                                       ),
                                       Text(
                                         controller.brandSubtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           fontSize: 12,
                                           color: Colors.white70,
@@ -240,28 +253,28 @@ class OfferDetailScreen extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFF5F8FF),
                                         borderRadius:
-                                        BorderRadius.circular(12),
+                                            BorderRadius.circular(12),
                                       ),
                                       child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
                                               Container(
                                                 padding:
-                                                const EdgeInsets.all(6),
+                                                    const EdgeInsets.all(6),
                                                 decoration: BoxDecoration(
                                                   color: AppColors.primaryColor
                                                       .withOpacity(0.12),
                                                   borderRadius:
-                                                  BorderRadius.circular(8),
+                                                      BorderRadius.circular(8),
                                                 ),
                                                 child: Icon(
                                                   Icons.local_offer_outlined,
                                                   size: 18,
                                                   color:
-                                                  AppColors.primaryColor,
+                                                      AppColors.primaryColor,
                                                 ),
                                               ),
                                               const SizedBox(width: 6),
@@ -299,28 +312,28 @@ class OfferDetailScreen extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFF5F8FF),
                                         borderRadius:
-                                        BorderRadius.circular(12),
+                                            BorderRadius.circular(12),
                                       ),
                                       child: Column(
                                         crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
                                               Container(
                                                 padding:
-                                                const EdgeInsets.all(6),
+                                                    const EdgeInsets.all(6),
                                                 decoration: BoxDecoration(
                                                   color: AppColors.primaryColor
                                                       .withOpacity(0.12),
                                                   borderRadius:
-                                                  BorderRadius.circular(8),
+                                                      BorderRadius.circular(8),
                                                 ),
                                                 child: Icon(
                                                   Icons.calendar_today_outlined,
                                                   size: 18,
                                                   color:
-                                                  AppColors.primaryColor,
+                                                      AppColors.primaryColor,
                                                 ),
                                               ),
                                               const SizedBox(width: 6),
@@ -361,18 +374,34 @@ class OfferDetailScreen extends StatelessWidget {
                                   color: Color(0xFFF0F0F0)),
                             ),
 
-                            // Description
+                            // Title & Description
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16),
-                              child: Text(
-                                controller.description,
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w400,
-                                  color: AppColors.titleColor,
-                                  height: 1.5,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (controller.title.isNotEmpty) ...[
+                                    Text(
+                                      controller.title,
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.titleColor,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                  ],
+                                  Text(
+                                    controller.description,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w400,
+                                      color: Color(0xFF667085),
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
 
@@ -384,7 +413,7 @@ class OfferDetailScreen extends StatelessWidget {
                                   16, 0, 16, 30),
                               child: AppButton(
                                 titleText: "Redeem Now",
-                                isLoading: controller.isLoading,
+                                isLoading: controller.isRedeeming,
                                 isGradient: true,
                                 gradientColors: AppColors.buttonGradient,
                                 /*prefixIcon: const Icon(

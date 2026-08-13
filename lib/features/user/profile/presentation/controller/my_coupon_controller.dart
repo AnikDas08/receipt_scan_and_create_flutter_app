@@ -1,72 +1,111 @@
-import 'package:flutter/cupertino.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../../config/api/api_end_point.dart';
+import '../../../../../services/api/api_service.dart';
 
 class MyCouponController extends GetxController {
-  TextEditingController searchController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
+  final ScrollController scrollController = ScrollController();
 
-  final List<Map<String, String>> allCoupons = [
-    {
-      'title': 'Starbucks',
-      'code': 'LUMEN-ZARA-10',
-      'usedDate': '12/02/2026',
-      'expiryDate': '12/02/2026',
-      'image': 'https://via.placeholder.com/150'
-    },
-    {
-      'title': 'Adidas',
-      'code': 'ADI-SUMMER-20',
-      'usedDate': '15/03/2026',
-      'expiryDate': '20/03/2026',
-      'image': 'https://via.placeholder.com/150'
-    },
-    {
-      'title': 'Nike',
-      'code': 'NIKE-RUN-15',
-      'usedDate': '10/01/2026',
-      'expiryDate': '15/01/2026',
-      'image': 'https://via.placeholder.com/150'
-    },
-    {
-      'title': 'Zara',
-      'code': 'ZARA-SALE-30',
-      'usedDate': '05/04/2026',
-      'expiryDate': '10/04/2026',
-      'image': 'https://via.placeholder.com/150'
-    },
-    {
-      'title': 'H&M',
-      'code': 'HM-STYLE-25',
-      'usedDate': '22/05/2026',
-      'expiryDate': '28/05/2026',
-      'image': 'https://via.placeholder.com/150'
-    },
-  ];
+  Timer? _debounce;
 
-  var filteredCoupons = <Map<String, String>>[].obs;
+  final RxList<dynamic> filteredRedeems = <dynamic>[].obs;
+
+  final RxBool isLoading = false.obs;
+  final RxBool isMoreLoading = false.obs;
+  final RxInt currentPage = 1.obs;
+  final RxInt totalPage = 1.obs;
+  final int limit = 10;
 
   @override
   void onInit() {
     super.onInit();
-    filteredCoupons.assignAll(allCoupons);
-    searchController.addListener(() {
-      filterCoupons(searchController.text);
+    fetchMyRedeems();
+
+    scrollController.addListener(_onScroll);
+    searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      fetchMyRedeems();
     });
   }
 
-  void filterCoupons(String query) {
-    if (query.isEmpty) {
-      filteredCoupons.assignAll(allCoupons);
+  void _onScroll() {
+    if (scrollController.position.pixels >=
+        scrollController.position.maxScrollExtent - 200) {
+      if (!isMoreLoading.value && currentPage.value < totalPage.value) {
+        currentPage.value++;
+        fetchMyRedeems(isLoadMore: true);
+      }
+    }
+  }
+
+  Future<void> fetchMyRedeems({bool isLoadMore = false}) async {
+    if (isLoadMore) {
+      if (isMoreLoading.value || currentPage.value > totalPage.value) return;
+      isMoreLoading.value = true;
     } else {
-      filteredCoupons.assignAll(allCoupons
-          .where((coupon) =>
-              coupon['title']!.toLowerCase().contains(query.toLowerCase()) ||
-              coupon['code']!.toLowerCase().contains(query.toLowerCase()))
-          .toList());
+      isLoading.value = true;
+      currentPage.value = 1;
+      filteredRedeems.clear();
+    }
+
+    try {
+      final String search = searchController.text.trim();
+      final String url = search.isNotEmpty
+          ? '${ApiEndPoint.myRedeems}?searchTerm=${Uri.encodeComponent(search)}&page=${currentPage.value}&limit=$limit'
+          : '${ApiEndPoint.myRedeems}?page=${currentPage.value}&limit=$limit';
+
+      final response = await ApiService.get(url);
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> resData =
+            response.data is Map ? response.data : {};
+        final List<dynamic> items =
+            resData['data'] is List ? resData['data'] : [];
+        final Map<String, dynamic> pagination =
+            resData['pagination'] is Map ? resData['pagination'] : {};
+
+        totalPage.value = pagination['totalPage'] ?? 1;
+
+        if (isLoadMore) {
+          filteredRedeems.addAll(items);
+        } else {
+          filteredRedeems.assignAll(items);
+        }
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchMyRedeems error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isLoading.value = false;
+      isMoreLoading.value = false;
+    }
+  }
+
+  String formatDate(String? isoDate) {
+    if (isoDate == null || isoDate.isEmpty) return 'N/A';
+    try {
+      final DateTime dt = DateTime.parse(isoDate).toLocal();
+      final day = dt.day.toString().padLeft(2, '0');
+      final month = dt.month.toString().padLeft(2, '0');
+      final year = dt.year;
+      return '$day/$month/$year';
+    } catch (_) {
+      return isoDate.split('T').first;
     }
   }
 
   @override
   void onClose() {
+    _debounce?.cancel();
+    scrollController.removeListener(_onScroll);
+    scrollController.dispose();
+    searchController.removeListener(_onSearchChanged);
     searchController.dispose();
     super.onClose();
   }

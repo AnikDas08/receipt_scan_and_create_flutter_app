@@ -19,7 +19,7 @@ class BusinessCompleteScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AppImage(
+            CommonImage(
                 imageSrc: "assets/images/success_image.png",
               height: 85,
               width: 76,

@@ -61,13 +61,14 @@ class SuccessPopup extends StatelessWidget {
             
             SizedBox(height: 32.h),
             
-            // Go to Login Button
+            // Back to Profile Button
             AppButton(
-              titleText: "Go to Login",
+              titleText: "Back to Profile",
               isGradient: true,
               gradientColors: AppColors.buttonGradient,
               onTap: () {
-                Get.offAllNamed(AppRoutes.signIn);
+                Get.back(); // close dialog
+                Get.back(); // return to profile screen
               },
             ),
           ],

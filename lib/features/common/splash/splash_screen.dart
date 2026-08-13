@@ -27,10 +27,13 @@ class _SplashScreenState extends State<SplashScreen> {
     ]);
 
     print("Role:================= ${LocalStorage.role}");
+    print("Token:================ ${LocalStorage.token}");
 
-    //if (!mounted) return;
-
-    Get.offAllNamed(AppRoutes.onboarding);
+    if (LocalStorage.token.isNotEmpty) {
+      Get.offAllNamed(AppRoutes.homeNav);
+    } else {
+      Get.offAllNamed(AppRoutes.onboarding);
+    }
   }
 
   @override
@@ -43,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
           children: [
             const Expanded(
               child: Center(
-                child: AppImage(
+                child: CommonImage(
                   imageSrc: AppImages.logo,
                   height: 126,
                   width: 126,
@@ -52,7 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 40.0),
-              child: AppImage(
+              child: CommonImage(
                 imageSrc: AppImages.riziptImage,
                 width: 134,
                 height: 35,

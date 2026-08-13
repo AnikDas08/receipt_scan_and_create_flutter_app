@@ -128,9 +128,10 @@ class ApiService {
       formData.fields.add(MapEntry(key, value.toString()));
     });
 
-    header['Content-Type'] = "multipart/form-data";
+    final Map<String, String> reqHeader = Map<String, String>.from(header);
+    reqHeader['Content-Type'] = "multipart/form-data";
 
-    return _request(url, method, body: formData, header: header);
+    return _request(url, method, body: formData, header: reqHeader);
   }
 
   /// ========== [ API REQUEST HANDLER ] ========== ///

@@ -40,26 +40,23 @@ class LocalStorage {
     appLog(userId, source: 'Local Storage');
   }
 
-  /// Remove All Data From SharedPreferences
+  /// Remove All Data From SharedPreferences & Memory
   static Future<void> removeAllPrefData() async {
     final localStorage = await _getStorage();
     await localStorage.clear();
     _resetLocalStorageData();
-    Get.offAllNamed(AppRoutes.signIn);
-    await getAllPrefData();
   }
 
   // Reset LocalStorage Data
   static void _resetLocalStorageData() {
-    final localStorage = preferences!;
-    localStorage.setString(LocalStorageKeys.token, '');
-    localStorage.setString(LocalStorageKeys.refreshToken, '');
-    localStorage.setString(LocalStorageKeys.userId, '');
-    //localStorage.setString(LocalStorageKeys.myImage, '');
-    //localStorage.setString(LocalStorageKeys.myName, '');
-    //localStorage.setString(LocalStorageKeys.myEmail, '');
-    //localStorage.setBool(LocalStorageKeys.isLogIn, false);
-    localStorage.setString(LocalStorageKeys.role, "");
+    token = '';
+    refreshToken = '';
+    userId = '';
+    role = '';
+    isLogIn = false;
+    myImage = '';
+    myName = '';
+    myEmail = '';
   }
 
   // Save Data To SharedPreferences

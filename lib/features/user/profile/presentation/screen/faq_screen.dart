@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -30,18 +33,42 @@ class _FaqsScreenState extends State<FaqsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CustomAppBar(title: "FAQ's"),
-      body: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        itemCount: _c.faqs.length,
-        separatorBuilder: (_, __) => SizedBox(height: 10.h),
-        itemBuilder: (context, index) {
-          final faq = _c.faqs[index];
-          return Obx(() {
-            final bool isExpanded = _c.expandedIndex.value == index;
-            return _buildFaqItem(faq, index, isExpanded);
-          });
-        },
-      ),
+      body: Obx(() {
+        if (_c.isLoading.value) {
+          return Center(
+            child: Platform.isIOS
+                ? const CupertinoActivityIndicator(radius: 16)
+                : const CircularProgressIndicator(
+                    color: AppColors.primaryColor,
+                  ),
+          );
+        }
+
+        if (_c.faqs.isEmpty) {
+          return Center(
+            child: Text(
+              "No FAQs available",
+              style: TextStyle(
+                fontSize: 14.sp,
+                color: AppColors.secondaryText,
+              ),
+            ),
+          );
+        }
+
+        return ListView.separated(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          itemCount: _c.faqs.length,
+          separatorBuilder: (_, __) => SizedBox(height: 10.h),
+          itemBuilder: (context, index) {
+            final faq = _c.faqs[index];
+            return Obx(() {
+              final bool isExpanded = _c.expandedIndex.value == index;
+              return _buildFaqItem(faq, index, isExpanded);
+            });
+          },
+        );
+      }),
     );
   }
   

@@ -120,7 +120,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
             Row(
               children: [
                 SizedBox(width: 10.w),
-                AppImage(
+                CommonImage(
                   imageSrc:
                   'assets/images/rizipt_image_white_icon.png',
                   height: 42,

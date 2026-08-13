@@ -39,7 +39,7 @@ class ChatBubbleMessage extends StatelessWidget {
           if (!isMe)
             Padding(
               padding: EdgeInsets.only(right: 8.w),
-              child: AppImage(imageSrc: image, size: 36),
+              child: CommonImage(imageSrc: image, size: 36),
             ),
 
           /// Bubble

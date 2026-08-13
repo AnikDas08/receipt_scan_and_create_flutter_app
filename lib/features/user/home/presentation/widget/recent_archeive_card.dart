@@ -35,21 +35,7 @@ class RecentArchiveCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Receipt thumbnail
-            /*Container(
-              width: 56.w,
-              height: 68.h,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF5F5F5),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: const Icon(
-                Icons.receipt_long_outlined,
-                color: Colors.black38,
-                size: 28,
-              ),
-            ),*/
-
+            // Image (restored to previous temp_image.png)
             Container(
               width: 56.w,
               height: 68.h,
@@ -57,10 +43,14 @@ class RecentArchiveCard extends StatelessWidget {
                 color: const Color(0xFFF5F5F5),
                 borderRadius: BorderRadius.circular(8.r),
               ),
-              child: AppImage(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8.r),
+                child: CommonImage(
                   imageSrc: "assets/images/temp_image.png",
-                fill: BoxFit.fill,
-              )
+                  defaultImage: "assets/images/temp_image.png",
+                  fill: BoxFit.cover,
+                ),
+              ),
             ),
 
             SizedBox(width: 12.w),
@@ -70,17 +60,21 @@ class RecentArchiveCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title + amount
+                  // Title + Amount (restored to top row)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      AppText(
-                        text: archive.title,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.titleColor,
-                        textAlign: TextAlign.left,
+                      Expanded(
+                        child: AppText(
+                          text: archive.title,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.titleColor,
+                          textAlign: TextAlign.left,
+                          maxLines: 1,
+                        ),
                       ),
+                      SizedBox(width: 8.w),
                       AppText(
                         text: '\$${archive.amount.toStringAsFixed(2)}',
                         fontSize: 20,
@@ -97,51 +91,16 @@ class RecentArchiveCard extends StatelessWidget {
                   AppText(
                     text: archive.date,
                     fontSize: 12,
-                    color: Color(0xff6A7282),
+                    color: const Color(0xff6A7282),
                     textAlign: TextAlign.left,
                     fontWeight: FontWeight.w400,
                   ),
 
                   SizedBox(height: 8.h),
 
-                  // Tag + qty + items + arrow
+                  // Items tag only + Arrow (Food & Drink and Total Qty removed)
                   Row(
                     children: [
-                      // Tag chip
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 8.w, vertical: 3.h),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFB300),
-                          borderRadius: BorderRadius.circular(4.r),
-                        ),
-                        child: AppText(
-                          text: archive.tag,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-
-                      SizedBox(width: 6.w),
-
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 8.w, vertical: 3.h),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF5F6F7),
-                          borderRadius: BorderRadius.circular(4.r),
-                        ),
-                        child: AppText(
-                          text: 'Total Qty: ${archive.totalQty}',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xff6A7282),
-                        ),
-                      ),
-
-                      SizedBox(width: 6.w),
-
                       Container(
                         padding: EdgeInsets.symmetric(
                             horizontal: 8.w, vertical: 3.h),

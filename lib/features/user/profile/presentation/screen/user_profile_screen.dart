@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -109,7 +110,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             Row(
               children: [
                 SizedBox(width: 10.w),
-                AppImage(
+                CommonImage(
                   imageSrc:
                   'assets/images/rizipt_image_white_icon.png',
                   height: 42,
@@ -162,6 +163,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _buildAvatar(double radius) {
     return Obx(() {
       final File? image = _c.profileImage.value;
+      final String networkUrl = _c.userImageUrl.value;
 
       return Stack(
         clipBehavior: Clip.none,
@@ -186,17 +188,31 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               child: ClipOval(
                 child: image != null
                     ? Image.file(
-                  image,
-                  fit: BoxFit.cover,
-                  width: radius * 2,
-                  height: radius * 2,
-                )
-                    : Image.asset(
-                  'assets/images/temp_image.png',
-                  fit: BoxFit.cover,
-                  width: radius * 2,
-                  height: radius * 2,
-                ),
+                        image,
+                        fit: BoxFit.cover,
+                        width: radius * 2,
+                        height: radius * 2,
+                      )
+                    : (networkUrl.isEmpty ||
+                            networkUrl == 'assets/images/profile.png' ||
+                            !networkUrl.startsWith('http'))
+                        ? Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: CommonImage(
+                              imageSrc: 'assets/images/profile.png',
+                              defaultImage: 'assets/images/profile.png',
+                              fill: BoxFit.contain,
+                              width: radius * 2,
+                              height: radius * 2,
+                            ),
+                          )
+                        : CommonImage(
+                            imageSrc: networkUrl,
+                            defaultImage: 'assets/images/profile.png',
+                            fill: BoxFit.cover,
+                            width: radius * 2,
+                            height: radius * 2,
+                          ),
               ),
             ),
           ),
@@ -224,6 +240,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
             ),
           ),
+
+          // Loading overlay when uploading image
+          if (_c.isUpdatingImage.value)
+            Positioned.fill(
+              child: Container(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.black38,
+                ),
+                child: Center(
+                  child: Platform.isIOS
+                      ? const CupertinoActivityIndicator(color: Colors.white)
+                      : const CircularProgressIndicator(color: Colors.white),
+                ),
+              ),
+            ),
         ],
       );
     });
@@ -236,11 +268,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Column(
       children: [
         Obx(
-              () => Row(
+          () => Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                _c.name.value,
+                _c.name.value.isNotEmpty ? _c.name.value : '',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -260,12 +292,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          _c.email,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
-            color: Color(0xFF667085),
+        Obx(
+          () => Text(
+            _c.email.value,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF667085),
+            ),
           ),
         ),
         const SizedBox(height: 20),

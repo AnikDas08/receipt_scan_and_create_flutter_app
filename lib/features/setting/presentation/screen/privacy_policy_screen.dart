@@ -37,8 +37,23 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
           /// Completed
           Status.completed => SingleChildScrollView(
-            padding: .symmetric(vertical: 24.h, horizontal: 20.w),
-            child: Html(data: controller.data.content),
+            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 4.h, bottom: 20.h),
+            child: Html(
+              data: controller.data.content,
+              style: {
+                "body": Style(
+                  margin: Margins.zero,
+                  padding: HtmlPaddings.zero,
+                ),
+                "div": Style(
+                  margin: Margins.zero,
+                  padding: HtmlPaddings.zero,
+                ),
+                "h1": Style(
+                  margin: Margins.only(bottom: 10),
+                ),
+              },
+            ),
           ),
         },
       ),

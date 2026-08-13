@@ -5,6 +5,7 @@ import '../../../../../component/appbar/common_app_bar_screen.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../controller/user_home_controller.dart';
 import '../widget/curated_offer_card.dart';
+import '../../../../../../../component/shimmer/common_shimmer.dart';
 import '../../../../../../../utils/constants/app_string.dart';
 import '../../../../../../../component/text/common_text.dart';
 
@@ -17,7 +18,9 @@ class ViewAllCuratedScreen extends StatelessWidget {
       backgroundColor: Color(0xffE6F3FA),
       appBar: CustomAppBar(title: AppString.curatedCoupons),
       body: GetBuilder<HomeController>(
-        init: HomeController(),
+        init: Get.isRegistered<HomeController>()
+            ? Get.find<HomeController>()
+            : Get.put(HomeController()),
         builder: (controller) {
           return Column(
             children: [
@@ -57,21 +60,34 @@ class ViewAllCuratedScreen extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: GridView.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12.w,
-                mainAxisSpacing: 12.h,
-                childAspectRatio: 0.95,
-              ),
-              itemCount: controller.curatedOffers.length,
-              itemBuilder: (context, index) {
-                  return CuratedOfferCard(
-                    offer: controller.curatedOffers[index],
-                    onTap: () {},
-                  );
-                },
-              ),
+                  child: controller.isCouponsLoading
+                      ? GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12.w,
+                            mainAxisSpacing: 12.h,
+                            childAspectRatio: 0.95,
+                          ),
+                          itemCount: 6,
+                          itemBuilder: (context, index) {
+                            return const CuratedOfferShimmerCard();
+                          },
+                        )
+                      : GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 12.w,
+                            mainAxisSpacing: 12.h,
+                            childAspectRatio: 0.95,
+                          ),
+                          itemCount: controller.curatedOffers.length,
+                          itemBuilder: (context, index) {
+                            return CuratedOfferCard(
+                              offer: controller.curatedOffers[index],
+                              onTap: () {},
+                            );
+                          },
+                        ),
                 ),
               ),
             ],
