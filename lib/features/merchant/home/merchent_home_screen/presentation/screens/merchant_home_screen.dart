@@ -97,16 +97,19 @@ class MerchantHomeScreen extends StatelessWidget {
             // Profile row
             Row(
               children: [
-                // Avatar
-                CircleAvatar(
-                  radius: 22.r,
-                  backgroundColor: Colors.white24,
-                  backgroundImage: controller.userImage.isNotEmpty
-                      ? AssetImage(controller.userImage)
-                      : null,
-                  child: controller.userImage.isEmpty
-                      ? const Icon(Icons.person, color: Colors.white, size: 24)
-                      : null,
+                // Avatar (Merchant Logo or profile default)
+                ClipOval(
+                  child: SizedBox(
+                    width: 44.w,
+                    height: 44.h,
+                    child: CommonImage(
+                      imageSrc: controller.userLogoUrl.isNotEmpty
+                          ? controller.userLogoUrl
+                          : 'assets/images/profile.png',
+                      defaultImage: 'assets/images/profile.png',
+                      fill: BoxFit.cover,
+                    ),
+                  ),
                 ),
                 SizedBox(width: 10.w),
 
@@ -116,14 +119,14 @@ class MerchantHomeScreen extends StatelessWidget {
                   children: [
                     AppText(
                       text: AppString.welcomeBack,
-                      fontSize: 16,
+                      fontSize: 14,
                       color: Colors.white,
                       fontWeight: FontWeight.w400,
                       textAlign: TextAlign.left,
                     ),
                     AppText(
                       text: controller.userName,
-                      fontSize: 12,
+                      fontSize: 16,
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                       textAlign: TextAlign.left,

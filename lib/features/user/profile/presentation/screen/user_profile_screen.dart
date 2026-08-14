@@ -12,6 +12,7 @@ import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 
 import '../../../../../component/image/common_image.dart';
+import '../../../../../component/image/full_screen_image_viewer.dart';
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../controller/user_profile_controller.dart';
 
@@ -38,16 +39,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFE6F3FA),
       body: SingleChildScrollView(
-        physics: ClampingScrollPhysics(),
+        physics: const ClampingScrollPhysics(),
         child: Column(
           children: [
-            // ── Gradient header (no avatar inside) ────────────────────────
+            // ── Gradient header (Fixed at top) ──────────────────────────
             _buildGradientHeader(),
 
-            // ── Avatar overlapping via negative margin ─────────────────────
+            // ── Fixed Profile Info & Notification ────────────────────────
             Transform.translate(
-              offset: const Offset(0, -40), // reduced negative offset
+              offset: const Offset(0, -40),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildAvatar(50),
                   const SizedBox(height: 8),
@@ -56,24 +58,27 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ),
             ),
 
-            // ── Rest of the body ──────────────────────────────────────────
-            Padding(
-              padding: EdgeInsets.only(
-                left: 16.w,
-                right: 16.w,
-                top: 0, // negative translate already handled spacing
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildNotificationRow(),
-                  const Divider(height: 1, thickness: 1, color: Color(0xFFE4E7EC)),
-                  SizedBox(height: 20.h),
-                  _buildAccountSection(),
-                  SizedBox(height: 24.h),
-                  _buildLogoutButton(),
-                  SizedBox(height: 12.h),
-                ],
+            // ── Scrollable Body content ─────────────────────────────────
+            Transform.translate(
+              offset: const Offset(0, -40),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildNotificationRow(),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFE4E7EC),
+                    ),
+                    SizedBox(height: 20.h),
+                    _buildAccountSection(),
+                    SizedBox(height: 24.h),
+                    _buildLogoutButton(),
+                    SizedBox(height: 12.h),
+                  ],
+                ),
               ),
             ),
           ],
@@ -111,15 +116,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               children: [
                 SizedBox(width: 10.w),
                 CommonImage(
-                  imageSrc:
-                  'assets/images/rizipt_image_white_icon.png',
+                  imageSrc: 'assets/images/rizipt_image_white_icon.png',
                   height: 42,
                   width: 68,
                 ),
                 const Spacer(),
                 GestureDetector(
-                  onTap: (){
-                    Get.to(()=>NotificationScreen());
+                  onTap: () {
+                    Get.to(() => NotificationScreen());
                   },
                   child: Container(
                     width: 42.w,
@@ -169,50 +173,48 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         clipBehavior: Clip.none,
         children: [
           // White ring + image
-          Container(
-            width: radius * 2 + 6,
-            height: radius * 2 + 6,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+          GestureDetector(
+            onTap: () {
+              FullScreenImageViewer.open(
+                imageFile: image,
+                imageSrc: networkUrl,
+                defaultImage: 'assets/images/profile.png',
+              );
+            },
+            child: Container(
+              width: radius * 2 + 6,
+              height: radius * 2 + 6,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: ClipOval(
+                  child: image != null
+                      ? Image.file(
+                          image,
+                          fit: BoxFit.cover,
+                          width: radius * 2,
+                          height: radius * 2,
+                        )
+                      : CommonImage(
+                          imageSrc: networkUrl.isNotEmpty
+                              ? networkUrl
+                              : 'assets/images/profile.png',
+                          defaultImage: 'assets/images/profile.png',
+                          fill: BoxFit.cover,
+                          width: radius * 2,
+                          height: radius * 2,
+                        ),
                 ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: ClipOval(
-                child: image != null
-                    ? Image.file(
-                        image,
-                        fit: BoxFit.cover,
-                        width: radius * 2,
-                        height: radius * 2,
-                      )
-                    : (networkUrl.isEmpty ||
-                            networkUrl == 'assets/images/profile.png' ||
-                            !networkUrl.startsWith('http'))
-                        ? Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: CommonImage(
-                              imageSrc: 'assets/images/profile.png',
-                              defaultImage: 'assets/images/profile.png',
-                              fill: BoxFit.contain,
-                              width: radius * 2,
-                              height: radius * 2,
-                            ),
-                          )
-                        : CommonImage(
-                            imageSrc: networkUrl,
-                            defaultImage: 'assets/images/profile.png',
-                            fill: BoxFit.cover,
-                            width: radius * 2,
-                            height: radius * 2,
-                          ),
               ),
             ),
           ),
@@ -315,7 +317,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       icon: Icons.notifications_outlined,
       label: 'Notification',
       trailing: Obx(
-            () => Switch(
+        () => Switch(
           value: _c.notificationEnabled.value,
           onChanged: _c.toggleNotification,
           activeColor: Colors.white,
@@ -348,9 +350,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _buildUnderlinedRow(
           icon: Icons.lock_outline,
           label: 'My Coupons',
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
             Get.toNamed(AppRoutes.myCouponScreen);
           },
           showDivider: true,
@@ -358,9 +363,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _buildUnderlinedRow(
           icon: Icons.lock_outline,
           label: 'Change Password',
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
             Get.toNamed(AppRoutes.changePassword);
           },
           showDivider: true,
@@ -368,9 +376,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _buildUnderlinedRow(
           icon: Icons.help_outline,
           label: "FAQ's",
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
             Get.toNamed(AppRoutes.faqScreen);
           },
           showDivider: true,
@@ -378,20 +389,26 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _buildUnderlinedRow(
           icon: Icons.info_outline,
           label: 'About Us',
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
-            Get.to(()=>AboutUsScreen());
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
+            Get.to(() => AboutUsScreen());
           },
           showDivider: true,
         ),
         _buildUnderlinedRow(
           icon: Icons.info_outline,
           label: "Settings",
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
-            Get.to(()=>SettingScreen());
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
+            Get.to(() => SettingScreen());
           },
           showDivider: false,
         ),
@@ -437,7 +454,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ),
                     ],
                   ),
-                  child: Icon(icon, color: const Color(0xFF0082CE).withOpacity(0.8), size: 20),
+                  child: Icon(
+                    icon,
+                    color: const Color(0xFF0082CE).withOpacity(0.8),
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Text(
@@ -465,7 +486,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   // ─────────────────────────────────────────────────────────────────────────
   Widget _buildLogoutButton() {
     return GestureDetector(
-      onTap: (){
+      onTap: () {
         _showLogoutDialog();
       },
       child: Container(
@@ -495,13 +516,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
-
   // ─────────────────────────────────────────────────────────────────────────
   // Delete account
   // ─────────────────────────────────────────────────────────────────────────
   Widget _buildDeleteAccountButton() {
     return GestureDetector(
-      onTap: (){
+      onTap: () {
         _showDeleteAccountDialog();
       },
       child: Container(
@@ -562,10 +582,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 const Text(
                   'This will permanently delete your account. Continue?',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black87,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.black87),
                 ),
                 const SizedBox(height: 20),
 
@@ -576,8 +593,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   decoration: InputDecoration(
                     hintText: 'Enter your password',
                     hintStyle: const TextStyle(color: Colors.grey),
-                    suffixIcon: const Icon(Icons.visibility_off_outlined,
-                        color: Colors.grey),
+                    suffixIcon: const Icon(
+                      Icons.visibility_off_outlined,
+                      color: Colors.grey,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(color: Colors.grey),
@@ -587,7 +606,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       borderSide: const BorderSide(color: Colors.grey),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 14),
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -636,9 +657,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         ),
                         child: const Text(
                           'Yes',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -651,8 +670,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       },
     );
   }
-
-
 
   void _showLogoutDialog() {
     showDialog(
@@ -723,9 +740,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   // Yes button
                   Expanded(
                     child: GestureDetector(
-                      onTap: ()async {
-                       await LocalStorage.removeAllPrefData();
-                       Get.offAllNamed(AppRoutes.onboarding);
+                      onTap: () async {
+                        await LocalStorage.removeAllPrefData();
+                        Get.offAllNamed(AppRoutes.onboarding);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 13),

@@ -2,156 +2,160 @@
 
 import 'dart:io';
 
-import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
 import 'package:rizipt_receipt_app/component/button/common_button.dart';
-import 'package:rizipt_receipt_app/utils/app_snackbar.dart';
+import 'package:rizipt_receipt_app/component/image/common_image.dart';
+import 'package:rizipt_receipt_app/component/image/full_screen_image_viewer.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 
 import '../controller/edit_offer_controller.dart';
 
 class EditOfferScreen extends StatelessWidget {
-  const EditOfferScreen({super.key});
+  const EditOfferScreen({super.key, this.couponId});
 
-  // ── palette ───────────────────────────────────────────────────────────────
-  static const Color _bgColor = Color(0xFFEFF6FF);
-  static const Color _accentBlue = Color(0xFF007AFF);
-  static const Color _accentCyan = Color(0xFF00AEEF);
-  static const Color _labelGrey = Color(0xFF9E9E9E);
-  static const Color _textDark = Color(0xFF1A1A1A);
-  static const Color _fieldBg = Colors.white;
-  static const Color _borderColor = Color(0xFFE0E0E0);
-  static const Color _deleteRed = Color(0xFFE53935);
+  final String? couponId;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xffE6F3FA),
-      appBar: CommonAppBar(title: "Edit Coupon",),
+      backgroundColor: const Color(0xffE6F3FA),
+      appBar: const CommonAppBar(title: "Edit Coupon"),
       body: GetBuilder<EditOfferController>(
-        init: EditOfferController(),
-        builder: (controller) => Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding:
-                EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // title line: "Update your campaign"
-                    _HeadlineRow(),
+        init: EditOfferController()..initCoupon(couponId),
+        builder: (controller) {
+          if (controller.isLoadingData) {
+            return Center(
+              child: Platform.isIOS
+                  ? const CupertinoActivityIndicator()
+                  : const CircularProgressIndicator(),
+            );
+          }
 
-                    SizedBox(height: 6.h),
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // headline line
+                      const _HeadlineRow(),
 
-                    // subtitle
-                    Text(
-                      'Modify the details of your "Summer Solstice Special" and reach more customers.',
-                      style: TextStyle(
-                        fontSize: 16.sp,
-                        color: AppColors.secondaryText,
-                        height: 1.5,
-                        fontWeight: FontWeight.w400
+                      SizedBox(height: 6.h),
+
+                      // subtitle
+                      Text(
+                        'Modify the details of your campaign and reach more customers.',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.secondaryText,
+                          height: 1.5,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                    ),
 
-                    SizedBox(height: 20.h),
+                      SizedBox(height: 20.h),
 
-                    // ── image picker card ─────────────────────────────────
-                    _ImagePickerCard(controller: controller),
+                      // ── image picker card ─────────────────────────────────
+                      _ImagePickerCard(controller: controller),
 
-                    SizedBox(height: 20.h),
+                      SizedBox(height: 20.h),
 
-                    // ── Offer Title field ─────────────────────────────────
-                    _FieldLabel(label: 'Coupon Title'),
-                    SizedBox(height: 6.h),
-                    _InputField(
-                      controller: controller.titleController,
-                      hintText: 'e.g. Summer Solstice Special',
-                    ),
+                      // ── Coupon Title field ────────────────────────────────
+                      const _FieldLabel(label: 'Coupon Title'),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.titleController,
+                        hintText: 'e.g. Summer Solstice Special',
+                      ),
 
-                    SizedBox(height: 16.h),
+                      SizedBox(height: 16.h),
 
-                    // ── Description field ─────────────────────────────────
-                    _FieldLabel(label: 'Description'),
-                    SizedBox(height: 6.h),
-                    _InputField(
-                      controller: controller.descriptionController,
-                      hintText: 'Describe your offer...',
-                      maxLines: 3,
-                    ),
+                      // ── Description field ─────────────────────────────────
+                      const _FieldLabel(label: 'Description'),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.descriptionController,
+                        hintText: 'Describe your offer...',
+                        maxLines: 3,
+                      ),
 
-                    SizedBox(height: 16.h),
+                      SizedBox(height: 16.h),
 
-                    // ── Discount % + Expiry Date (side by side) ───────────
-                    Row(
-                      children: [
-                        // Discount %
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _FieldLabel(label: 'Discount %'),
-                              SizedBox(height: 6.h),
-                              _DiscountField(
-                                  controller: controller.discountController),
-                            ],
-                          ),
-                        ),
+                      // ── Coupon Code field ─────────────────────────────────
+                      const _FieldLabel(label: 'Coupon Code'),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.codeController,
+                        hintText: 'e.g. SUMMER20',
+                      ),
 
-                        SizedBox(width: 12.w),
+                      SizedBox(height: 16.h),
 
-                        // Expiry Date
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _FieldLabel(label: 'Expiry Date'),
-                              SizedBox(height: 6.h),
-                              _InputField(
-                                controller: controller.expiryController,
-                                hintText: 'MM/DD/YYYY',
-                                keyboardType: TextInputType.datetime,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                      // ── Discount Percentage slider ─────────────────────────
+                      _DiscountSlider(controller: controller),
 
-                    SizedBox(height: 32.h),
+                      SizedBox(height: 16.h),
 
-                    AppButton(
+                      // ── Start Date ─────────────────────────────────────────
+                      const _FieldLabel(label: 'Start Date'),
+                      SizedBox(height: 6.h),
+                      _DateField(
+                        controller: controller.startDateController,
+                        onTap: () => controller.pickStartDate(context),
+                      ),
+
+                      SizedBox(height: 16.h),
+
+                      // ── Expiry Date ────────────────────────────────────────
+                      const _FieldLabel(label: 'Expiry Date'),
+                      SizedBox(height: 6.h),
+                      _DateField(
+                        controller: controller.expiryController,
+                        onTap: () => controller.pickExpiryDate(context),
+                      ),
+
+                      SizedBox(height: 32.h),
+
+                      AppButton(
                         titleText: "Save Change",
-                      isGradient: true,
-                      gradientColors: AppColors.buttonGradient,
-                      onTap: (){
-                          Get.back();
-                          AppSnackbar.success(title: "Successful", message: "Change you offer here");
-                      },
-                    ),
+                        isGradient: true,
+                        isLoading: controller.isSaving,
+                        gradientColors: AppColors.buttonGradient,
+                        onTap: () {
+                          if (!controller.isSaving) {
+                            controller.saveChanges();
+                          }
+                        },
+                      ),
 
-                    SizedBox(height: 12.h),
+                      SizedBox(height: 12.h),
 
-                    // ── Delete Offer button ───────────────────────────────
-                    _DeleteButton(controller: controller),
+                      // ── Delete Offer button ───────────────────────────────
+                      _DeleteButton(controller: controller),
 
-                    SizedBox(height: 24.h),
-                  ],
+                      SizedBox(height: 24.h),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _HeadlineRow extends StatelessWidget {
+  const _HeadlineRow();
+
   @override
   Widget build(BuildContext context) {
     return RichText(
@@ -163,7 +167,7 @@ class _HeadlineRow extends StatelessWidget {
         ),
         children: const [
           TextSpan(
-              text: 'Update your ',
+            text: 'Update your ',
           ),
           TextSpan(
             text: 'campaign',
@@ -188,34 +192,45 @@ class _ImagePickerCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(16.r),
       child: Stack(
         children: [
-          // image
-          SizedBox(
-            height: 180.h,
-            width: double.infinity,
-            child: controller.pickedImage != null
-                ? Image.file(controller.pickedImage!, fit: BoxFit.cover)
-                : Image.asset(
-              'assets/images/temp_offer_image.png',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                color: const Color(0xFF1C1C1E),
-                child: Icon(Icons.image_outlined,
-                    color: Colors.white38, size: 40.sp),
-              ),
+          // image (tappable for full screen)
+          GestureDetector(
+            onTap: () {
+              FullScreenImageViewer.open(
+                imageFile: controller.pickedImage,
+                imageSrc: controller.imageUrl.isNotEmpty
+                    ? controller.imageUrl
+                    : 'assets/images/temp_offer_image.png',
+                defaultImage: 'assets/images/temp_offer_image.png',
+              );
+            },
+            child: SizedBox(
+              height: 180.h,
+              width: double.infinity,
+              child: controller.pickedImage != null
+                  ? Image.file(controller.pickedImage!, fit: BoxFit.cover)
+                  : CommonImage(
+                      imageSrc: controller.imageUrl.isNotEmpty
+                          ? controller.imageUrl
+                          : 'assets/images/temp_offer_image.png',
+                      defaultImage: 'assets/images/temp_offer_image.png',
+                      fill: BoxFit.cover,
+                    ),
             ),
           ),
 
           // dark overlay
           Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.black.withOpacity(0.10),
-                    Colors.black.withOpacity(0.45),
-                  ],
+            child: IgnorePointer(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.10),
+                      Colors.black.withOpacity(0.45),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -229,7 +244,7 @@ class _ImagePickerCard extends StatelessWidget {
               onTap: controller.changeImage,
               child: Container(
                 padding:
-                EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(0.55),
                   borderRadius: BorderRadius.circular(20.r),
@@ -288,14 +303,12 @@ class _InputField extends StatelessWidget {
     this.hintText = '',
     this.maxLines = 1,
     this.keyboardType = TextInputType.text,
-    this.suffixText,
   });
 
   final TextEditingController controller;
   final String hintText;
   final int maxLines;
   final TextInputType keyboardType;
-  final String? suffixText;
 
   @override
   Widget build(BuildContext context) {
@@ -319,14 +332,8 @@ class _InputField extends StatelessWidget {
             fontSize: 14.sp,
             color: const Color(0xFFBDBDBD),
           ),
-          suffixText: suffixText,
-          suffixStyle: TextStyle(
-            fontSize: 14.sp,
-            color: const Color(0xFF9E9E9E),
-            fontWeight: FontWeight.w500,
-          ),
           contentPadding:
-          EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           border: InputBorder.none,
         ),
       ),
@@ -335,94 +342,154 @@ class _InputField extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Discount field with trailing "%" suffix
+// Discount percentage slider (matching Create Coupon style)
 // ─────────────────────────────────────────────────────────────────────────────
-class _DiscountField extends StatelessWidget {
-  const _DiscountField({required this.controller});
-  final TextEditingController controller;
+class _DiscountSlider extends StatelessWidget {
+  const _DiscountSlider({required this.controller});
+  final EditOfferController controller;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(color: const Color(0xFFE0E0E0)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: const Color(0xFF1A1A1A),
-              ),
-              decoration: InputDecoration(
-                hintText: '0',
-                hintStyle: TextStyle(
-                  fontSize: 14.sp,
-                  color: const Color(0xFFBDBDBD),
+    return Obx(
+      () => Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: const Color(0xff8AEAFD).withOpacity(0.4),
+          borderRadius: BorderRadius.circular(14.r),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Discount Percentage',
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF344054),
+                  ),
                 ),
-                contentPadding:
-                EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-                border: InputBorder.none,
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text:
+                            '${controller.discountPercentage.value.toInt()}',
+                        style: TextStyle(
+                          fontSize: 28.sp,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF101828),
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' %',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF101828),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 8.h),
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: const Color(0xFF0094DA),
+                inactiveTrackColor: const Color(0xFFB6D9F0),
+                thumbColor: const Color(0xFF0094DA),
+                thumbShape:
+                    const RoundSliderThumbShape(enabledThumbRadius: 10),
+                overlayShape:
+                    const RoundSliderOverlayShape(overlayRadius: 18),
+                trackHeight: 4,
+              ),
+              child: Slider(
+                value: controller.discountPercentage.value,
+                min: 5,
+                max: 75,
+                onChanged: (val) {
+                  controller.discountPercentage.value = val;
+                },
               ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(right: 14.w),
-            child: Text(
-              '%',
-              style: TextStyle(
-                fontSize: 14.sp,
-                color: const Color(0xFF9E9E9E),
-                fontWeight: FontWeight.w500,
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4.w),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '5% Min',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: const Color(0xFF667085),
+                    ),
+                  ),
+                  Text(
+                    '75% Max',
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: const Color(0xFF667085),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Save Changes button
+// Date field with icon
 // ─────────────────────────────────────────────────────────────────────────────
-class _SaveButton extends StatelessWidget {
-  const _SaveButton({required this.controller});
-  final EditOfferController controller;
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.controller,
+    required this.onTap,
+  });
+
+  final TextEditingController controller;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: controller.isSaving ? null : controller.saveChanges,
-      child: Container(
-        width: double.infinity,
-        height: 52.h,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF007AFF), Color(0xFF00AEEF)],
+      onTap: onTap,
+      child: AbsorbPointer(
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10.r),
+            border: Border.all(color: Colors.transparent),
           ),
-          borderRadius: BorderRadius.circular(30.r),
-        ),
-        child: Center(
-          child: controller.isSaving
-              ? const SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-                strokeWidth: 2, color: Colors.white),
-          )
-              : Text(
-            'Save Changes',
+          child: TextField(
+            controller: controller,
             style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
+              fontSize: 13.sp,
+              color: const Color(0xFF1A1A1A),
+            ),
+            decoration: InputDecoration(
+              hintText: 'dd/mm/yyyy',
+              hintStyle: TextStyle(
+                fontSize: 13.sp,
+                color: const Color(0xFFBDBDBD),
+              ),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              suffixIcon: Icon(
+                Icons.calendar_today_outlined,
+                size: 16.sp,
+                color: const Color(0xFF9E9E9E),
+              ),
+              border: InputBorder.none,
             ),
           ),
         ),
@@ -453,27 +520,27 @@ class _DeleteButton extends StatelessWidget {
         child: Center(
           child: controller.isDeleting
               ? const SizedBox(
-            width: 22,
-            height: 22,
-            child: CircularProgressIndicator(
-                strokeWidth: 2, color: Color(0xFFE53935)),
-          )
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Color(0xFFE53935)),
+                )
               : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.delete_outline_rounded,
-                  size: 18.sp, color: const Color(0xFFE53935)),
-              SizedBox(width: 6.w),
-              Text(
-                'Delete Coupon Permanentely',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFFE53935),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.delete_outline_rounded,
+                        size: 18.sp, color: const Color(0xFFE53935)),
+                    SizedBox(width: 6.w),
+                    Text(
+                      'Delete Coupon Permanently',
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFFE53935),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
         ),
       ),
     );

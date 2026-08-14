@@ -2,12 +2,14 @@
 
 import 'dart:io';
 
-import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
 import 'package:rizipt_receipt_app/component/button/common_button.dart';
-import 'package:rizipt_receipt_app/utils/app_snackbar.dart';
+import 'package:rizipt_receipt_app/component/image/common_image.dart';
+import 'package:rizipt_receipt_app/component/image/full_screen_image_viewer.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 
 import '../controller/business_information_controller.dart';
@@ -15,187 +17,154 @@ import '../controller/business_information_controller.dart';
 class BusinessInformationScreen extends StatelessWidget {
   const BusinessInformationScreen({super.key});
 
-  static const Color _bgColor = Color(0xFFEFF6FF);
-  static const Color _fieldBg = Colors.white;
-  static const Color _borderColor = Color(0xFFE8E8E8);
-  static const Color _labelColor = Color(0xFF1A1A1A);
-  static const Color _requiredRed = Color(0xFFE53935);
-  static const Color _hintColor = Color(0xFFBDBDBD);
   static const Color _iconColor = Color(0xFFBDBDBD);
-  static const Color _textColor = Color(0xFF1A1A1A);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xffE6F3FA),
-      appBar: CommonAppBar(title: "Business Information",),
+      backgroundColor: const Color(0xffE6F3FA),
+      appBar: const CommonAppBar(title: "Business Information"),
       body: GetBuilder<BusinessInformationController>(
         init: BusinessInformationController(),
-        builder: (controller) => Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding:
-                EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Owner Name
-                    _FieldLabel(label: 'Ownar Name', required: true),
-                    SizedBox(height: 6.h),
-                    _InputField(
-                      controller: controller.ownerNameController,
-                      hintText: 'Global Merchant',
-                    ),
+        builder: (controller) {
+          if (controller.isLoadingData) {
+            return Center(
+              child: Platform.isIOS
+                  ? const CupertinoActivityIndicator()
+                  : const CircularProgressIndicator(),
+            );
+          }
 
-                    SizedBox(height: 14.h),
-
-                    // Email
-                    _FieldLabel(label: 'Email', required: true),
-                    SizedBox(height: 6.h),
-                    _InputField(
-                      controller: controller.emailController,
-                      hintText: 'your.email@example.com',
-                      prefixIcon: Icon(
-                        Icons.mail_outline_rounded,
-                        size: 18.sp,
-                        color: _iconColor,
+          return Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Owner Name
+                      const _FieldLabel(label: 'Owner Name', required: true),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.ownerNameController,
+                        hintText: 'Global Merchant',
                       ),
-                      keyboardType: TextInputType.emailAddress,
-                    ),
 
-                    SizedBox(height: 14.h),
+                      SizedBox(height: 14.h),
 
-                    // Business Type
-                    _FieldLabel(label: 'Business Type', required: true),
-                    SizedBox(height: 6.h),
-                    _DropdownField(controller: controller),
-
-                    SizedBox(height: 14.h),
-
-                    // Business Description
-                    _FieldLabel(label: 'Business Description', required: false),
-                    SizedBox(height: 6.h),
-                    _InputField(
-                      controller: controller.businessDescriptionController,
-                      hintText: 'Describe your business...',
-                      maxLines: 3,
-                    ),
-
-                    SizedBox(height: 14.h),
-
-                    // Address
-                    _FieldLabel(label: 'Address', required: true),
-                    SizedBox(height: 6.h),
-                    _InputField(
-                      controller: controller.addressController,
-                      hintText: 'Enter your address',
-                      prefixIcon: Icon(
-                        Icons.location_on_outlined,
-                        size: 18.sp,
-                        color: _iconColor,
+                      // Email
+                      const _FieldLabel(label: 'Email', required: true),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.emailController,
+                        hintText: 'your.email@example.com',
+                        prefixIcon: Icon(
+                          Icons.mail_outline_rounded,
+                          size: 18.sp,
+                          color: _iconColor,
+                        ),
+                        keyboardType: TextInputType.emailAddress,
                       ),
-                    ),
 
-                    SizedBox(height: 14.h),
+                      SizedBox(height: 14.h),
 
-                    // Trade License
-                    _FieldLabel(label: 'Trade License', required: false),
-                    SizedBox(height: 6.h),
-                    _TradeLicenseCard(controller: controller),
+                      // Business Name
+                      const _FieldLabel(label: 'Business Name', required: true),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.businessNameController,
+                        hintText: 'Enter business name',
+                        prefixIcon: Icon(
+                          Icons.storefront_outlined,
+                          size: 18.sp,
+                          color: _iconColor,
+                        ),
+                      ),
 
-                    SizedBox(height: 14.h),
+                      SizedBox(height: 14.h),
 
-                    // Support Line
-                    _FieldLabel(label: 'Support Line', required: false),
-                    SizedBox(height: 6.h),
-                    _InputField(
-                      controller: controller.supportLineController,
-                      hintText: '+1 (555) 000-0000',
-                      keyboardType: TextInputType.phone,
-                    ),
+                      // Business Type
+                      const _FieldLabel(label: 'Business Type', required: true),
+                      SizedBox(height: 6.h),
+                      _DropdownField(controller: controller),
 
-                    SizedBox(height: 28.h),
+                      SizedBox(height: 14.h),
 
-                    AppButton(
+                      // Business Description
+                      const _FieldLabel(
+                        label: 'Business Description',
+                        required: false,
+                      ),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.businessDescriptionController,
+                        hintText: 'Describe your business...',
+                        maxLines: 3,
+                      ),
+
+                      SizedBox(height: 14.h),
+
+                      // Address
+                      const _FieldLabel(label: 'Address', required: true),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.addressController,
+                        hintText: 'Enter your address',
+                        prefixIcon: Icon(
+                          Icons.location_on_outlined,
+                          size: 18.sp,
+                          color: _iconColor,
+                        ),
+                      ),
+
+                      SizedBox(height: 14.h),
+
+                      // Trade License
+                      const _FieldLabel(
+                        label: 'Trade License',
+                        required: false,
+                      ),
+                      SizedBox(height: 6.h),
+                      _TradeLicenseCard(controller: controller),
+
+                      SizedBox(height: 14.h),
+
+                      // Support Line
+                      const _FieldLabel(
+                        label: 'Support Line',
+                        required: false,
+                      ),
+                      SizedBox(height: 6.h),
+                      _InputField(
+                        controller: controller.supportLineController,
+                        hintText: '+1 (555) 000-0000',
+                        keyboardType: TextInputType.phone,
+                      ),
+
+                      SizedBox(height: 28.h),
+
+                      AppButton(
                         titleText: "Save Change",
-                      isGradient: true,
-                      gradientColors: AppColors.buttonGradient,
-                      onTap: (){
-                          Get.back();
-                          AppSnackbar.success(title: "Success", message: "Business Information Updated Successfully");
-                      },
-                    ),
+                        isGradient: true,
+                        isLoading: controller.isSaving,
+                        gradientColors: AppColors.buttonGradient,
+                        onTap: () {
+                          if (!controller.isSaving) {
+                            controller.saveChanges();
+                          }
+                        },
+                      ),
 
-                    SizedBox(height: 24.h),
-                  ],
+                      SizedBox(height: 24.h),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// App Bar
-// ─────────────────────────────────────────────────────────────────────────────
-class _AppBar extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: const Color(0xFFEFF6FF),
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 8.h,
-        bottom: 12.h,
-        left: 16.w,
-        right: 16.w,
-      ),
-      child: Row(
-        children: [
-          // back button
-          GestureDetector(
-            onTap: () => Get.back(),
-            child: Container(
-              width: 36.w,
-              height: 36.h,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.chevron_left_rounded,
-                size: 22.sp,
-                color: const Color(0xFF1A1A1A),
-              ),
-            ),
-          ),
-
-          // centred title
-          Expanded(
-            child: Text(
-              'Business Information',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 17.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF1A1A1A),
-              ),
-            ),
-          ),
-
-          // balance spacer
-          SizedBox(width: 36.w),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -256,9 +225,7 @@ class _InputField extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all
-          (color: Colors.transparent
-        ),
+        border: Border.all(color: Colors.transparent),
       ),
       child: TextField(
         controller: controller,
@@ -276,7 +243,7 @@ class _InputField extends StatelessWidget {
           ),
           prefixIcon: prefixIcon,
           prefixIconConstraints:
-          prefixIcon != null ? BoxConstraints(minWidth: 42.w) : null,
+              prefixIcon != null ? BoxConstraints(minWidth: 42.w) : null,
           contentPadding: EdgeInsets.symmetric(
             horizontal: prefixIcon != null ? 0 : 14.w,
             vertical: 13.h,
@@ -309,18 +276,23 @@ class _DropdownField extends StatelessWidget {
         child: DropdownButton<String>(
           value: controller.selectedBusinessType,
           isExpanded: true,
-          icon: Icon(Icons.keyboard_arrow_down_rounded,
-              size: 22.sp, color: const Color(0xFF9E9E9E)),
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 22.sp,
+            color: const Color(0xFF9E9E9E),
+          ),
           style: TextStyle(
             fontSize: 14.sp,
             color: const Color(0xFF1A1A1A),
           ),
           onChanged: controller.onBusinessTypeChanged,
           items: controller.businessTypes
-              .map((type) => DropdownMenuItem(
-            value: type,
-            child: Text(type),
-          ))
+              .map(
+                (type) => DropdownMenuItem(
+                  value: type,
+                  child: Text(type),
+                ),
+              )
               .toList(),
         ),
       ),
@@ -338,30 +310,75 @@ class _TradeLicenseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: controller.pickTradeLicense,
-      child: ClipRRect(
+    return Container(
+      width: double.infinity,
+      height: 140.h,
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10.r),
-        child: SizedBox(
-          height: 140.h,
-          width: double.infinity,
-          child: controller.tradeLicenseImage != null
-              ? Image.file(controller.tradeLicenseImage!, fit: BoxFit.cover)
-              : Image.asset(
-            'assets/images/temp_offer_image.png',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              color: const Color(0xFFD9D9D9),
-              child: Center(
+      ),
+      child: Stack(
+        children: [
+          // Trade License Image (clickable to view full screen)
+          GestureDetector(
+            onTap: () {
+              FullScreenImageViewer.open(
+                imageFile: controller.tradeLicenseImage,
+                imageSrc: controller.tradeLicenseUrl.isNotEmpty
+                    ? controller.tradeLicenseUrl
+                    : 'assets/images/temp_offer_image.png',
+                defaultImage: 'assets/images/temp_offer_image.png',
+              );
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10.r),
+              child: SizedBox(
+                height: 140.h,
+                width: double.infinity,
+                child: controller.tradeLicenseImage != null
+                    ? Image.file(
+                        controller.tradeLicenseImage!,
+                        fit: BoxFit.cover,
+                      )
+                    : CommonImage(
+                        imageSrc: controller.tradeLicenseUrl.isNotEmpty
+                            ? controller.tradeLicenseUrl
+                            : 'assets/images/temp_offer_image.png',
+                        defaultImage: 'assets/images/temp_offer_image.png',
+                        fill: BoxFit.cover,
+                      ),
+              ),
+            ),
+          ),
+
+          // Edit button on top right corner (only this button triggers image selection)
+          Positioned(
+            top: 8.h,
+            right: 8.w,
+            child: GestureDetector(
+              onTap: controller.pickTradeLicense,
+              child: Container(
+                padding: EdgeInsets.all(6.r),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0094DA),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
                 child: Icon(
-                  Icons.image_outlined,
-                  color: Colors.white54,
-                  size: 36.sp,
+                  Icons.edit,
+                  size: 16.sp,
+                  color: Colors.white,
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

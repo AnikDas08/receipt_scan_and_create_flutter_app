@@ -6,8 +6,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/features/merchant/offer/presentation/screens/edit_offer_screen.dart';
 
+import 'package:rizipt_receipt_app/component/image/common_image.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 
+import '../controller/offer_controller.dart';
 import '../data/offer_model.dart';
 
 class OfferCard extends StatelessWidget {
@@ -33,9 +35,13 @@ class OfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap:
-          (){
-        Get.to(()=>EditOfferScreen());
+      onTap: () async {
+        final result = await Get.to(() => EditOfferScreen(couponId: offer.id));
+        if (result == true || result == 'deleted') {
+          if (Get.isRegistered<OfferController>()) {
+            Get.find<OfferController>().refreshOffers();
+          }
+        }
       },
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -91,14 +97,16 @@ class _ImageSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // background image — fixed asset
+        // background image — CommonImage with fallback asset
         SizedBox(
           height: 120.h,
           width: double.infinity,
-          child: Image.asset(
-            'assets/images/temp_offer_image.png',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => _PlaceholderBg(),
+          child: CommonImage(
+            imageSrc: offer.imagePath.isNotEmpty
+                ? offer.imagePath
+                : 'assets/images/temp_offer_image.png',
+            defaultImage: 'assets/images/temp_offer_image.png',
+            fill: BoxFit.cover,
           ),
         ),
 

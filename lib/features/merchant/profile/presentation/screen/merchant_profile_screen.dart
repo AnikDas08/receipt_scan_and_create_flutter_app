@@ -12,6 +12,7 @@ import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 
 import '../../../../../component/image/common_image.dart';
+import '../../../../../component/image/full_screen_image_viewer.dart';
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
 
 class MerchantProfileScreen extends StatefulWidget {
@@ -65,14 +66,21 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildNotificationRow(),
-                    const Divider(height: 1, thickness: 1, color: Color(0xFFE4E7EC)),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFE4E7EC),
+                    ),
                     SizedBox(height: 10.h),
                     _buildUnderlinedRow(
                       icon: Icons.edit,
                       label: 'Business Information',
-                      trailing: const Icon(Icons.chevron_right,
-                          color: Color(0xFF667085), size: 22),
-                      onTap: (){
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: Color(0xFF667085),
+                        size: 22,
+                      ),
+                      onTap: () {
                         Get.toNamed(AppRoutes.businessInformationScreen);
                       },
                       showDivider: true,
@@ -121,15 +129,14 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
               children: [
                 SizedBox(width: 10.w),
                 CommonImage(
-                  imageSrc:
-                  'assets/images/rizipt_image_white_icon.png',
+                  imageSrc: 'assets/images/rizipt_image_white_icon.png',
                   height: 42,
                   width: 68,
                 ),
                 const Spacer(),
                 GestureDetector(
-                  onTap: (){
-                    Get.to(()=>NotificationScreen());
+                  onTap: () {
+                    Get.to(() => NotificationScreen());
                   },
                   child: Container(
                     width: 42.w,
@@ -171,45 +178,58 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
   // Avatar — fully reactive, no Stack clipping issues
   // ─────────────────────────────────────────────────────────────────────────
   // ─────────────────────────────────────────────────────────────────────────
-// Avatar — square shape with rounded corners, same padding & camera button
-// ─────────────────────────────────────────────────────────────────────────
+  // Avatar — square shape with rounded corners, same padding & camera button
+  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildAvatar(double radius) {
     return Obx(() {
       final File? image = _c.profileImage.value;
+      final String networkUrl = _c.userImageUrl.value;
 
       return Stack(
         clipBehavior: Clip.none,
         children: [
           // White border container — square with rounded corners
-          Container(
-            width: radius * 2 + 6,
-            height: radius * 2 + 6,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16), // square rounded corners
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(3), // same padding as before
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(13), // inner clip matches
-              child: image != null
-                  ? Image.file(
-                image,
-                fit: BoxFit.cover,
-                width: radius * 2,
-                height: radius * 2,
-              )
-                  : Image.asset(
-                'assets/images/temp_image.png',
-                fit: BoxFit.cover,
-                width: radius * 2,
-                height: radius * 2,
+          GestureDetector(
+            onTap: () {
+              FullScreenImageViewer.open(
+                imageFile: image,
+                imageSrc: networkUrl,
+                defaultImage: 'assets/images/profile.png',
+              );
+            },
+            child: Container(
+              width: radius * 2 + 6,
+              height: radius * 2 + 6,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16), // square rounded corners
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(3), // same padding as before
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13), // inner clip matches
+                child: image != null
+                    ? Image.file(
+                        image,
+                        fit: BoxFit.cover,
+                        width: radius * 2,
+                        height: radius * 2,
+                      )
+                    : CommonImage(
+                        imageSrc: networkUrl.isNotEmpty
+                            ? networkUrl
+                            : 'assets/images/profile.png',
+                        defaultImage: 'assets/images/profile.png',
+                        fill: BoxFit.cover,
+                        width: radius * 2,
+                        height: radius * 2,
+                      ),
               ),
             ),
           ),
@@ -249,7 +269,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
     return Column(
       children: [
         Obx(
-              () => Row(
+          () => Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
@@ -273,12 +293,14 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          _c.email,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
-            color: Color(0xFF667085),
+        Obx(
+          () => Text(
+            _c.email.value,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: Color(0xFF667085),
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -294,7 +316,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
       icon: Icons.notifications_outlined,
       label: 'Notification',
       trailing: Obx(
-            () => Switch(
+        () => Switch(
           value: _c.notificationEnabled.value,
           onChanged: _c.toggleNotification,
           activeColor: Colors.white,
@@ -327,9 +349,12 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
         _buildUnderlinedRow(
           icon: Icons.lock_outline,
           label: 'Change Password',
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
             Get.toNamed(AppRoutes.changePassword);
           },
           showDivider: true,
@@ -337,9 +362,12 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
         _buildUnderlinedRow(
           icon: Icons.help_outline,
           label: "FAQ's",
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
             Get.toNamed(AppRoutes.faqScreen);
           },
           showDivider: true,
@@ -347,20 +375,26 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
         _buildUnderlinedRow(
           icon: Icons.info_outline,
           label: 'About Us',
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
-            Get.to(()=>AboutUsScreen());
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
+            Get.to(() => AboutUsScreen());
           },
           showDivider: false,
         ),
         _buildUnderlinedRow(
           icon: Icons.info_outline,
           label: 'Settings',
-          trailing: const Icon(Icons.chevron_right,
-              color: Color(0xFF0094DA), size: 22),
-          onTap: (){
-            Get.to(()=>SettingScreen());
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
+            Get.to(() => SettingScreen());
           },
           showDivider: false,
         ),
@@ -406,7 +440,11 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                       ),
                     ],
                   ),
-                  child: Icon(icon, color: const Color(0xFF0082CE).withOpacity(0.8), size: 20),
+                  child: Icon(
+                    icon,
+                    color: const Color(0xFF0082CE).withOpacity(0.8),
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Text(
@@ -434,7 +472,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
   // ─────────────────────────────────────────────────────────────────────────
   Widget _buildLogoutButton() {
     return GestureDetector(
-      onTap: (){
+      onTap: () {
         _showLogoutDialog();
       },
       child: Container(
@@ -464,13 +502,12 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
     );
   }
 
-
   // ─────────────────────────────────────────────────────────────────────────
   // Delete account
   // ─────────────────────────────────────────────────────────────────────────
   Widget _buildDeleteAccountButton() {
     return GestureDetector(
-      onTap: (){
+      onTap: () {
         _showDeleteAccountDialog();
       },
       child: Container(
@@ -531,10 +568,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                 const Text(
                   'This will permanently delete your account. Continue?',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black87,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.black87),
                 ),
                 const SizedBox(height: 20),
 
@@ -545,8 +579,10 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                   decoration: InputDecoration(
                     hintText: 'Enter your password',
                     hintStyle: const TextStyle(color: Colors.grey),
-                    suffixIcon: const Icon(Icons.visibility_off_outlined,
-                        color: Colors.grey),
+                    suffixIcon: const Icon(
+                      Icons.visibility_off_outlined,
+                      color: Colors.grey,
+                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
                       borderSide: const BorderSide(color: Colors.grey),
@@ -556,7 +592,9 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                       borderSide: const BorderSide(color: Colors.grey),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 14),
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -605,9 +643,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                         ),
                         child: const Text(
                           'Yes',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                     ),
@@ -620,8 +656,6 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
       },
     );
   }
-
-
 
   void _showLogoutDialog() {
     showDialog(
@@ -692,7 +726,7 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
                   // Yes button
                   Expanded(
                     child: GestureDetector(
-                      onTap: ()async {
+                      onTap: () async {
                         await LocalStorage.removeAllPrefData();
                         Get.offAllNamed(AppRoutes.onboarding);
                       },

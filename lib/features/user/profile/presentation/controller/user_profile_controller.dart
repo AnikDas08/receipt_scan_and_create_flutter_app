@@ -40,6 +40,9 @@ class UserProfileController extends GetxController {
           name.value = fullName;
         }
         email.value = data['email']?.toString() ?? '';
+        if (data.containsKey('isNotificationEnabled')) {
+          notificationEnabled.value = data['isNotificationEnabled'] == true;
+        }
         if (data['image'] != null && data['image'].toString().isNotEmpty) {
           userImageUrl.value = data['image'].toString();
         }
@@ -58,9 +61,37 @@ class UserProfileController extends GetxController {
     fetchUserProfile();
   }
 
-  // ── Toggle notification ──────────────────────────────────────────────────
-  void toggleNotification(bool value) {
+  // ── Toggle notification & PATCH profile ────────────────────────────────────
+  Future<void> toggleNotification(bool value) async {
+    final bool previousValue = notificationEnabled.value;
     notificationEnabled.value = value;
+
+    try {
+      final response = await ApiService.patch(
+        ApiEndPoint.userProfile,
+        body: {'isNotificationEnabled': value},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        AppSnackbar.success(
+          title: 'Success',
+          message: 'Notification setting updated successfully!',
+        );
+      } else {
+        notificationEnabled.value = previousValue;
+        AppSnackbar.error(
+          title: 'Error',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to update notification setting.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ toggleNotification error: $e');
+      debugPrintStack(stackTrace: s);
+      notificationEnabled.value = previousValue;
+      AppSnackbar.error(title: 'Error', message: e.toString());
+    }
   }
 
   // ── Open gallery, upload file, and PATCH profile image ─────────────────────
@@ -116,9 +147,7 @@ class UserProfileController extends GetxController {
 
             AppSnackbar.success(
               title: 'Success',
-              message: patchResponse.message.isNotEmpty
-                  ? patchResponse.message
-                  : 'Profile picture updated successfully!',
+              message: 'Profile picture updated successfully!',
             );
           } else {
             AppSnackbar.error(title: 'Error', message: patchResponse.message);
@@ -308,9 +337,7 @@ class UserProfileController extends GetxController {
 
         AppSnackbar.success(
           title: 'Success',
-          message: response.message.isNotEmpty
-              ? response.message
-              : 'Name updated successfully!',
+          message: 'Name updated successfully!',
         );
       } else {
         AppSnackbar.error(title: 'Error', message: response.message);

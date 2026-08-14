@@ -1,5 +1,5 @@
-// lib/features/merchant/offer/presentation/screen/offer_screen.dart
-
+import 'dart:io';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -37,18 +37,37 @@ class OfferScreen extends StatelessWidget {
 
             // ── offer list ────────────────────────────────────────────────
             Expanded(
-              child: controller.offers.isEmpty
-                  ? const Center(child: Text('No offers available'))
-                  : RefreshIndicator(
-                onRefresh: controller.refreshOffers,
-                child: ListView.builder(
-                  padding: EdgeInsets.only(top: 12.h, bottom: 24.h),
-                  itemCount: controller.offers.length,
-                  itemBuilder: (context, index) {
-                    return OfferCard(offer: controller.offers[index]);
-                  },
-                ),
-              ),
+              child: controller.isLoading
+                  ? Center(
+                      child: Platform.isIOS
+                          ? const CupertinoActivityIndicator()
+                          : const CircularProgressIndicator(),
+                    )
+                  : controller.offers.isEmpty
+                      ? const Center(child: Text('No coupons available'))
+                      : RefreshIndicator(
+                          onRefresh: controller.refreshOffers,
+                          child: ListView.builder(
+                            controller: controller.scrollController,
+                            padding: EdgeInsets.only(top: 12.h, bottom: 24.h),
+                            itemCount: controller.offers.length +
+                                (controller.isMoreLoading ? 1 : 0),
+                            itemBuilder: (context, index) {
+                              if (index < controller.offers.length) {
+                                return OfferCard(
+                                    offer: controller.offers[index]);
+                              }
+                              return Padding(
+                                padding: EdgeInsets.symmetric(vertical: 16.h),
+                                child: Center(
+                                  child: Platform.isIOS
+                                      ? const CupertinoActivityIndicator()
+                                      : const CircularProgressIndicator(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
             ),
           ],
         ),

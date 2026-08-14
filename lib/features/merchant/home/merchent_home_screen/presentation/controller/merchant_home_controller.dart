@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../../../config/api/api_end_point.dart';
+import '../../../../../../services/api/api_service.dart';
 
 enum ActivityStatus { sent, draft, pending }
 
@@ -18,7 +21,9 @@ class RecentActivityModel {
 
 class MerchantHomeController extends GetxController {
   String userName = "Global Merchant";
-  String userImage = "assets/images/profile_image.png";
+  String userLogoUrl = "";
+  String userImage = "assets/images/profile.png";
+  bool isLoadingProfile = false;
 
   // Performance overview
   double totalReceiptsSent = 12450.00;
@@ -46,6 +51,49 @@ class MerchantHomeController extends GetxController {
       status: ActivityStatus.draft,
     ),
   ];
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchMerchantProfile();
+  }
+
+  Future<void> fetchMerchantProfile() async {
+    try {
+      isLoadingProfile = true;
+      update();
+
+      final response = await ApiService.get(ApiEndPoint.userProfile);
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = response.data['data'] is Map
+            ? response.data['data']
+            : {};
+
+        final String first = data['firstName']?.toString() ?? '';
+        final String last = data['lastName']?.toString() ?? '';
+        final String fullName = '$first $last'.trim();
+
+        if (fullName.isNotEmpty) {
+          userName = fullName;
+        }
+
+        String logo = '';
+        if (data['roleRef'] is Map && data['roleRef']['logo'] != null) {
+          logo = data['roleRef']['logo']?.toString() ?? '';
+        }
+        if (logo.isEmpty && data['image'] != null) {
+          logo = data['image']?.toString() ?? '';
+        }
+        userLogoUrl = logo;
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchMerchantProfile error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isLoadingProfile = false;
+      update();
+    }
+  }
 
   void onCreateReceipt() {
     // TODO: navigate to create receipt

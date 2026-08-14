@@ -14,7 +14,9 @@ import '../../user/home/presentation/screen/user_home_screen.dart';
 import '../../user/camera/presentation/screens/camera_screen.dart';
 
 class HomeNavScreen extends StatelessWidget {
-  HomeNavScreen({super.key});
+  final int? initialIndex;
+
+  HomeNavScreen({super.key, this.initialIndex});
 
   // ── Personal tabs ──────────────────────────────────────────────────────
   final List<Map<String, dynamic>> _personalNavItems = [
@@ -41,6 +43,9 @@ class HomeNavScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(HomeNavController());
+    if (initialIndex != null) {
+      controller.selectedIndex.value = initialIndex!;
+    }
 
     return Obx(
           () => PopScope(

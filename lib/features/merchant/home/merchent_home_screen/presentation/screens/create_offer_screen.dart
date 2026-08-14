@@ -1,3 +1,5 @@
+import 'dart:io';
+import 'package:flutter/cupertino.dart';
 import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
@@ -161,12 +163,26 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
             ),
           )
               : Center(
-            child: Icon(
-              Icons.image_outlined,
-              size: 36,
-              color: const Color(0xFFD0D5DD),
-            ),
-          ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.image_outlined,
+                        size: 32.sp,
+                        color: const Color(0xFFD0D5DD),
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        'Upload Image',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF667085),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
         );
       }),
     );
@@ -384,20 +400,35 @@ class _CreateOfferScreenState extends State<CreateOfferScreen> {
           ],
         ),
         alignment: Alignment.center,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Text(
-              'Publish Coupon',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(width: 8),
-            Icon(Icons.send, color: Colors.white, size: 18),
-          ],
+        child: Obx(
+          () => _c.isLoading.value
+              ? Center(
+                  child: Platform.isIOS
+                      ? const CupertinoActivityIndicator(color: Colors.white)
+                      : const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Text(
+                      'Publish Coupon',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(Icons.send, color: Colors.white, size: 18),
+                  ],
+                ),
         ),
       ),
     );

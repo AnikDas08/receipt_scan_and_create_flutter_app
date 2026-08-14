@@ -1,5 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../../../config/api/api_end_point.dart';
+import '../../../../../../services/api/api_service.dart';
+import '../../../../../../utils/app_snackbar.dart';
 
 class LineItemModel {
   final RxString itemName;
@@ -29,57 +33,121 @@ class CustomerModel {
     required this.email,
     required this.initials,
   });
+
+  factory CustomerModel.fromJson(Map<String, dynamic> json) {
+    final String nameStr = json['name']?.toString() ?? '';
+    final String emailStr = json['email']?.toString() ?? '';
+
+    String initials = '';
+    final nameParts = nameStr.trim().split(' ');
+    if (nameParts.length >= 2 && nameParts[0].isNotEmpty && nameParts[1].isNotEmpty) {
+      initials = '${nameParts[0][0]}${nameParts[1][0]}';
+    } else if (nameParts.isNotEmpty && nameParts[0].isNotEmpty) {
+      initials = nameParts[0].substring(0, nameParts[0].length > 1 ? 2 : 1);
+    }
+    if (initials.isEmpty) initials = 'CU';
+
+    return CustomerModel(
+      id: json['_id']?.toString() ?? '',
+      name: nameStr,
+      email: emailStr,
+      initials: initials.toUpperCase(),
+    );
+  }
 }
 
 class CreateReceiptController extends GetxController {
+  // ── Title ──────────────────────────────────────────────────────────────────
+  final TextEditingController titleController = TextEditingController();
+
   // ── Customer ─────────────────────────────────────────────────────────────
   final TextEditingController searchController = TextEditingController();
   final Rx<CustomerModel?> selectedCustomer = Rx<CustomerModel?>(null);
   final RxList<CustomerModel> searchResults = <CustomerModel>[].obs;
   final RxBool isSearching = false.obs;
 
+  Timer? _debounceTimer;
+
   // ── Customer Modal ───────────────────────────────────────────────────────
   final RxBool showCustomerModal = false.obs;
-  final TextEditingController customerEmailController = TextEditingController();
+  final RxBool isCreatingCustomer = false.obs;
+  final TextEditingController customerEmailController =
+      TextEditingController();
   final TextEditingController customerNameController = TextEditingController();
 
-  // Dummy customer list for search
-  final List<CustomerModel> _allCustomers = [
-    CustomerModel(id: '1', name: 'Johnathan Doe', email: 'john@example.com', initials: 'JD'),
-    CustomerModel(id: '2', name: 'Jane Smith', email: 'jane@example.com', initials: 'JS'),
-    CustomerModel(id: '3', name: 'Robert Brown', email: 'robert@example.com', initials: 'RB'),
-  ];
-
-  // ── Line items ────────────────────────────────────────────────────────────
+  // ── Line items (starts with 2 empty items) ─────────────────────────────
   final RxList<LineItemModel> lineItems = <LineItemModel>[
-    LineItemModel(itemName: 'Premium Consulting Hours', qty: 10, price: 150.00),
+    LineItemModel(),
     LineItemModel(),
   ].obs;
 
   // ── Tax ──────────────────────────────────────────────────────────────────
-  final double taxRate = 0.10; // 10%
+  final TextEditingController taxRateController = TextEditingController();
+  final RxDouble taxPercentage = 0.0.obs;
+
+  void updateTaxRate(String value) {
+    taxPercentage.value = double.tryParse(value) ?? 0.0;
+    lineItems.refresh();
+  }
 
   // ── Computed totals ───────────────────────────────────────────────────────
-  double get subtotal =>
-      lineItems.fold(0, (sum, item) => sum + item.total);
+  double get subtotal => lineItems.fold(0.0, (sum, item) => sum + item.total);
 
-  double get taxAmount => subtotal * taxRate;
+  double get taxAmount => subtotal * (taxPercentage.value / 100.0);
 
   double get grandTotal => subtotal + taxAmount;
 
-  // ── Search customer ───────────────────────────────────────────────────────
+  // ── Send Receipt State ────────────────────────────────────────────────────
+  final RxBool isSendingReceipt = false.obs;
+
+  // ── Debounced Search Customer API ─────────────────────────────────────────
   void onSearchChanged(String query) {
-    if (query.isEmpty) {
+    _debounceTimer?.cancel();
+    final trimmed = query.trim();
+
+    if (trimmed.isEmpty) {
       searchResults.clear();
       isSearching.value = false;
       return;
     }
+
     isSearching.value = true;
-    searchResults.value = _allCustomers
-        .where((c) =>
-    c.name.toLowerCase().contains(query.toLowerCase()) ||
-        c.email.toLowerCase().contains(query.toLowerCase()))
-        .toList();
+
+    _debounceTimer = Timer(const Duration(milliseconds: 350), () async {
+      await _performSearch(trimmed);
+    });
+  }
+
+  Future<void> _performSearch(String query) async {
+    try {
+      final response = await ApiService.get(
+        '${ApiEndPoint.myCustomers}?searchTerm=${Uri.encodeComponent(query)}',
+      );
+
+      // If user typed a new query in the meantime, ignore stale response
+      if (searchController.text.trim() != query) return;
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> body =
+            response.data is Map ? response.data : {};
+        final List<dynamic> list = body['data'] is List ? body['data'] : [];
+
+        searchResults.value = list
+            .whereType<Map<String, dynamic>>()
+            .map((json) => CustomerModel.fromJson(json))
+            .toList();
+      } else {
+        searchResults.clear();
+      }
+    } catch (e, s) {
+      debugPrint('❌ _performSearch error: $e');
+      debugPrintStack(stackTrace: s);
+      searchResults.clear();
+    } finally {
+      if (searchController.text.trim() == query) {
+        isSearching.value = false;
+      }
+    }
   }
 
   void selectCustomer(CustomerModel customer) {
@@ -90,7 +158,10 @@ class CreateReceiptController extends GetxController {
   }
 
   void changeCustomer() {
-    showAddCustomerModal();
+    selectedCustomer.value = null;
+    searchController.clear();
+    searchResults.clear();
+    isSearching.value = false;
   }
 
   // ── Customer Modal Methods ───────────────────────────────────────────────────
@@ -106,70 +177,73 @@ class CreateReceiptController extends GetxController {
     customerNameController.clear();
   }
 
-  void addNewCustomer() {
+  // ── Create Customer API ───────────────────────────────────────────────────
+  Future<void> addNewCustomer() async {
+    if (isCreatingCustomer.value) return;
+
     final email = customerEmailController.text.trim();
     final name = customerNameController.text.trim();
 
     if (email.isEmpty || name.isEmpty) {
-      Get.snackbar(
-        'Validation Error',
-        'Please fill in both email and name fields.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
+      AppSnackbar.error(
+        title: 'Validation Error',
+        message: 'Please fill in both email and name fields.',
       );
       return;
     }
 
-    // Simple email validation
     if (!email.contains('@') || !email.contains('.')) {
-      Get.snackbar(
-        'Invalid Email',
-        'Please enter a valid email address.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
+      AppSnackbar.error(
+        title: 'Invalid Email',
+        message: 'Please enter a valid email address.',
       );
       return;
     }
 
-    // Create initials from name
-    String initials = '';
-    final nameParts = name.split(' ');
-    if (nameParts.length >= 2) {
-      initials = nameParts[0][0] + nameParts[1][0];
-    } else if (nameParts.isNotEmpty) {
-      initials = nameParts[0].substring(0, nameParts[0].length > 1 ? 2 : 1);
+    try {
+      isCreatingCustomer.value = true;
+
+      final Map<String, dynamic> payload = {
+        "name": name,
+        "email": email,
+      };
+
+      final response = await ApiService.post(
+        ApiEndPoint.createCustomer,
+        body: payload,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final Map<String, dynamic> body =
+            response.data is Map ? response.data : {};
+        final Map<String, dynamic> data =
+            body['data'] is Map ? body['data'] : {};
+
+        final newCustomer = CustomerModel.fromJson(data);
+        selectCustomer(newCustomer);
+        hideAddCustomerModal();
+
+        AppSnackbar.success(
+          title: 'Success',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Customer created successfully!',
+        );
+      } else {
+        AppSnackbar.error(
+          title: 'Error',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to create customer.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ addNewCustomer error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(title: 'Error', message: e.toString());
+    } finally {
+      isCreatingCustomer.value = false;
     }
-
-    // Create new customer
-    final newCustomer = CustomerModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      name: name,
-      email: email,
-      initials: initials.toUpperCase(),
-    );
-
-    // Add to customers list and select it
-    _allCustomers.add(newCustomer);
-    selectCustomer(newCustomer);
-    
-    // Hide modal
-    hideAddCustomerModal();
-
-    Get.snackbar(
-      'Success',
-      'Customer added successfully!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xFF0094DA),
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-    );
   }
 
   // ── Line item actions ─────────────────────────────────────────────────────
@@ -202,37 +276,115 @@ class CreateReceiptController extends GetxController {
     lineItems.refresh();
   }
 
-  // ── Send receipt ──────────────────────────────────────────────────────────
-  void onSendReceipt() {
+  // ── Send receipt API ──────────────────────────────────────────────────────
+  Future<void> onSendReceipt() async {
+    if (isSendingReceipt.value) return;
+
     if (selectedCustomer.value == null) {
-      Get.snackbar(
-        'Customer Required',
-        'Please select a customer before sending.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        margin: const EdgeInsets.all(16),
-        borderRadius: 12,
+      AppSnackbar.error(
+        title: 'Customer Required',
+        message: 'Please search and select a customer before sending.',
       );
       return;
     }
-    // TODO: call API
-    Get.snackbar(
-      'Success',
-      'Receipt sent to ${selectedCustomer.value!.name}!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: const Color(0xFF0094DA),
-      colorText: Colors.white,
-      margin: const EdgeInsets.all(16),
-      borderRadius: 12,
-    );
+
+    final String title = titleController.text.trim();
+    if (title.isEmpty) {
+      AppSnackbar.error(
+        title: 'Title Required',
+        message: 'Please enter a receipt title.',
+      );
+      return;
+    }
+
+    final validLineItems = lineItems
+        .where((item) =>
+            item.itemName.value.trim().isNotEmpty &&
+            item.qty.value > 0 &&
+            item.price.value > 0)
+        .map((item) => {
+              "name": item.itemName.value.trim(),
+              "quantity": item.qty.value,
+              "price": item.price.value,
+            })
+        .toList();
+
+    if (validLineItems.isEmpty) {
+      AppSnackbar.error(
+        title: 'Line Items Required',
+        message:
+            'Please add at least one line item with a valid name, quantity, and price.',
+      );
+      return;
+    }
+
+    if (taxRateController.text.trim().isEmpty) {
+      AppSnackbar.error(
+        title: 'Tax Rate Required',
+        message: 'Please enter a tax rate percentage (enter 0 if no tax applies).',
+      );
+      return;
+    }
+
+    if (taxPercentage.value < 0 || taxPercentage.value > 100) {
+      AppSnackbar.error(
+        title: 'Invalid Tax Rate',
+        message: 'Tax percentage must be between 0 and 100.',
+      );
+      return;
+    }
+
+    try {
+      isSendingReceipt.value = true;
+
+      final Map<String, dynamic> payload = {
+        "title": title,
+        "customer": selectedCustomer.value!.id,
+        "lineItems": validLineItems,
+        "subtotal": double.parse(subtotal.toStringAsFixed(2)),
+        "taxPercentage": double.parse(taxPercentage.value.toStringAsFixed(2)),
+        "taxAmount": double.parse(taxAmount.toStringAsFixed(2)),
+        "total": double.parse(grandTotal.toStringAsFixed(2)),
+      };
+
+      final response = await ApiService.post(
+        ApiEndPoint.createReceipt,
+        body: payload,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        Get.back();
+        AppSnackbar.success(
+          title: 'Success',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Receipt created successfully!',
+        );
+      } else {
+        AppSnackbar.error(
+          title: 'Error',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to create receipt.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ onSendReceipt error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(title: 'Error', message: e.toString());
+    } finally {
+      isSendingReceipt.value = false;
+    }
   }
 
   @override
   void onClose() {
+    _debounceTimer?.cancel();
+    titleController.dispose();
     searchController.dispose();
     customerEmailController.dispose();
     customerNameController.dispose();
+    taxRateController.dispose();
     super.onClose();
   }
 }

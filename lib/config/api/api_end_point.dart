@@ -27,4 +27,10 @@ class ApiEndPoint {
   static const faq = 'faqs';
   static const aboutUs = 'disclaimers/about_us';
   static const receipts = 'receipts/my-receipts';
+  static const createCoupon = 'coupons/create';
+  static const myCoupons = 'coupons/my-coupons';
+  static const coupon = 'coupons/';
+  static const myCustomers = 'customers/my-customers';
+  static const createCustomer = 'customers/create';
+  static const createReceipt = 'receipts/create';
 }
