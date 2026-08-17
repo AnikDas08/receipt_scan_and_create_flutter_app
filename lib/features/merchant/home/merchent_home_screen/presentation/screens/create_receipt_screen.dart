@@ -58,6 +58,11 @@ class _CreateReceiptScreenState extends State<CreateReceiptScreen> {
                 // ── Send Receipt button ──────────────────────────────────────
                 _buildSendButton(),
 
+                SizedBox(height: 12.h),
+
+                // ── Save as Draft button (Grey) ──────────────────────────────
+                _buildSaveDraftButton(),
+
                 SizedBox(height: 32.h),
               ],
             ),
@@ -1374,6 +1379,64 @@ class _CreateReceiptScreenState extends State<CreateReceiptScreen> {
                     ),
                     SizedBox(width: 8),
                     Icon(Icons.send, color: Colors.white, size: 18),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Save as Draft button (Grey)
+  // ─────────────────────────────────────────────────────────────────────────
+  Widget _buildSaveDraftButton() {
+    return GestureDetector(
+      onTap: _c.onSaveAsDraft,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(vertical: 16.h),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(50.r),
+          border: Border.all(color: const Color(0xFFD0D5DD), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        alignment: Alignment.center,
+        child: Obx(
+          () => _c.isSavingDraft.value
+              ? Center(
+                  child: Platform.isIOS
+                      ? const CupertinoActivityIndicator(
+                          color: Color(0xFF344054))
+                      : const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Color(0xFF344054),
+                            strokeWidth: 2,
+                          ),
+                        ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Text(
+                      'Save as Draft',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF344054),
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(Icons.drafts_outlined,
+                        color: Color(0xFF344054), size: 18),
                   ],
                 ),
         ),

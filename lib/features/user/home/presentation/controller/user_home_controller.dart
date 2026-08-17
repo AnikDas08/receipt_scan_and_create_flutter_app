@@ -225,11 +225,42 @@ class HomeController extends GetxController {
     Get.to(() => ScannedDetailsScreen());
   }
 
+  bool isOverviewLoading = false;
+
+  Future<void> fetchUserOverview() async {
+    try {
+      isOverviewLoading = true;
+      update();
+
+      final response = await ApiService.get(ApiEndPoint.userOverview);
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = response.data['data'] is Map
+            ? Map<String, dynamic>.from(response.data['data'])
+            : {};
+
+        final int receiptsCount =
+            int.tryParse(data['totalReceipts']?.toString() ?? '0') ?? 0;
+        final double amountCount =
+            double.tryParse(data['totalAmount']?.toString() ?? '0') ?? 0.0;
+
+        totalManaged = amountCount;
+        receiptsThisWeek = receiptsCount;
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchUserOverview error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isOverviewLoading = false;
+      update();
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
     searchController = TextEditingController();
     fetchUserProfile();
+    fetchUserOverview();
     fetchPublicCoupons();
     fetchRecentArchives();
   }

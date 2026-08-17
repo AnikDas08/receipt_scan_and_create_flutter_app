@@ -22,6 +22,7 @@ class _RecentActivityScreenState extends State<RecentActivityScreen> {
     _c = Get.isRegistered<RecentActivityController>()
         ? Get.find<RecentActivityController>()
         : Get.put(RecentActivityController());
+    _c.fetchRecentActivities(isRefresh: true);
   }
 
   @override
@@ -29,52 +30,72 @@ class _RecentActivityScreenState extends State<RecentActivityScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFE6F3FA),
       appBar: CommonAppBar(title: "Recent Activity",),
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
-            child: Column(
-              children: [
-                // ── Tab bar ──────────────────────────────────────────────
-                _buildTabBar(),
-                SizedBox(height: 14.h),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+              child: Column(
+                children: [
+                  // ── Tab bar ──────────────────────────────────────────────
+                  _buildTabBar(),
+                  SizedBox(height: 14.h),
 
-                // ── Search ───────────────────────────────────────────────
-                _buildSearchField(),
-                SizedBox(height: 18.h),
+                  // ── Search ───────────────────────────────────────────────
+                  _buildSearchField(),
+                  SizedBox(height: 18.h),
 
-                // ── Results header ───────────────────────────────────────
-                _buildResultsHeader(),
-                SizedBox(height: 10.h),
-              ],
+                  // ── Results header ───────────────────────────────────────
+                  _buildResultsHeader(),
+                  SizedBox(height: 10.h),
+                ],
+              ),
             ),
-          ),
 
-          // ── List ─────────────────────────────────────────────────────
-          Expanded(
-            child: Obx(() {
-              final items = _c.filteredItems;
-              if (items.isEmpty) {
-                return Center(
-                  child: Text(
-                    'No results found',
-                    style: TextStyle(
-                      fontSize: 14.sp,
-                      color: const Color(0xFF98A2B3),
+            // ── List ─────────────────────────────────────────────────────
+            Expanded(
+              child: Obx(() {
+                if (_c.isLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+                  );
+                }
+                final items = _c.filteredItems;
+                if (items.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'No results found',
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: const Color(0xFF98A2B3),
+                      ),
                     ),
-                  ),
+                  );
+                }
+                return ListView.builder(
+                  controller: _c.scrollController,
+                  physics: const BouncingScrollPhysics(),
+                  padding:
+                      EdgeInsets.only(left: 16.w, right: 16.w, bottom: 20.h),
+                  itemCount: items.length + (_c.isLoadingMore.value ? 1 : 0),
+                  itemBuilder: (_, index) {
+                    if (index < items.length) {
+                      return RecentActivityCard(activity: items[index]);
+                    } else {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16.h),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                              color: Color(0xFF0094DA)),
+                        ),
+                      );
+                    }
+                  },
                 );
-              }
-              return ListView.builder(
-                physics: const BouncingScrollPhysics(),
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                itemCount: items.length,
-                itemBuilder: (_, index) =>
-                    RecentActivityCard(activity: items[index]),
-              );
-            }),
-          ),
-        ],
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -167,23 +188,33 @@ class _RecentActivityScreenState extends State<RecentActivityScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(30.r),
       ),
-      child: TextField(
-        onChanged: _c.onSearchChanged,
-        style: TextStyle(fontSize: 14.sp, color: const Color(0xFF101828)),
-        decoration: InputDecoration(
-          hintText: 'Search here...',
-          hintStyle:
-          TextStyle(fontSize: 12.sp, color: const Color(0xFFB0B8C1)),
-          prefixIcon: const Icon(Icons.search,
-              color: Color(0xFFB0B8C1), size: 20),
-          filled: false,
-          fillColor: Colors.transparent,
-          contentPadding:
-          EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-        )
+      child: Obx(
+        () => TextField(
+          controller: _c.searchController,
+          onChanged: _c.onSearchChanged,
+          style: TextStyle(fontSize: 14.sp, color: const Color(0xFF101828)),
+          decoration: InputDecoration(
+            hintText: 'Search here...',
+            hintStyle:
+                TextStyle(fontSize: 12.sp, color: const Color(0xFFB0B8C1)),
+            prefixIcon:
+                const Icon(Icons.search, color: Color(0xFFB0B8C1), size: 20),
+            suffixIcon: _c.searchQuery.value.isNotEmpty
+                ? GestureDetector(
+                    onTap: _c.clearSearch,
+                    child: const Icon(Icons.close,
+                        color: Color(0xFF667085), size: 18),
+                  )
+                : null,
+            filled: false,
+            fillColor: Colors.transparent,
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+          ),
+        ),
       ),
     );
   }

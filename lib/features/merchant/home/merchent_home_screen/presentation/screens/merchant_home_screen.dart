@@ -29,7 +29,7 @@ class MerchantHomeScreen extends StatelessWidget {
             physics: const ClampingScrollPhysics(),
             child: Column(
               children: [
-                // ── Gradient header (Fixed at top) ──────────────────────────
+                // ── Gradient header ──────────────────────────
                 _buildHeader(controller),
 
                 // ── Scrollable Body content ─────────────────────────────────
@@ -69,9 +69,6 @@ class MerchantHomeScreen extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Gradient header (your existing code, unchanged)
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildHeader(MerchantHomeController controller) {
     return Container(
       decoration: const BoxDecoration(
@@ -94,10 +91,8 @@ class MerchantHomeScreen extends StatelessWidget {
           children: [
             SizedBox(height: 12.h),
 
-            // Profile row
             Row(
               children: [
-                // Avatar (Merchant Logo or profile default)
                 ClipOval(
                   child: SizedBox(
                     width: 44.w,
@@ -113,7 +108,6 @@ class MerchantHomeScreen extends StatelessWidget {
                 ),
                 SizedBox(width: 10.w),
 
-                // Welcome text
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -136,10 +130,9 @@ class MerchantHomeScreen extends StatelessWidget {
 
                 const Spacer(),
 
-                // Notification icon
                 GestureDetector(
                   onTap: () {
-                    Get.to(()=>NotificationScreen());
+                    Get.to(() => NotificationScreen());
                   },
                   child: Container(
                     width: 42.w,
@@ -169,20 +162,17 @@ class MerchantHomeScreen extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Quick action cards — Create Receipt + Create Offer
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildQuickActions(MerchantHomeController controller) {
     return Row(
       children: [
         Expanded(
           child: _buildActionCard(
             icon: Icons.receipt_long_outlined,
-            iconColor: Color(0xFF0094DA),
+            iconColor: const Color(0xFF0094DA),
             iconBg: const Color(0xFF0094DA).withOpacity(0.08),
             label: 'Create Receipt',
-            onTap: (){
-              Get.to(()=>const CreateReceiptScreen());
+            onTap: () {
+              Get.to(() => const CreateReceiptScreen());
             },
           ),
         ),
@@ -193,8 +183,8 @@ class MerchantHomeScreen extends StatelessWidget {
             iconColor: const Color(0xFF00D2FB),
             iconBg: const Color(0xFF00D2FB).withOpacity(0.08),
             label: 'Create Coupon',
-            onTap: (){
-              Get.to(()=>CreateOfferScreen());
+            onTap: () {
+              Get.to(() => CreateOfferScreen());
             },
           ),
         ),
@@ -249,9 +239,6 @@ class MerchantHomeScreen extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Section title
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildSectionTitle(String title) {
     return AppText(
       text: title,
@@ -261,45 +248,56 @@ class MerchantHomeScreen extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Performance overview — two stat cards
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildPerformanceOverview(MerchantHomeController controller) {
+    if (controller.isLoadingOverview) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 16.h),
+        child: const Center(
+          child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+        ),
+      );
+    }
+
     return Row(
       children: [
         Expanded(
-          child: _buildStatCard(
+          child: _buildReceiptsStatCard(
             iconPath: AppIcons.moneyIcon,
             iconColor: const Color(0xFF0094DA),
-            iconBg: const Color(0xFFE8F4FD),
             label: 'Total Receipts Sent',
-            value:
-            '\$${controller.totalReceiptsSent.toStringAsFixed(2)}',
-            subtitle: null,
+            count: controller.totalReceiptsSentCount,
+            totalAmount: '\$${_formatAmount(controller.totalAmountSold)}',
           ),
         ),
         SizedBox(width: 14.w),
         Expanded(
-          child: _buildStatCard(
+          child: _buildCustomersStatCard(
             iconPath: AppIcons.peopleIcon,
             iconColor: const Color(0xFF34A853),
-            iconBg: const Color(0xFFE8F8EE),
             label: 'Total Customers',
-            value: '${controller.totalCustomers}',
-            subtitle: '+${controller.newCustomers} new',
+            totalCustomers: controller.totalCustomers,
+            newCustomers: controller.newCustomers,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildStatCard({
+  String _formatAmount(double amount) {
+    final parts = amount.toStringAsFixed(2).split('.');
+    final intPart = parts[0].replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]},',
+    );
+    return '$intPart.${parts[1]}';
+  }
+
+  Widget _buildReceiptsStatCard({
     required String iconPath,
     required Color iconColor,
-    required Color iconBg,
     required String label,
-    required String value,
-    required String? subtitle,
+    required int count,
+    required String totalAmount,
   }) {
     return Container(
       padding: EdgeInsets.all(16.w),
@@ -317,65 +315,106 @@ class MerchantHomeScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Icon
           Align(
             alignment: Alignment.topRight,
-            child: Container(
-              child: SvgPicture.asset(
-                iconPath,
-                color: iconColor,
-                width: 18,
-                height: 18,
-              ),
+            child: SvgPicture.asset(
+              iconPath,
+              color: iconColor,
+              width: 18,
+              height: 18,
             ),
           ),
-
           SizedBox(height: 12.h),
+          AppText(
+            text: '$label $count',
+            fontSize: 11,
+            fontWeight: FontWeight.w400,
+            color: const Color(0xFF6A7282),
+          ),
+          SizedBox(height: 6.h),
+          AppText(
+            text: totalAmount,
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: AppColors.titleColor,
+          ),
+        ],
+      ),
+    );
+  }
 
-          // Label
+  Widget _buildCustomersStatCard({
+    required String iconPath,
+    required Color iconColor,
+    required String label,
+    required int totalCustomers,
+    required int newCustomers,
+  }) {
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: Alignment.topRight,
+            child: SvgPicture.asset(
+              iconPath,
+              color: iconColor,
+              width: 18,
+              height: 18,
+            ),
+          ),
+          SizedBox(height: 12.h),
           AppText(
             text: label,
             fontSize: 11,
             fontWeight: FontWeight.w400,
             color: const Color(0xFF6A7282),
           ),
-
           SizedBox(height: 4.h),
-
-          // Value and Subtitle Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               AppText(
-                text: value,
+                text: '$totalCustomers',
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
                 color: AppColors.titleColor,
               ),
-              if (subtitle != null) ...[
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF6A7282).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16.r),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.people_outline,
-                          size: 14, color: const Color(0xFF6A7282)),
-                      SizedBox(width: 4.w),
-                      AppText(
-                        text: subtitle,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF6A7282),
-                      ),
-                    ],
-                  ),
+              Container(
+                padding:
+                    EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF6A7282).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.people_outline,
+                        size: 14, color: Color(0xFF6A7282)),
+                    SizedBox(width: 4.w),
+                    AppText(
+                      text: '+$newCustomers new',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF6A7282),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ],
@@ -383,34 +422,50 @@ class MerchantHomeScreen extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Recent activity header
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildRecentActivityHeader(MerchantHomeController controller) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _buildSectionTitle('Recent Activity'),
         GestureDetector(
-          onTap: (){
-            Get.to(()=>
-                RecentActivityScreen());
+          onTap: () {
+            Get.to(() => const RecentActivityScreen());
           },
-          child: AppText(
+          child: const AppText(
             text: 'View All >',
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF09760D),
+            color: Color(0xFF09760D),
           ),
         ),
       ],
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Recent activity list
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildRecentActivityList(MerchantHomeController controller) {
+    if (controller.isLoadingRecentActivities) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 24.h),
+        child: const Center(
+          child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+        ),
+      );
+    }
+
+    if (controller.recentActivities.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 24.h),
+        child: const Center(
+          child: AppText(
+            text: 'No recent activity',
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF98A2B3),
+          ),
+        ),
+      );
+    }
+
     return Column(
       children: controller.recentActivities
           .map((activity) => RecentActivityCard(activity: activity))

@@ -8,7 +8,6 @@ import '../../../../../component/text/common_text.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_icons.dart';
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
-import '../../../home/merchent_home_screen/presentation/controller/merchant_home_controller.dart';
 import '../../../home/merchent_home_screen/presentation/widget/activity_cards.dart';
 import '../controller/merchant_receipt_controller.dart';
 
@@ -24,7 +23,7 @@ class MerchantReceiptScreen extends StatelessWidget {
         builder: (controller) {
           return Column(
             children: [
-              // ── Gradient header (your existing code, unchanged) ──────────
+              // ── Gradient header ──────────
               _buildHeader(controller),
 
               // ── Body ─────────────────────────────────────────────────────
@@ -46,6 +45,11 @@ class MerchantReceiptScreen extends StatelessWidget {
 
                       SizedBox(height: 12.h),
 
+                      // ── Search Field ───────────────────────────────────
+                      _buildSearchField(controller),
+
+                      SizedBox(height: 12.h),
+
                       // ── Results header ─────────────────────────────────
                       _buildResultsHeader(controller),
 
@@ -64,9 +68,6 @@ class MerchantReceiptScreen extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Gradient header — your existing code, untouched
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildHeader(MerchantReceiptController controller) {
     return Container(
       decoration: const BoxDecoration(
@@ -88,7 +89,6 @@ class MerchantReceiptScreen extends StatelessWidget {
           children: [
             SizedBox(height: 12.h),
 
-            // Logo + notification row
             Row(
               children: [
                 SizedBox(width: 10.w),
@@ -100,7 +100,7 @@ class MerchantReceiptScreen extends StatelessWidget {
                 const Spacer(),
                 GestureDetector(
                   onTap: () {
-                    Get.to(()=>NotificationScreen());
+                    Get.to(() => NotificationScreen());
                   },
                   child: Container(
                     width: 42.w,
@@ -131,16 +131,12 @@ class MerchantReceiptScreen extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: AppColors.white,
             ),
-
           ],
         ),
       ),
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Total Sales card
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildTotalSalesCard(MerchantReceiptController controller) {
     return Container(
       width: double.infinity,
@@ -167,11 +163,13 @@ class MerchantReceiptScreen extends StatelessWidget {
             color: Colors.white,
           ),
           SizedBox(height: 6.h),
-          AppText(
-            text: '\$${_formatAmount(controller.totalSales)}',
-            fontSize: 32,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
+          Obx(
+            () => AppText(
+              text: '\$${_formatAmount(controller.totalSales.value)}',
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
           ),
         ],
       ),
@@ -179,28 +177,24 @@ class MerchantReceiptScreen extends StatelessWidget {
   }
 
   String _formatAmount(double amount) {
-    // Format with commas
     final parts = amount.toStringAsFixed(2).split('.');
     final intPart = parts[0].replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (m) => '${m[1]},',
+      (m) => '${m[1]},',
     );
     return '$intPart.${parts[1]}';
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Tab bar — All Receipts | Sent | Draft
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildTabBar(MerchantReceiptController controller) {
     return Obx(() => Row(
-      children: [
-        _buildTab('All Receipts', ReceiptTab.all, controller),
-        SizedBox(width: 10.w),
-        _buildTab('Sent', ReceiptTab.sent, controller),
-        SizedBox(width: 10.w),
-        _buildTab('Draft', ReceiptTab.draft, controller),
-      ],
-    ));
+          children: [
+            _buildTab('All Receipts', ReceiptTab.all, controller),
+            SizedBox(width: 10.w),
+            _buildTab('Sent', ReceiptTab.sent, controller),
+            SizedBox(width: 10.w),
+            _buildTab('Draft', ReceiptTab.draft, controller),
+          ],
+        ));
   }
 
   Widget _buildTab(
@@ -231,68 +225,71 @@ class MerchantReceiptScreen extends StatelessWidget {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Search field (below tabs — white card style)
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildSearchField(MerchantReceiptController controller) {
-    return TextField(
-      onChanged: controller.onSearchChanged,
-      style: TextStyle(fontSize: 13.sp, color: const Color(0xFF101828)),
-      decoration: InputDecoration(
-        hintText: 'Search here...',
-        hintStyle:
-        TextStyle(fontSize: 13.sp, color: const Color(0xFFB0B8C1)),
-        prefixIcon:
-        const Icon(Icons.search, color: Color(0xFFB0B8C1), size: 20),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding:
-        EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12.r),
-          borderSide:
-          const BorderSide(color: Color(0xFF0094DA), width: 1.5),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Obx(
+        () => TextField(
+          controller: controller.searchController,
+          onChanged: controller.onSearchChanged,
+          style: TextStyle(fontSize: 13.sp, color: const Color(0xFF101828)),
+          decoration: InputDecoration(
+            hintText: 'Search here...',
+            hintStyle:
+                TextStyle(fontSize: 13.sp, color: const Color(0xFFB0B8C1)),
+            prefixIcon:
+                const Icon(Icons.search, color: Color(0xFFB0B8C1), size: 20),
+            suffixIcon: controller.searchQuery.value.isNotEmpty
+                ? GestureDetector(
+                    onTap: controller.clearSearch,
+                    child: const Icon(Icons.close,
+                        color: Color(0xFF667085), size: 18),
+                  )
+                : null,
+            filled: false,
+            fillColor: Colors.transparent,
+            contentPadding:
+                EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+          ),
         ),
       ),
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Results header
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildResultsHeader(MerchantReceiptController controller) {
     return Obx(() => Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        AppText(
-          text: 'Recent Receipts',
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textColor,
-        ),
-        AppText(
-          text: '${controller.filteredItems.length} Results',
-          fontSize: 13,
-          fontWeight: FontWeight.w400,
-          color: const Color(0xFF667085),
-        ),
-      ],
-    ));
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            AppText(
+              text: 'Recent Receipts',
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textColor,
+            ),
+            AppText(
+              text: '${controller.filteredItems.length} Results',
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: const Color(0xFF667085),
+            ),
+          ],
+        ));
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // List — reuses existing RecentActivityCard
-  // ─────────────────────────────────────────────────────────────────────────
   Widget _buildList(MerchantReceiptController controller) {
     return Obx(() {
+      if (controller.isLoading.value) {
+        return const Center(
+          child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+        );
+      }
+
       final items = controller.filteredItems;
       if (items.isEmpty) {
         return Center(
@@ -303,11 +300,24 @@ class MerchantReceiptScreen extends StatelessWidget {
           ),
         );
       }
+
       return ListView.builder(
-        padding: EdgeInsets.zero,
+        controller: controller.scrollController,
+        padding: EdgeInsets.only(bottom: 20.h),
         physics: const BouncingScrollPhysics(),
-        itemCount: items.length,
-        itemBuilder: (_, index) => RecentActivityCard(activity: items[index]),
+        itemCount: items.length + (controller.isLoadingMore.value ? 1 : 0),
+        itemBuilder: (_, index) {
+          if (index < items.length) {
+            return RecentActivityCard(activity: items[index]);
+          } else {
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.h),
+              child: const Center(
+                child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+              ),
+            );
+          }
+        },
       );
     });
   }

@@ -2,7 +2,7 @@ class ApiEndPoint {
   static const baseUrl = 'http://10.10.26.188:5010/api/v1/';
   static const imageUrl = 'http://10.10.26.188:5010';
   static const socketUrl = 'http://10.10.26.188:5010';
-  static const refreshToken = '';
+  static const refreshToken = 'auth/refresh-token';
 
   static const signUp = 'users/create-user';
   static const verifyEmail = 'auth/verify-email';
@@ -33,4 +33,7 @@ class ApiEndPoint {
   static const myCustomers = 'customers/my-customers';
   static const createCustomer = 'customers/create';
   static const createReceipt = 'receipts/create';
+  static const singleReceipt = 'receipts/single/';
+  static const merchantOverview = 'analytics/overview/merchant';
+  static const userOverview = 'analytics/overview/user';
 }

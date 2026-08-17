@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../../../../../config/api/api_end_point.dart';
 import '../../../../../../services/api/api_service.dart';
 import '../../../../../../utils/app_snackbar.dart';
+import '../../../../receipts/presentation/controller/merchant_receipt_controller.dart';
+import 'merchant_home_controller.dart';
 
 class LineItemModel {
   final RxString itemName;
@@ -40,7 +42,9 @@ class CustomerModel {
 
     String initials = '';
     final nameParts = nameStr.trim().split(' ');
-    if (nameParts.length >= 2 && nameParts[0].isNotEmpty && nameParts[1].isNotEmpty) {
+    if (nameParts.length >= 2 &&
+        nameParts[0].isNotEmpty &&
+        nameParts[1].isNotEmpty) {
       initials = '${nameParts[0][0]}${nameParts[1][0]}';
     } else if (nameParts.isNotEmpty && nameParts[0].isNotEmpty) {
       initials = nameParts[0].substring(0, nameParts[0].length > 1 ? 2 : 1);
@@ -57,10 +61,10 @@ class CustomerModel {
 }
 
 class CreateReceiptController extends GetxController {
-  // ── Title ──────────────────────────────────────────────────────────────────
+  // Title
   final TextEditingController titleController = TextEditingController();
 
-  // ── Customer ─────────────────────────────────────────────────────────────
+  // Customer
   final TextEditingController searchController = TextEditingController();
   final Rx<CustomerModel?> selectedCustomer = Rx<CustomerModel?>(null);
   final RxList<CustomerModel> searchResults = <CustomerModel>[].obs;
@@ -68,20 +72,20 @@ class CreateReceiptController extends GetxController {
 
   Timer? _debounceTimer;
 
-  // ── Customer Modal ───────────────────────────────────────────────────────
+  // Customer Modal
   final RxBool showCustomerModal = false.obs;
   final RxBool isCreatingCustomer = false.obs;
   final TextEditingController customerEmailController =
       TextEditingController();
   final TextEditingController customerNameController = TextEditingController();
 
-  // ── Line items (starts with 2 empty items) ─────────────────────────────
+  // Line items
   final RxList<LineItemModel> lineItems = <LineItemModel>[
     LineItemModel(),
     LineItemModel(),
   ].obs;
 
-  // ── Tax ──────────────────────────────────────────────────────────────────
+  // Tax
   final TextEditingController taxRateController = TextEditingController();
   final RxDouble taxPercentage = 0.0.obs;
 
@@ -90,17 +94,16 @@ class CreateReceiptController extends GetxController {
     lineItems.refresh();
   }
 
-  // ── Computed totals ───────────────────────────────────────────────────────
+  // Computed totals
   double get subtotal => lineItems.fold(0.0, (sum, item) => sum + item.total);
-
   double get taxAmount => subtotal * (taxPercentage.value / 100.0);
-
   double get grandTotal => subtotal + taxAmount;
 
-  // ── Send Receipt State ────────────────────────────────────────────────────
+  // Action States
   final RxBool isSendingReceipt = false.obs;
+  final RxBool isSavingDraft = false.obs;
 
-  // ── Debounced Search Customer API ─────────────────────────────────────────
+  // Debounced Search Customer API
   void onSearchChanged(String query) {
     _debounceTimer?.cancel();
     final trimmed = query.trim();
@@ -124,7 +127,6 @@ class CreateReceiptController extends GetxController {
         '${ApiEndPoint.myCustomers}?searchTerm=${Uri.encodeComponent(query)}',
       );
 
-      // If user typed a new query in the meantime, ignore stale response
       if (searchController.text.trim() != query) return;
 
       if (response.statusCode == 200) {
@@ -164,7 +166,7 @@ class CreateReceiptController extends GetxController {
     isSearching.value = false;
   }
 
-  // ── Customer Modal Methods ───────────────────────────────────────────────────
+  // Customer Modal Methods
   void showAddCustomerModal() {
     showCustomerModal.value = true;
     customerEmailController.clear();
@@ -177,7 +179,7 @@ class CreateReceiptController extends GetxController {
     customerNameController.clear();
   }
 
-  // ── Create Customer API ───────────────────────────────────────────────────
+  // Create Customer API
   Future<void> addNewCustomer() async {
     if (isCreatingCustomer.value) return;
 
@@ -246,7 +248,7 @@ class CreateReceiptController extends GetxController {
     }
   }
 
-  // ── Line item actions ─────────────────────────────────────────────────────
+  // Line item actions
   void addLineItem() {
     lineItems.add(LineItemModel());
   }
@@ -276,9 +278,9 @@ class CreateReceiptController extends GetxController {
     lineItems.refresh();
   }
 
-  // ── Send receipt API ──────────────────────────────────────────────────────
+  // Send receipt API
   Future<void> onSendReceipt() async {
-    if (isSendingReceipt.value) return;
+    if (isSendingReceipt.value || isSavingDraft.value) return;
 
     if (selectedCustomer.value == null) {
       AppSnackbar.error(
@@ -339,6 +341,7 @@ class CreateReceiptController extends GetxController {
 
       final Map<String, dynamic> payload = {
         "title": title,
+        "status": "sent",
         "customer": selectedCustomer.value!.id,
         "lineItems": validLineItems,
         "subtotal": double.parse(subtotal.toStringAsFixed(2)),
@@ -353,12 +356,11 @@ class CreateReceiptController extends GetxController {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        _refreshParentReceiptLists();
         Get.back();
         AppSnackbar.success(
           title: 'Success',
-          message: response.message.isNotEmpty
-              ? response.message
-              : 'Receipt created successfully!',
+          message: 'Receipt sent successfully!',
         );
       } else {
         AppSnackbar.error(
@@ -374,6 +376,114 @@ class CreateReceiptController extends GetxController {
       AppSnackbar.error(title: 'Error', message: e.toString());
     } finally {
       isSendingReceipt.value = false;
+    }
+  }
+
+  // Save as Draft API
+  Future<void> onSaveAsDraft() async {
+    if (isSendingReceipt.value || isSavingDraft.value) return;
+
+    final String title = titleController.text.trim();
+    if (title.isEmpty) {
+      AppSnackbar.error(
+        title: 'Title Required',
+        message: 'Please enter a receipt title.',
+      );
+      return;
+    }
+
+    final validLineItems = lineItems
+        .where((item) =>
+            item.itemName.value.trim().isNotEmpty &&
+            item.qty.value > 0 &&
+            item.price.value > 0)
+        .map((item) => {
+              "name": item.itemName.value.trim(),
+              "quantity": item.qty.value,
+              "price": item.price.value,
+            })
+        .toList();
+
+    if (validLineItems.isEmpty) {
+      AppSnackbar.error(
+        title: 'Line Items Required',
+        message:
+            'Please add at least one line item with a valid name, quantity, and price.',
+      );
+      return;
+    }
+
+    if (taxRateController.text.trim().isEmpty) {
+      AppSnackbar.error(
+        title: 'Tax Rate Required',
+        message: 'Please enter a tax rate percentage (enter 0 if no tax applies).',
+      );
+      return;
+    }
+
+    if (taxPercentage.value < 0 || taxPercentage.value > 100) {
+      AppSnackbar.error(
+        title: 'Invalid Tax Rate',
+        message: 'Tax percentage must be between 0 and 100.',
+      );
+      return;
+    }
+
+    try {
+      isSavingDraft.value = true;
+
+      final Map<String, dynamic> payload = {
+        "title": title,
+        "status": "draft",
+        "lineItems": validLineItems,
+        "subtotal": double.parse(subtotal.toStringAsFixed(2)),
+        "taxPercentage": double.parse(taxPercentage.value.toStringAsFixed(2)),
+        "taxAmount": double.parse(taxAmount.toStringAsFixed(2)),
+        "total": double.parse(grandTotal.toStringAsFixed(2)),
+      };
+
+      if (selectedCustomer.value != null) {
+        payload["customer"] = selectedCustomer.value!.id;
+      }
+
+      final response = await ApiService.post(
+        ApiEndPoint.createReceipt,
+        body: payload,
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        _refreshParentReceiptLists();
+        Get.back();
+        AppSnackbar.success(
+          title: 'Success',
+          message: 'Receipt saved as draft successfully!',
+        );
+      } else {
+        AppSnackbar.error(
+          title: 'Error',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to save draft.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ onSaveAsDraft error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(title: 'Error', message: e.toString());
+    } finally {
+      isSavingDraft.value = false;
+    }
+  }
+
+  void _refreshParentReceiptLists() {
+    if (Get.isRegistered<MerchantHomeController>()) {
+      final homeCtrl = Get.find<MerchantHomeController>();
+      homeCtrl.fetchMerchantOverview();
+      homeCtrl.fetchRecentActivities();
+    }
+    if (Get.isRegistered<MerchantReceiptController>()) {
+      final receiptCtrl = Get.find<MerchantReceiptController>();
+      receiptCtrl.fetchReceipts(isRefresh: true);
     }
   }
 

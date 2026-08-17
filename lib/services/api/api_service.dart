@@ -1,11 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart' hide Response, FormData, MultipartFile;
 import 'package:dio/dio.dart';
 import 'package:mime/mime.dart';
 import '../../config/api/api_end_point.dart';
+import '../../config/route/app_routes.dart';
+import '../../utils/app_snackbar.dart';
 import '../../utils/constants/app_string.dart';
 import '../../utils/log/api_log.dart';
+import '../storage/storage_keys.dart';
 import '../storage/storage_services.dart';
 import 'api_client.dart';
 import 'api_response_model.dart';
@@ -13,44 +18,201 @@ import 'multipart_helper.dart';
 
 class ApiService {
   static final Dio _dio = _getMyDio();
+  static bool _isHandlingSessionExpiration = false;
+  static bool _isRefreshingToken = false;
+  static final List<Completer<bool>> _refreshCompleters = [];
+
+  /// Refresh Access Token API Call (auth/refresh-token)
+  static Future<bool> tryRefreshAccessToken() async {
+    final storedRefreshToken = LocalStorage.refreshToken;
+    if (storedRefreshToken.isEmpty) {
+      debugPrint('❌ Cannot refresh token: LocalStorage.refreshToken is empty!');
+      return false;
+    }
+
+    if (_isRefreshingToken) {
+      final completer = Completer<bool>();
+      _refreshCompleters.add(completer);
+      return completer.future;
+    }
+
+    _isRefreshingToken = true;
+
+    try {
+      final refreshDio = Dio(
+        BaseOptions(
+          baseUrl: ApiEndPoint.baseUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 15),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $storedRefreshToken',
+          },
+        ),
+      );
+
+      debugPrint('🔄 Attempting to refresh access token with auth/refresh-token...');
+
+      final response = await refreshDio.post(
+        ApiEndPoint.refreshToken,
+        data: {
+          'refreshToken': storedRefreshToken,
+          'token': storedRefreshToken,
+        },
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final Map<String, dynamic> dataMap =
+            response.data is Map ? Map<String, dynamic>.from(response.data) : {};
+
+        String? newAccessToken;
+        String? newRefreshToken;
+
+        if (dataMap['data'] is Map) {
+          final d = dataMap['data'];
+          newAccessToken = d['accessToken']?.toString() ?? d['token']?.toString();
+          newRefreshToken = d['refreshToken']?.toString();
+        }
+        newAccessToken ??=
+            dataMap['accessToken']?.toString() ?? dataMap['token']?.toString();
+        newRefreshToken ??= dataMap['refreshToken']?.toString();
+
+        if (newAccessToken != null && newAccessToken.isNotEmpty) {
+          LocalStorage.token = newAccessToken;
+          await LocalStorage.setString(LocalStorageKeys.token, newAccessToken);
+
+          if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+            LocalStorage.refreshToken = newRefreshToken;
+            await LocalStorage.setString(
+                LocalStorageKeys.refreshToken, newRefreshToken);
+          }
+
+          debugPrint('✅ Access Token refreshed successfully: $newAccessToken');
+
+          for (var completer in _refreshCompleters) {
+            if (!completer.isCompleted) completer.complete(true);
+          }
+          _refreshCompleters.clear();
+          return true;
+        }
+      }
+    } catch (e, s) {
+      debugPrint('❌ refreshAccessToken error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      _isRefreshingToken = false;
+    }
+
+    for (var completer in _refreshCompleters) {
+      if (!completer.isCompleted) completer.complete(false);
+    }
+    _refreshCompleters.clear();
+    return false;
+  }
+
+  /// Global Session Expiration & Token Removal Handler
+  static void handleSessionExpired([String? customMessage]) {
+    if (_isHandlingSessionExpiration) return;
+    _isHandlingSessionExpiration = true;
+
+    // 1. Remove all token & user storage data
+    LocalStorage.removeAllPrefData();
+
+    // 2. Display notification & redirect to onboarding screen
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppSnackbar.error(
+        title: "Session Expired",
+        message: customMessage ??
+            "Your session has expired. Please log in again to continue.",
+      );
+      Get.offAllNamed(AppRoutes.onboarding);
+
+      Future.delayed(const Duration(seconds: 2), () {
+        _isHandlingSessionExpiration = false;
+      });
+    });
+  }
+
+  static bool isSessionExpiredPayload(dynamic data) {
+    if (data is Map) {
+      final msg = data['message']?.toString().toLowerCase() ?? '';
+      if (msg.contains('session expired') ||
+          msg.contains('jwt expired') ||
+          msg == 'unauthorized') {
+        return true;
+      }
+      final errMsgs = data['errorMessages'];
+      if (errMsgs is List) {
+        for (var err in errMsgs) {
+          if (err is Map) {
+            final m = err['message']?.toString().toLowerCase() ?? '';
+            if (m.contains('session expired') ||
+                m.contains('log in again') ||
+                m.contains('jwt expired')) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  static String? extractErrorMessage(dynamic data) {
+    if (data is Map) {
+      final errMsgs = data['errorMessages'];
+      if (errMsgs is List && errMsgs.isNotEmpty && errMsgs.first is Map) {
+        final m = errMsgs.first['message']?.toString();
+        if (m != null && m.isNotEmpty) return m;
+      }
+      final msg = data['message']?.toString();
+      if (msg != null && msg.isNotEmpty && msg != 'Session Expired') return msg;
+    }
+    return null;
+  }
 
   /// ========== [ HTTP METHODS ] ========== ///
   static Future<ApiResponseModel> post(
     String url, {
     dynamic body,
     Map<String, String>? header,
-  }) => _request(url, "POST", body: body, header: header);
+  }) =>
+      _request(url, "POST", body: body, header: header);
 
   static Future<ApiResponseModel> get(
     String url, {
     Map<String, String>? header,
-  }) => _request(url, "GET", header: header);
+  }) =>
+      _request(url, "GET", header: header);
 
   static Future<ApiResponseModel> put(
     String url, {
     dynamic body,
     Map<String, String>? header,
-  }) => _request(url, "PUT", body: body, header: header);
+  }) =>
+      _request(url, "PUT", body: body, header: header);
 
   static Future<ApiResponseModel> patch(
     String url, {
     dynamic body,
     Map<String, String>? header,
-  }) => _request(url, "PATCH", body: body, header: header);
+  }) =>
+      _request(url, "PATCH", body: body, header: header);
 
   static Future<ApiResponseModel> delete(
     String url, {
     dynamic body,
     Map<String, String>? header,
-  }) => _request(url, "DELETE", body: body, header: header);
+  }) =>
+      _request(url, "DELETE", body: body, header: header);
 
   static Future<ApiResponseModel> multipartImage(
-      String url, {
-        Map<String, String> header = const {},
-        Map<dynamic, dynamic> body = const {},
-        String method = "POST",
-        List files = const [],
-      }) async {
+    String url, {
+    Map<String, String> header = const {},
+    Map<dynamic, dynamic> body = const {},
+    String method = "POST",
+    List files = const [],
+  }) async {
     FormData formData = FormData();
 
     for (var item in files) {
@@ -77,10 +239,8 @@ class ApiService {
 
     body.forEach((key, value) {
       if (key == "services" && value is List) {
-        // Some backends prefer this format for multipart arrays:
         for (var id in value) {
           formData.fields.add(MapEntry("services[]", id.toString()));
-          // OR try without brackets: MapEntry("services", id.toString())
         }
       } else if (value is List || value is Map) {
         formData.fields.add(MapEntry(key, jsonEncode(value)));
@@ -115,10 +275,9 @@ class ApiService {
           await MultipartFile.fromFile(
             imagePath,
             filename: "$imageName.$extension",
-            contentType:
-                mimeType != null
-                    ? DioMediaType.parse(mimeType)
-                    : DioMediaType.parse("image/jpeg"),
+            contentType: mimeType != null
+                ? DioMediaType.parse(mimeType)
+                : DioMediaType.parse("image/jpeg"),
           ),
         ),
       );
@@ -191,6 +350,7 @@ class ApiService {
         } else if (error.response?.data != null) {
           errData = {"message": error.response?.data.toString()};
         }
+
         return ApiResponseModel(
           error.response?.statusCode,
           errData,
@@ -228,10 +388,50 @@ Dio _getMyDio() {
               options.baseUrl.startsWith("http") ? "" : ApiEndPoint.baseUrl;
         handler.next(options);
       },
-      onResponse: (response, handler) {
+      onResponse: (response, handler) async {
+        if (response.statusCode == 401 ||
+            ApiService.isSessionExpiredPayload(response.data)) {
+          if (!response.requestOptions.path.contains(ApiEndPoint.refreshToken) &&
+              !response.requestOptions.path.contains(ApiEndPoint.signIn)) {
+            final refreshed = await ApiService.tryRefreshAccessToken();
+            if (refreshed) {
+              try {
+                final requestOptions = response.requestOptions;
+                requestOptions.headers['Authorization'] =
+                    'Bearer ${LocalStorage.token}';
+                final retryResponse = await dio.fetch(requestOptions);
+                return handler.resolve(retryResponse);
+              } catch (_) {}
+            }
+          }
+          ApiService.handleSessionExpired(
+              ApiService.extractErrorMessage(response.data));
+          return;
+        }
         handler.next(response);
       },
-      onError: (error, handler) {
+      onError: (error, handler) async {
+        final res = error.response;
+        if (res != null &&
+            (res.statusCode == 401 ||
+                ApiService.isSessionExpiredPayload(res.data))) {
+          if (!error.requestOptions.path.contains(ApiEndPoint.refreshToken) &&
+              !error.requestOptions.path.contains(ApiEndPoint.signIn)) {
+            final refreshed = await ApiService.tryRefreshAccessToken();
+            if (refreshed) {
+              try {
+                final requestOptions = error.requestOptions;
+                requestOptions.headers['Authorization'] =
+                    'Bearer ${LocalStorage.token}';
+                final retryResponse = await dio.fetch(requestOptions);
+                return handler.resolve(retryResponse);
+              } catch (_) {}
+            }
+          }
+          ApiService.handleSessionExpired(
+              ApiService.extractErrorMessage(res.data));
+          return;
+        }
         handler.next(error);
       },
     ),
