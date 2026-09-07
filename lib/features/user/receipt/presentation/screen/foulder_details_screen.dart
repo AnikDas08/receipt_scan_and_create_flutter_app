@@ -8,10 +8,8 @@ import '../../../../../component/text/common_text.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_icons.dart';
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
-import '../../../home/presentation/controller/user_home_controller.dart';
 import '../../../home/presentation/widget/recent_archeive_card.dart';
 import '../container/folder_details_controller.dart';
-import '../widget/folder_list.dart';
 
 class FoulderDetailsScreen extends StatelessWidget {
   const FoulderDetailsScreen({super.key});
@@ -193,18 +191,27 @@ class FoulderDetailsScreen extends StatelessWidget {
                   }
 
                   if (controller.filteredArchives.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                    return RefreshIndicator(
+                      onRefresh: () => controller.fetchReceiptsByFolder(),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         children: [
-                          Icon(Icons.receipt_long_outlined,
-                              size: 48, color: Colors.grey.shade300),
-                          SizedBox(height: 8.h),
-                          Text(
-                            'No receipts found',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: Colors.grey.shade400,
+                          SizedBox(height: 120.h),
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.receipt_long_outlined,
+                                    size: 48, color: Colors.grey.shade300),
+                                SizedBox(height: 8.h),
+                                Text(
+                                  'No receipts found',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.grey.shade400,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -212,17 +219,19 @@ class FoulderDetailsScreen extends StatelessWidget {
                     );
                   }
 
-                  return ListView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    itemCount: controller.filteredArchives.length,
-                    itemBuilder: (context, index) {
-                      return RecentArchiveCard(
-                        archive: controller.filteredArchives[index],
-                        onTap: () => controller.onArchiveTap(controller.filteredArchives[index]),
-                      );
-                    },
+                  return RefreshIndicator(
+                    onRefresh: () => controller.fetchReceiptsByFolder(),
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                      itemCount: controller.filteredArchives.length,
+                      itemBuilder: (context, index) {
+                        return RecentArchiveCard(
+                          archive: controller.filteredArchives[index],
+                          onTap: () => controller.onArchiveTap(controller.filteredArchives[index]),
+                        );
+                      },
+                    ),
                   );
                 }),
               ),
@@ -232,5 +241,4 @@ class FoulderDetailsScreen extends StatelessWidget {
       ),
     );
   }
-
 }

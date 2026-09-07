@@ -10,7 +10,6 @@ import '../../../../../utils/constants/app_icons.dart';
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../container/rezipt_controller.dart';
 import '../widget/folder_list.dart';
-import 'foulder_details_screen.dart';
 
 class ReceiptScreen extends StatelessWidget {
   const ReceiptScreen({super.key});
@@ -165,18 +164,27 @@ class ReceiptScreen extends StatelessWidget {
                   }
 
                   if (controller.filteredFolders.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                    return RefreshIndicator(
+                      onRefresh: () => controller.fetchFolders(),
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         children: [
-                          Icon(Icons.folder_off_outlined,
-                              size: 48, color: Colors.grey.shade300),
-                          SizedBox(height: 8.h),
-                          Text(
-                            'No folders found',
-                            style: TextStyle(
-                              fontSize: 14.sp,
-                              color: Colors.grey.shade400,
+                          SizedBox(height: 120.h),
+                          Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.folder_off_outlined,
+                                    size: 48, color: Colors.grey.shade300),
+                                SizedBox(height: 8.h),
+                                Text(
+                                  'No folders found',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.grey.shade400,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -184,16 +192,20 @@ class ReceiptScreen extends StatelessWidget {
                     );
                   }
 
-                  return ListView.builder(
-                    padding: EdgeInsets.only(bottom: 90.h),
-                    itemCount: controller.filteredFolders.length,
-                    itemBuilder: (context, index) {
-                      final folder = controller.filteredFolders[index];
-                      return FolderListCard(
-                        folder: folder,
-                        onTap: () => controller.onFolderTap(folder),
-                      );
-                    },
+                  return RefreshIndicator(
+                    onRefresh: () => controller.fetchFolders(),
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.only(bottom: 90.h),
+                      itemCount: controller.filteredFolders.length,
+                      itemBuilder: (context, index) {
+                        final folder = controller.filteredFolders[index];
+                        return FolderListCard(
+                          folder: folder,
+                          onTap: () => controller.onFolderTap(folder),
+                        );
+                      },
+                    ),
                   );
                 }),
               ),

@@ -1,8 +1,12 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/config/api/api_end_point.dart';
+import 'package:rizipt_receipt_app/services/api/api_service.dart';
 import '../../../camera/presentation/screens/details_screen.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
 
 class FolderDetailsController extends GetxController {
+  final RxString folderId = ''.obs;
   final RxString folderName = ''.obs;
   final RxList<RecentArchive> allArchives = <RecentArchive>[].obs;
   final RxList<RecentArchive> filteredArchives = <RecentArchive>[].obs;
@@ -12,59 +16,46 @@ class FolderDetailsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // Get folder name from arguments
+    // Get folder id and name from arguments
     final arguments = Get.arguments;
-    if (arguments is String) {
+    if (arguments is Map) {
+      folderId.value = arguments['id']?.toString() ?? '';
+      folderName.value = arguments['name']?.toString() ?? '';
+    } else if (arguments is String) {
       folderName.value = arguments;
     }
-    _loadArchives();
+
+    fetchReceiptsByFolder();
+
     debounce(searchQuery, (_) => _filterArchives(),
         time: const Duration(milliseconds: 300));
   }
 
-  void _loadArchives() {
-    isLoading.value = true;
+  Future<void> fetchReceiptsByFolder() async {
+    try {
+      isLoading.value = true;
+      final String url = folderId.value.isNotEmpty
+          ? '${ApiEndPoint.receipts}?folder=${folderId.value}'
+          : ApiEndPoint.receipts;
 
-    
-    // Mock data - same as home controller but for folder details
-    final mockArchives = [
-      RecentArchive(
-        title: "Receipt 1",
-        date: "Created 12/02/2026",
-        tag: "FOOD & DRINK",
-        totalQty: 8,
-        items: 5,
-        amount: 12.40,
-      ),
-      RecentArchive(
-        title: "Receipt 2",
-        date: "Created 12/02/2026",
-        tag: "GROCERY",
-        totalQty: 12,
-        items: 8,
-        amount: 45.67,
-      ),
-      RecentArchive(
-        title: "Receipt 3",
-        date: "Created 11/02/2026",
-        tag: "TRANSPORT",
-        totalQty: 2,
-        items: 2,
-        amount: 8.50,
-      ),
-      RecentArchive(
-        title: "Receipt 4",
-        date: "Created 11/02/2026",
-        tag: "SHOPPING",
-        totalQty: 5,
-        items: 3,
-        amount: 123.99,
-      ),
-    ];
-    
-    allArchives.assignAll(mockArchives);
-    filteredArchives.assignAll(mockArchives);
-    isLoading.value = false;
+      final response = await ApiService.get(url);
+      if (response.statusCode == 200) {
+        final List<dynamic> list =
+            response.data['data'] is List ? response.data['data'] : [];
+
+        final archives = list
+            .map((e) => RecentArchive.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+
+        allArchives.assignAll(archives);
+        _filterArchives();
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchReceiptsByFolder error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   void _filterArchives() {
@@ -73,8 +64,8 @@ class FolderDetailsController extends GetxController {
       filteredArchives.assignAll(allArchives);
     } else {
       filteredArchives.assignAll(allArchives.where(
-            (a) =>
-        a.title.toLowerCase().contains(q) ||
+        (a) =>
+            a.title.toLowerCase().contains(q) ||
             a.tag.toLowerCase().contains(q) ||
             a.date.toLowerCase().contains(q),
       ));
@@ -84,7 +75,21 @@ class FolderDetailsController extends GetxController {
   void onSearchChanged(String value) => searchQuery.value = value;
 
   void onArchiveTap(RecentArchive archive) {
-    Get.to(() => ScannedDetailsScreen());
+    if (archive.rawData != null) {
+      Get.to(
+        () => const ScannedDetailsScreen(),
+        arguments: {
+          'receipt': archive.rawData,
+          'receiptImageUrl': archive.rawData?['image']?.toString() ?? '',
+          'merchantName': (archive.rawData?['merchant'] is Map)
+              ? (archive.rawData?['merchant']['businessName']?.toString() ??
+                  archive.title)
+              : archive.title,
+        },
+      );
+    } else {
+      Get.to(() => const ScannedDetailsScreen());
+    }
   }
 
   void onCameraTap() {}

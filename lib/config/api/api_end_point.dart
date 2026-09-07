@@ -1,7 +1,7 @@
 class ApiEndPoint {
-  static const baseUrl = 'http://10.10.26.188:5010/api/v1/';
-  static const imageUrl = 'http://10.10.26.188:5010';
-  static const socketUrl = 'http://10.10.26.188:5010';
+  static const baseUrl = 'https://rahad5001.naimulhassan.me/api/v1/';
+  static const imageUrl = 'https://rahad5001.naimulhassan.me';
+  static const socketUrl = 'https://rahad5001.naimulhassan.me';
   static const refreshToken = 'auth/refresh-token';
 
   static const signUp = 'users/create-user';
@@ -36,4 +36,5 @@ class ApiEndPoint {
   static const singleReceipt = 'receipts/single/';
   static const merchantOverview = 'analytics/overview/merchant';
   static const userOverview = 'analytics/overview/user';
+  static const myFolders = 'folders/my-folders';
 }

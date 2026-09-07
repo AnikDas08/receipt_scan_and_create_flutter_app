@@ -222,7 +222,13 @@ class HomeController extends GetxController {
   }
 
   void onArchiveTap(RecentArchive archive) {
-    Get.to(() => ScannedDetailsScreen());
+    Get.to(
+      () => const ScannedDetailsScreen(),
+      arguments: {
+        'id': archive.id,
+        'receipt': archive.rawData,
+      },
+    );
   }
 
   bool isOverviewLoading = false;

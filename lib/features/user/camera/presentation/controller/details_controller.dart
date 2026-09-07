@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/config/api/api_end_point.dart';
+import 'package:rizipt_receipt_app/services/api/api_service.dart';
 
 /// Model representing a single purchase line item
 class PurchaseItem {
@@ -16,10 +19,12 @@ class PurchaseItem {
 
   factory PurchaseItem.fromJson(Map<String, dynamic> json) {
     return PurchaseItem(
-      name: json['name'] as String,
-      description: json['description'] as String,
-      amount: (json['amount'] as num).toDouble(),
-      quantity: json['quantity'] as int,
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      amount: (json['price'] != null)
+          ? (json['price'] as num).toDouble()
+          : ((json['amount'] as num?)?.toDouble() ?? 0.0),
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
     );
   }
 
@@ -34,111 +39,190 @@ class PurchaseItem {
 class ScannedDetailsController extends GetxController {
   // ── Observable state ──────────────────────────────────────────────────────
 
-  final merchantName = 'Starbucks'.obs;
-  final merchantType = 'Merchant'.obs;
-  final category = 'FOOD & DRINK'.obs;
+  final receiptId = ''.obs;
+  final receiptTitle = ''.obs;
+  final receiptUid = ''.obs;
   final receiptImageUrl = ''.obs;
 
-  final date = 'October 23, 2025,\n09:12 AM'.obs;
-  final reference = '#APL - 987657'.obs;
+  final merchantName = ''.obs;
+  final merchantAddress = ''.obs;
+  final merchantPhone = ''.obs;
+  final merchantCategory = 'RETAIL'.obs;
 
-  final items = <PurchaseItem>[
-    PurchaseItem(
-      name: 'Bespoke Design System Consulting',
-      description: 'Tier 3 Audit + Implementation',
-      amount: 850.00,
-      quantity: 1,
-    ),
-    PurchaseItem(
-      name: 'Annual Hosting License',
-      description: 'Enterprise Cloud Cluster',
-      amount: 350.00,
-      quantity: 1,
-    ),
-    PurchaseItem(
-      name: 'Premium Support Add-on',
-      description: '24/7 Slack Connect',
-      amount: 40.50,
-      quantity: 1,
-    ),
-  ].obs;
+  final reference = ''.obs;
+  final date = ''.obs;
 
-  final taxPercent = 0.obs; // e.g. 0 for 0%
+  final items = <PurchaseItem>[].obs;
+
+  final subtotal = 0.0.obs;
+  final taxPercentage = 0.0.obs;
+  final taxAmount = 0.0.obs;
+  final totalPaid = 0.0.obs;
+
   final isLoading = false.obs;
   final isSaved = false.obs;
-
-  // ── Computed / derived values ─────────────────────────────────────────────
-
-  double get subtotal =>
-      items.fold(0.0, (sum, item) => sum + item.amount * item.quantity);
-
-  double get taxAmount => subtotal * (taxPercent.value / 100);
-
-  double get totalPaid => subtotal + taxAmount;
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
   @override
   void onInit() {
     super.onInit();
-    // Optionally load data from arguments or an API here
     _loadFromArguments();
   }
 
-  // ── Private helpers ───────────────────────────────────────────────────────
+  // ── Data Loading & API Fetch ──────────────────────────────────────────────
 
   void _loadFromArguments() {
     final args = Get.arguments;
-    if (args == null || args is! Map<String, dynamic>) return;
+    if (args == null) return;
 
-    if (args['merchantName'] != null) {
-      merchantName.value = args['merchantName'] as String;
+    if (args is Map<String, dynamic>) {
+      // 1. If receipt map is passed directly, populate immediately
+      if (args['receipt'] is Map) {
+        _populateFromData(Map<String, dynamic>.from(args['receipt']));
+      }
+
+      // 2. If an ID is provided, fetch latest from receipts/single/:id
+      final id = args['id']?.toString() ??
+          (args['receipt'] is Map ? args['receipt']['_id']?.toString() : null);
+
+      if (id != null && id.isNotEmpty) {
+        receiptId.value = id;
+        fetchReceiptDetails(id);
+      }
+
+      // 3. Fallback direct fields (e.g. from camera scan)
+      if (args['receiptImageUrl'] != null && receiptImageUrl.isEmpty) {
+        receiptImageUrl.value = args['receiptImageUrl'] as String;
+      }
+      if (args['merchantName'] != null && merchantName.isEmpty) {
+        merchantName.value = args['merchantName'] as String;
+      }
+      if (args['category'] != null && merchantCategory.value == 'RETAIL') {
+        merchantCategory.value = args['category'] as String;
+      }
+      if (args['date'] != null && date.isEmpty) {
+        date.value = args['date'] as String;
+      }
+      if (args['reference'] != null && reference.isEmpty) {
+        reference.value = args['reference'] as String;
+      }
+      if (args['items'] != null && items.isEmpty) {
+        final rawList = args['items'] as List<dynamic>;
+        items.assignAll(
+          rawList.map((e) => PurchaseItem.fromJson(e as Map<String, dynamic>)),
+        );
+      }
+    } else if (args is String && args.isNotEmpty) {
+      // Direct string ID
+      receiptId.value = args;
+      fetchReceiptDetails(args);
     }
-    if (args['merchantType'] != null) {
-      merchantType.value = args['merchantType'] as String;
+  }
+
+  /// Fetches single receipt details from API: receipts/single/:id
+  Future<void> fetchReceiptDetails(String id) async {
+    try {
+      isLoading.value = true;
+      final response = await ApiService.get('${ApiEndPoint.singleReceipt}$id');
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> bodyData =
+            response.data['data'] is Map ? response.data['data'] : {};
+        _populateFromData(bodyData);
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchReceiptDetails error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isLoading.value = false;
     }
-    if (args['category'] != null) {
-      category.value = args['category'] as String;
+  }
+
+  void _populateFromData(Map<String, dynamic> data) {
+    receiptId.value = data['_id']?.toString() ?? receiptId.value;
+    receiptTitle.value = data['title']?.toString() ?? '';
+    receiptUid.value = data['uid']?.toString() ?? '';
+
+    // Image
+    final img = data['image']?.toString() ?? '';
+    if (img.isNotEmpty) {
+      receiptImageUrl.value = img;
     }
-    if (args['receiptImageUrl'] != null) {
-      receiptImageUrl.value = args['receiptImageUrl'] as String;
+
+    // Merchant Info
+    if (data['merchant'] is Map) {
+      final m = data['merchant'] as Map<String, dynamic>;
+      merchantName.value = m['businessName']?.toString() ?? '';
+      merchantAddress.value = m['address']?.toString() ?? '';
+      merchantPhone.value = m['phone']?.toString() ?? '';
+    } else if (data['merchant'] is String) {
+      merchantName.value = data['merchant'].toString();
     }
-    if (args['date'] != null) date.value = args['date'] as String;
-    if (args['reference'] != null) reference.value = args['reference'] as String;
-    if (args['taxPercent'] != null) {
-      taxPercent.value = args['taxPercent'] as int;
+    if (merchantName.value.isEmpty && receiptTitle.value.isNotEmpty) {
+      merchantName.value = receiptTitle.value.replaceAll('Receipt', '').trim();
     }
-    if (args['items'] != null) {
-      final rawList = args['items'] as List<dynamic>;
+
+    // Category
+    final cat = data['category']?.toString() ?? '';
+    if (cat.isNotEmpty) {
+      merchantCategory.value = cat;
+    }
+
+    // Reference
+    reference.value = data['reference']?.toString() ?? '';
+
+    // Date formatting (e.g. 07/09/2026 10:30 AM)
+    final isoDate = data['createdAt']?.toString() ?? '';
+    if (isoDate.isNotEmpty) {
+      try {
+        final dt = DateTime.parse(isoDate).toLocal();
+        final day = dt.day.toString().padLeft(2, '0');
+        final month = dt.month.toString().padLeft(2, '0');
+        final year = dt.year;
+        final hour = dt.hour > 12
+            ? (dt.hour - 12)
+            : (dt.hour == 0 ? 12 : dt.hour);
+        final min = dt.minute.toString().padLeft(2, '0');
+        final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+        date.value = '$day/$month/$year $hour:$min $ampm';
+      } catch (_) {
+        date.value = isoDate;
+      }
+    }
+
+    // Line items
+    if (data['lineItems'] is List) {
+      final list = data['lineItems'] as List;
       items.assignAll(
-        rawList.map((e) => PurchaseItem.fromJson(e as Map<String, dynamic>)),
+        list.map((e) => PurchaseItem.fromJson(Map<String, dynamic>.from(e))),
       );
     }
+
+    // Totals
+    final numSub = data['subtotal'];
+    if (numSub is num) subtotal.value = numSub.toDouble();
+
+    final numTaxPercent = data['taxPercentage'];
+    if (numTaxPercent is num) taxPercentage.value = numTaxPercent.toDouble();
+
+    final numTaxAmount = data['taxAmount'];
+    if (numTaxAmount is num) taxAmount.value = numTaxAmount.toDouble();
+
+    final numTotal = data['total'];
+    if (numTotal is num) totalPaid.value = numTotal.toDouble();
   }
 
   // ── Public actions ────────────────────────────────────────────────────────
 
-  /// Called when the user taps EDIT
   void onEdit() {
-    /*Get.toNamed('/edit-scanned-details', arguments: {
-      'merchantName': merchantName.value,
-      'merchantType': merchantType.value,
-      'category': category.value,
-      'date': date.value,
-      'reference': reference.value,
-      'taxPercent': taxPercent.value,
-      'items': items.map((e) => e.toJson()).toList(),
-    });*/
+    // Navigate to edit or trigger edit workflow
   }
 
-  /// Called when the user taps Save
   Future<void> onSave() async {
     if (isLoading.value) return;
     try {
       isLoading.value = true;
-
-      // TODO: replace with your actual save / API call
-      await Future.delayed(const Duration(milliseconds: 800));
+      await Future.delayed(const Duration(milliseconds: 600));
 
       isSaved.value = true;
       Get.snackbar(
@@ -147,7 +231,7 @@ class ScannedDetailsController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
         duration: const Duration(seconds: 2),
       );
-      Get.back(result: _buildSavePayload());
+      Get.back();
     } catch (e) {
       Get.snackbar(
         'Error',
@@ -158,32 +242,4 @@ class ScannedDetailsController extends GetxController {
       isLoading.value = false;
     }
   }
-
-  /// Builds the data payload returned to the previous screen on save.
-  Map<String, dynamic> _buildSavePayload() => {
-    'merchantName': merchantName.value,
-    'merchantType': merchantType.value,
-    'category': category.value,
-    'date': date.value,
-    'reference': reference.value,
-    'taxPercent': taxPercent.value,
-    'subtotal': subtotal,
-    'taxAmount': taxAmount,
-    'totalPaid': totalPaid,
-    'items': items.map((e) => e.toJson()).toList(),
-  };
-
-  // ── Utility: mutate items (useful from an edit screen) ────────────────────
-
-  void addItem(PurchaseItem item) => items.add(item);
-
-  void removeItemAt(int index) {
-    if (index >= 0 && index < items.length) items.removeAt(index);
-  }
-
-  void updateItem(int index, PurchaseItem updated) {
-    if (index >= 0 && index < items.length) items[index] = updated;
-  }
-
-  void updateTaxPercent(int percent) => taxPercent.value = percent.clamp(0, 100);
 }

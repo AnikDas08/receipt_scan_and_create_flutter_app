@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rizipt_receipt_app/config/api/api_end_point.dart';
 import 'package:rizipt_receipt_app/features/user/receipt/presentation/screen/foulder_details_screen.dart';
+import 'package:rizipt_receipt_app/services/api/api_service.dart';
 
 // ── Models ─────────────────────────────────────────────────────────────────
 
@@ -8,12 +10,39 @@ class FolderItem {
   final String id;
   final String name;
   final String createdDate;
+  final Map<String, dynamic>? rawData;
 
   FolderItem({
     required this.id,
     required this.name,
     required this.createdDate,
+    this.rawData,
   });
+
+  factory FolderItem.fromJson(Map<String, dynamic> json) {
+    final String id = json['_id']?.toString() ?? '';
+    final String name = json['name']?.toString() ?? 'Untitled Folder';
+    final String isoDate = json['createdAt']?.toString() ?? '';
+    String formattedDate = 'Created N/A';
+    if (isoDate.isNotEmpty) {
+      try {
+        final DateTime dt = DateTime.parse(isoDate).toLocal();
+        final day = dt.day.toString().padLeft(2, '0');
+        final month = dt.month.toString().padLeft(2, '0');
+        final year = dt.year;
+        formattedDate = 'Created $day/$month/$year';
+      } catch (_) {
+        formattedDate = 'Created ${isoDate.split("T").first}';
+      }
+    }
+
+    return FolderItem(
+      id: id,
+      name: name,
+      createdDate: formattedDate,
+      rawData: json,
+    );
+  }
 }
 
 class RecentArchive {
@@ -80,24 +109,32 @@ class ReceiptController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _loadFolders();
+    fetchFolders();
     debounce(searchQuery, (_) => _filterFolders(),
         time: const Duration(milliseconds: 300));
   }
 
-  void _loadFolders() {
-    isLoading.value = true;
-    final mock = List.generate(
-      10,
-          (i) => FolderItem(
-        id: 'folder_$i',
-        name: 'Starbucks',
-        createdDate: 'Created 12-02-2026',
-      ),
-    );
-    allFolders.assignAll(mock);
-    filteredFolders.assignAll(mock);
-    isLoading.value = false;
+  Future<void> fetchFolders() async {
+    try {
+      isLoading.value = true;
+      final response = await ApiService.get(ApiEndPoint.myFolders);
+      if (response.statusCode == 200) {
+        final List<dynamic> list =
+            response.data['data'] is List ? response.data['data'] : [];
+
+        final folders = list
+            .map((e) => FolderItem.fromJson(Map<String, dynamic>.from(e)))
+            .toList();
+
+        allFolders.assignAll(folders);
+        _filterFolders();
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchFolders error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   void _filterFolders() {
@@ -116,7 +153,13 @@ class ReceiptController extends GetxController {
   void onSearchChanged(String value) => searchQuery.value = value;
 
   void onFolderTap(FolderItem folder) {
-    Get.to(() => FoulderDetailsScreen(), arguments: folder.name);
+    Get.to(
+      () => const FoulderDetailsScreen(),
+      arguments: {
+        'id': folder.id,
+        'name': folder.name,
+      },
+    );
   }
 
   void onCameraTap() {}
