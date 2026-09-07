@@ -10,6 +10,7 @@ import '../../../../../component/image/common_image.dart';
 import '../controller/user_home_controller.dart';
 import '../widget/curated_offer_card.dart';
 import '../widget/recent_archeive_card.dart';
+import 'offer_details_screen.dart';
 import '../../../../../../../utils/constants/app_colors.dart';
 import '../../../../../../../utils/constants/app_string.dart';
 import '../../../../../../../utils/constants/app_icons.dart';
@@ -295,9 +296,13 @@ class HomeScreen extends StatelessWidget {
                             separatorBuilder: (_, __) =>
                                 const SizedBox(width: 12),
                             itemBuilder: (context, index) {
+                              final offer = controller.curatedOffers[index];
                               return CuratedOfferCard(
-                                offer: controller.curatedOffers[index],
-                                onTap: () {},
+                                offer: offer,
+                                onTap: () => Get.to(
+                                  () => const OfferDetailScreen(),
+                                  arguments: offer,
+                                ),
                               );
                             },
                           ),

@@ -109,7 +109,7 @@ class ReceiptScreen extends StatelessWidget {
                           onChanged: controller.onSearchChanged,
                           style: TextStyle(
                             fontSize: 14.sp,
-                            color: const Color(0xFF1A1A2E),
+                            color: Colors.white,
                           ),
                           decoration: InputDecoration(
                             hintText: 'Search here...',

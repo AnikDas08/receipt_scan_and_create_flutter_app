@@ -112,7 +112,16 @@ class HomeController extends GetxController {
 
   List<PublicCouponModel> publicCoupons = [];
   List<CuratedOffer> curatedOffers = [];
+  List<CuratedOffer> filteredCuratedOffers = [];
+  String couponSearchQuery = '';
   List<RecentArchive> recentArchives = [];
+
+  List<CuratedOffer> get displayCuratedOffers {
+    if (filteredCuratedOffers.isEmpty && couponSearchQuery.isEmpty) {
+      return curatedOffers;
+    }
+    return filteredCuratedOffers;
+  }
 
   Future<void> fetchRecentArchives() async {
     try {
@@ -166,13 +175,42 @@ class HomeController extends GetxController {
           curatedOffers = publicCoupons
               .map((c) => CuratedOffer.fromModel(c))
               .toList();
+        } else {
+          curatedOffers = [];
         }
+        filterCuratedOffers(couponSearchQuery);
       }
     } catch (e, s) {
       debugPrint('❌ fetchPublicCoupons error: $e');
       debugPrintStack(stackTrace: s);
     } finally {
       isCouponsLoading = false;
+      update();
+    }
+  }
+
+  void filterCuratedOffers(String query, {bool notify = true}) {
+    couponSearchQuery = query;
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) {
+      filteredCuratedOffers = List<CuratedOffer>.from(curatedOffers);
+    } else {
+      filteredCuratedOffers = curatedOffers.where((offer) {
+        final title = offer.title.toLowerCase();
+        final desc = offer.description.toLowerCase();
+        final cat = offer.category.toLowerCase();
+        final code = offer.rawCoupon?.code.toLowerCase() ?? '';
+        final discount =
+            '${offer.rawCoupon?.discountPercentage ?? ''}%'.toLowerCase();
+
+        return title.contains(q) ||
+            desc.contains(q) ||
+            cat.contains(q) ||
+            code.contains(q) ||
+            discount.contains(q);
+      }).toList();
+    }
+    if (notify) {
       update();
     }
   }
@@ -214,6 +252,8 @@ class HomeController extends GetxController {
   }
 
   void onViewAllOffers() {
+    searchController.clear();
+    filterCuratedOffers('', notify: false);
     Get.to(() => const ViewAllCuratedScreen());
   }
 

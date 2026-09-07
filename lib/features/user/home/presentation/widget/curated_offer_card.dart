@@ -19,8 +19,17 @@ class CuratedOfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void handleTap() {
+      if (onTap != null) {
+        onTap!();
+      } else {
+        Get.to(() => const OfferDetailScreen(), arguments: offer);
+      }
+    }
+
     return GestureDetector(
-      onTap: () => Get.to(() => const OfferDetailScreen(), arguments: offer),
+      behavior: HitTestBehavior.opaque,
+      onTap: handleTap,
       child: Container(
         width: 170.w,
         margin: EdgeInsets.only(top: 4.h, bottom: 4.h),
@@ -30,7 +39,7 @@ class CuratedOfferCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(12.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 8.r,
               offset: const Offset(0, 2),
             ),
@@ -67,7 +76,9 @@ class CuratedOfferCard extends StatelessWidget {
 
                 // Description / Subtitle
                 AppText(
-                  text: offer.description.isNotEmpty ? offer.description : offer.validUntil,
+                  text: offer.description.isNotEmpty
+                      ? offer.description
+                      : offer.validUntil,
                   fontSize: 11,
                   color: Colors.black45,
                   fontWeight: FontWeight.w400,
@@ -79,20 +90,17 @@ class CuratedOfferCard extends StatelessWidget {
             ),
             Align(
               alignment: Alignment.centerRight,
-              child: GestureDetector(
-                onTap: onTap,
-                child: Container(
-                  width: 30.w,
-                  height: 30.h,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0F4FF),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: const Icon(
-                    Icons.arrow_outward_rounded,
-                    size: 16,
-                    color: Color(0xFF2196F3),
-                  ),
+              child: Container(
+                width: 30.w,
+                height: 30.h,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0F4FF),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: const Icon(
+                  Icons.arrow_outward_rounded,
+                  size: 16,
+                  color: Color(0xFF2196F3),
                 ),
               ),
             ),
