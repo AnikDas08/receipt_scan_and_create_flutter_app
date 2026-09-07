@@ -57,6 +57,7 @@ class HomeNavScreen extends StatelessWidget {
           }
         },
         child: Scaffold(
+          resizeToAvoidBottomInset: false,
           backgroundColor: Colors.white,
           body: _getBody(controller.selectedIndex.value),
           bottomNavigationBar: _buildBottomNav(controller),

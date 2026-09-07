@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../../../common/nav_bar/home_nav_controller.dart';
+import '../../../../common/nav_bar/nav_bar.dart';
 import '../controller/details_controller.dart';
 import '../widget/receipt_expandable_image.dart';
 
@@ -10,12 +12,14 @@ class ScannedDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ScannedDetailsController());
+    controller.reloadFromArguments();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FB),
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value &&
+              controller.receiptImageUrl.value.isEmpty &&
               controller.merchantName.value.isEmpty &&
               controller.items.isEmpty) {
             return const Center(
@@ -40,8 +44,11 @@ class ScannedDetailsScreen extends StatelessWidget {
                         height: 200.h,
                       ),
                       SizedBox(height: 16.h),
-                      // Details Card
-                      _buildMainCard(controller),
+                      // Details Card or AI Extraction Loader
+                      if (controller.isExtractingAi.value)
+                        _buildAiLoadingCard()
+                      else
+                        _buildMainCard(controller),
                       SizedBox(height: 24.h),
                     ],
                   ),
@@ -64,7 +71,12 @@ class ScannedDetailsScreen extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: GestureDetector(
-              onTap: () => Get.back(),
+              onTap: () {
+                if (Get.isRegistered<HomeNavController>()) {
+                  Get.find<HomeNavController>().changeIndex(0);
+                }
+                Get.offAll(() => HomeNavScreen(initialIndex: 0));
+              },
               child: Container(
                 width: 38.r,
                 height: 38.r,
@@ -89,6 +101,68 @@ class ScannedDetailsScreen extends StatelessWidget {
               fontSize: 17.sp,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF1E293B),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAiLoadingCard() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 32.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 56.r,
+            height: 56.r,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE0F2FE),
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            child: const Icon(
+              Icons.auto_awesome_rounded,
+              color: Color(0xFF0284C7),
+              size: 28,
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Text(
+            'Analyzing Receipt with AI...',
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF1E293B),
+            ),
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            'Extracting text with Google ML Kit & parsing details',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12.sp,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+          SizedBox(height: 20.h),
+          const SizedBox(
+            width: 140,
+            child: LinearProgressIndicator(
+              color: Color(0xFF0094DA),
+              backgroundColor: Color(0xFFE2E8F0),
             ),
           ),
         ],

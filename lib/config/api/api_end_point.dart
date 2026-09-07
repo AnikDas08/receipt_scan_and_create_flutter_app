@@ -13,6 +13,9 @@ class ApiEndPoint {
   static const changePassword = 'auth/change-password';
   static const user = 'users';
   static const notifications = 'notifications';
+  static const myNotifications = 'notifications/me';
+  static const readNotification = 'notifications/read/';
+  static const readAllNotifications = 'notifications/read-all';
   static const privacyPolicies = 'disclaimers/privacy_policy';
   static const termsOfServices = 'disclaimers/terms_of_service';
   static const chats = 'chats';
@@ -37,4 +40,5 @@ class ApiEndPoint {
   static const merchantOverview = 'analytics/overview/merchant';
   static const userOverview = 'analytics/overview/user';
   static const myFolders = 'folders/my-folders';
+  static const ocrAiExtraction = 'receipts/ocr-ai-extraction';
 }

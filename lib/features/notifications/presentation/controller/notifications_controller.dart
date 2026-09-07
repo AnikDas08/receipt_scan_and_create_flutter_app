@@ -1,80 +1,121 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import '../../../../config/api/api_end_point.dart';
+import '../../../../services/api/api_service.dart';
+import '../../data/model/notification_model.dart';
+
+export '../../data/model/notification_model.dart';
 
 enum NotificationIcon { warning, event, confirmed, reminder, bell }
 
-class NotificationModel {
-  final String id;
-  final String title;
-  final String description;
-  final String time;
-  final NotificationIcon icon;
-  final RxBool isRead;
-
-  NotificationModel({
-    required this.id,
-    required this.title,
-    required this.description,
-    required this.time,
-    required this.icon,
-    bool isRead = false,
-  }) : isRead = isRead.obs;
-}
-
 class NotificationController extends GetxController {
-  final RxList<NotificationModel> notifications = <NotificationModel>[
-    NotificationModel(
-      id: '1',
-      title: 'Payment Deadline Approaching',
-      description: 'Support for Banda Family payment is due in 5 days. Please complete your contribution of MWK 50.00.',
-      time: '2 hours ago',
-      icon: NotificationIcon.warning,
-      isRead: false,
-    ),
-    NotificationModel(
-      id: '2',
-      title: 'New Event Created',
-      description: 'Medical Fundraiser - Tembo has been created. Your contribution: MWK 30.00. Deadline: April 20, 2026.',
-      time: '1 day ago',
-      icon: NotificationIcon.event,
-      isRead: false,
-    ),
-    NotificationModel(
-      id: '3',
-      title: 'Payment Confirmed',
-      description: 'Your payment of MWK 50.00 for Chirwa Legal Support has been received and confirmed.',
-      time: '4 days ago',
-      icon: NotificationIcon.confirmed,
-      isRead: true,
-    ),
-    NotificationModel(
-      id: '4',
-      title: 'Membership Renewal Reminder',
-      description: 'Your monthly membership fee of MWK 25.00 is due on April 28, 2026.',
-      time: '5 days ago',
-      icon: NotificationIcon.reminder,
-      isRead: true,
-    ),
-    NotificationModel(
-      id: '5',
-      title: 'Community Update',
-      description: 'Thank you for your continued support. Together we make a difference in our community.',
-      time: '1 week ago',
-      icon: NotificationIcon.bell,
-      isRead: true,
-    ),
-  ].obs;
+  final RxList<NotificationModel> notifications = <NotificationModel>[].obs;
+  final RxBool isLoading = false.obs;
+  final RxBool isMoreLoading = false.obs;
+  final RxInt unreadCount = 0.obs;
 
-  int get unreadCount =>
-      notifications.where((n) => !n.isRead.value).length;
+  int currentPage = 1;
+  int totalPage = 1;
 
-  void markAllAsRead() {
-    for (final n in notifications) {
-      n.isRead.value = true;
+  @override
+  void onInit() {
+    super.onInit();
+    fetchNotifications();
+  }
+
+  Future<void> fetchNotifications({bool isRefresh = false}) async {
+    try {
+      if (isRefresh) {
+        currentPage = 1;
+      }
+
+      if (currentPage == 1) {
+        isLoading.value = true;
+      }
+
+      final url = '${ApiEndPoint.myNotifications}?page=$currentPage&limit=15';
+      final response = await ApiService.get(url);
+
+      if (response.statusCode == 200) {
+        final resData = response.data['data'];
+        if (resData is Map<String, dynamic>) {
+          unreadCount.value = (resData['unreadCount'] is int)
+              ? resData['unreadCount']
+              : int.tryParse(resData['unreadCount']?.toString() ?? '0') ?? 0;
+
+          final List rawList = resData['data'] ?? [];
+          final items =
+              rawList.map((e) => NotificationModel.fromJson(e)).toList();
+
+          if (currentPage == 1) {
+            notifications.assignAll(items);
+          } else {
+            notifications.addAll(items);
+          }
+        } else if (resData is List) {
+          final items =
+              resData.map((e) => NotificationModel.fromJson(e)).toList();
+          if (currentPage == 1) {
+            notifications.assignAll(items);
+          } else {
+            notifications.addAll(items);
+          }
+          unreadCount.value = notifications.where((n) => !n.isRead.value).length;
+        }
+
+        final pagination = response.data['pagination'];
+        if (pagination is Map<String, dynamic>) {
+          totalPage = pagination['totalPage'] ?? 1;
+        }
+      }
+    } catch (e, s) {
+      debugPrint('❌ fetchNotifications error: $e');
+      debugPrintStack(stackTrace: s);
+    } finally {
+      isLoading.value = false;
+      isMoreLoading.value = false;
     }
   }
 
-  void markAsRead(String id) {
-    final n = notifications.firstWhereOrNull((n) => n.id == id);
-    if (n != null) n.isRead.value = true;
+  Future<void> loadMoreNotifications() async {
+    if (currentPage >= totalPage || isMoreLoading.value || isLoading.value) {
+      return;
+    }
+    currentPage++;
+    isMoreLoading.value = true;
+    await fetchNotifications();
+  }
+
+  Future<void> markAllAsRead() async {
+    for (final n in notifications) {
+      n.isRead.value = true;
+    }
+    unreadCount.value = 0;
+    try {
+      await ApiService.patch(ApiEndPoint.readAllNotifications);
+    } catch (e) {
+      debugPrint('markAllAsRead error: $e');
+    }
+  }
+
+  Future<void> markAsRead(dynamic target) async {
+    NotificationModel? n;
+    if (target is NotificationModel) {
+      n = target;
+    } else if (target is String) {
+      n = notifications.firstWhereOrNull((item) => item.id == target);
+    }
+
+    if (n != null && !n.isRead.value) {
+      n.isRead.value = true;
+      if (unreadCount.value > 0) {
+        unreadCount.value--;
+      }
+      try {
+        await ApiService.patch('${ApiEndPoint.readNotification}${n.id}');
+      } catch (e) {
+        debugPrint('markAsRead error: $e');
+      }
+    }
   }
 }

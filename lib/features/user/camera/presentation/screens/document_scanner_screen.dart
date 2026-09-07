@@ -96,8 +96,11 @@ class _DocumentScannerScreenState extends State<DocumentScannerScreen>
 
       // Native scanner already crop-confirmed — skip confirm screen
       Get.off(
-            () => const ScannedDetailsScreen(),
+        () => const ScannedDetailsScreen(),
         transition: Transition.fadeIn,
+        arguments: {
+          'receiptImageUrl': scannedFile.path,
+        },
       );
     } on PlatformException catch (e) {
       if (!mounted) return;
