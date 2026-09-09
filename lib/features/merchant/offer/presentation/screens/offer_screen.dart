@@ -9,20 +9,13 @@ import 'package:rizipt_receipt_app/features/merchant/offer/presentation/widget/o
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 import 'package:rizipt_receipt_app/component/image/common_image.dart';
+import 'package:rizipt_receipt_app/component/shimmer/common_shimmer.dart';
 import 'package:rizipt_receipt_app/component/text/common_text.dart';
 
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
 
 class OfferScreen extends StatelessWidget {
   const OfferScreen({super.key});
-
-  // ── gradient colours (matches existing header) ───────────────────────────
-  static const List<Color> _headerGradient = [
-    Color(0xFF008DFE),
-    Color(0xFF00BCFC),
-    Color(0xFF00D2FB),
-    Color(0xFF00D2FB),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +31,78 @@ class OfferScreen extends StatelessWidget {
             // ── offer list ────────────────────────────────────────────────
             Expanded(
               child: controller.isLoading
-                  ? Center(
-                      child: Platform.isIOS
-                          ? const CupertinoActivityIndicator()
-                          : const CircularProgressIndicator(),
+                  ? ListView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.only(top: 12.h, bottom: 24.h),
+                      itemCount: 4,
+                      itemBuilder: (_, __) => const MerchantOfferShimmerCard(),
                     )
                   : controller.offers.isEmpty
-                      ? const Center(child: Text('No coupons available'))
+                      ? Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            child: Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20.w,
+                                vertical: 24.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16.r),
+                                border: Border.all(
+                                    color: const Color(0xFFE4E7EC)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.04),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    width: 52.r,
+                                    height: 52.r,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF0094DA)
+                                          .withOpacity(0.08),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.local_offer_outlined,
+                                      size: 26,
+                                      color: Color(0xFF0094DA),
+                                    ),
+                                  ),
+                                  SizedBox(height: 12.h),
+                                  Text(
+                                    'No Active Coupons',
+                                    style: TextStyle(
+                                      fontSize: 16.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF101828),
+                                    ),
+                                  ),
+                                  SizedBox(height: 6.h),
+                                  Text(
+                                    'You haven’t published any promotional coupons yet. Tap "Create Offer" on the Home screen to create discount deals and attract more customers.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 12.5.sp,
+                                      fontWeight: FontWeight.w400,
+                                      color: const Color(0xFF667085),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        )
                       : RefreshIndicator(
                           onRefresh: controller.refreshOffers,
                           child: ListView.builder(

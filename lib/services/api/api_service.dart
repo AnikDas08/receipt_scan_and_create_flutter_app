@@ -250,9 +250,10 @@ class ApiService {
     });
 
     final headers = Map<String, String>.from(header);
-    headers['Content-Type'] = 'multipart/form-data';
+    headers.remove('Content-Type');
+    headers.remove('content-type');
 
-    return _request(url, method, body: formData, header: header);
+    return _request(url, method, body: formData, header: headers);
   }
 
   static Future<ApiResponseModel> multipart(
@@ -376,9 +377,14 @@ Dio _getMyDio() {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) {
+        options.headers["Authorization"] ??= "Bearer ${LocalStorage.token}";
+        if (options.data is FormData) {
+          options.headers.remove("Content-Type");
+          options.headers.remove("content-type");
+        } else {
+          options.headers["Content-Type"] ??= "application/json";
+        }
         options
-          ..headers["Authorization"] ??= "Bearer ${LocalStorage.token}"
-          ..headers["Content-Type"] ??= "application/json"
           ..connectTimeout = const Duration(seconds: 30)
           ..sendTimeout = const Duration(seconds: 30)
           ..receiveDataWhenStatusError = true

@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/config/route/app_routes.dart';
 import 'package:rizipt_receipt_app/features/setting/presentation/screen/setting_screen.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/about_us_screen.dart';
+import 'package:rizipt_receipt_app/features/user/profile/presentation/screen/edit_profile_screen.dart';
 import 'package:rizipt_receipt_app/services/storage/storage_services.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 
@@ -169,96 +170,50 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       final File? image = _c.profileImage.value;
       final String networkUrl = _c.userImageUrl.value;
 
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // White ring + image
-          GestureDetector(
-            onTap: () {
-              FullScreenImageViewer.open(
-                imageFile: image,
-                imageSrc: networkUrl,
-                defaultImage: 'assets/images/profile.png',
-              );
-            },
-            child: Container(
-              width: radius * 2 + 6,
-              height: radius * 2 + 6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+      return GestureDetector(
+        onTap: () {
+          FullScreenImageViewer.open(
+            imageFile: image,
+            imageSrc: networkUrl,
+            defaultImage: 'assets/images/profile.png',
+          );
+        },
+        child: Container(
+          width: radius * 2 + 6,
+          height: radius * 2 + 6,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.12),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: ClipOval(
-                  child: image != null
-                      ? Image.file(
-                          image,
-                          fit: BoxFit.cover,
-                          width: radius * 2,
-                          height: radius * 2,
-                        )
-                      : CommonImage(
-                          imageSrc: networkUrl.isNotEmpty
-                              ? networkUrl
-                              : 'assets/images/profile.png',
-                          defaultImage: 'assets/images/profile.png',
-                          fill: BoxFit.cover,
-                          width: radius * 2,
-                          height: radius * 2,
-                        ),
-                ),
-              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(3),
+            child: ClipOval(
+              child: image != null
+                  ? Image.file(
+                      image,
+                      fit: BoxFit.cover,
+                      width: radius * 2,
+                      height: radius * 2,
+                    )
+                  : CommonImage(
+                      imageSrc: networkUrl.isNotEmpty
+                          ? networkUrl
+                          : 'assets/images/profile.png',
+                      defaultImage: 'assets/images/profile.png',
+                      fill: BoxFit.cover,
+                      width: radius * 2,
+                      height: radius * 2,
+                    ),
             ),
           ),
-
-          // Camera button — sits on top, fully within Stack bounds
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _c.onEditProfileImage,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0094DA),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: const Icon(
-                  Icons.camera_alt,
-                  color: Colors.white,
-                  size: 15,
-                ),
-              ),
-            ),
-          ),
-
-          // Loading overlay when uploading image
-          if (_c.isUpdatingImage.value)
-            Positioned.fill(
-              child: Container(
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.black38,
-                ),
-                child: Center(
-                  child: Platform.isIOS
-                      ? const CupertinoActivityIndicator(color: Colors.white)
-                      : const CircularProgressIndicator(color: Colors.white),
-                ),
-              ),
-            ),
-        ],
+        ),
       );
     });
   }
@@ -270,27 +225,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Column(
       children: [
         Obx(
-          () => Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                _c.name.value.isNotEmpty ? _c.name.value : '',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF101828),
-                ),
-              ),
-              const SizedBox(width: 6),
-              GestureDetector(
-                onTap: () => _c.onEditProfile(context),
-                child: const Icon(
-                  Icons.edit,
-                  size: 16,
-                  color: Color(0xFF667085),
-                ),
-              ),
-            ],
+          () => Text(
+            _c.name.value.isNotEmpty ? _c.name.value : '',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF101828),
+            ),
           ),
         ),
         const SizedBox(height: 4),
@@ -347,6 +288,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ),
         ),
         const SizedBox(height: 10),
+        _buildUnderlinedRow(
+          icon: Icons.person_outline_rounded,
+          label: 'Edit Profile',
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
+            Get.to(() => const EditProfileScreen());
+          },
+          showDivider: true,
+        ),
         _buildUnderlinedRow(
           icon: Icons.lock_outline,
           label: 'My Coupons',

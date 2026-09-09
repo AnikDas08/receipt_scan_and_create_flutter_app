@@ -31,7 +31,7 @@ class ScannedDetailsScreen extends StatelessWidget {
 
           return Column(
             children: [
-              _buildTopBar(),
+              _buildTopBar(controller),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -62,7 +62,7 @@ class ScannedDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(ScannedDetailsController controller) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Stack(
@@ -72,10 +72,14 @@ class ScannedDetailsScreen extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: GestureDetector(
               onTap: () {
-                if (Get.isRegistered<HomeNavController>()) {
-                  Get.find<HomeNavController>().changeIndex(0);
+                if (controller.receiptId.value.isNotEmpty) {
+                  Get.back();
+                } else {
+                  if (Get.isRegistered<HomeNavController>()) {
+                    Get.find<HomeNavController>().changeIndex(0);
+                  }
+                  Get.offAll(() => HomeNavScreen(initialIndex: 0));
                 }
-                Get.offAll(() => HomeNavScreen(initialIndex: 0));
               },
               child: Container(
                 width: 38.r,
@@ -101,6 +105,32 @@ class ScannedDetailsScreen extends StatelessWidget {
               fontSize: 17.sp,
               fontWeight: FontWeight.w700,
               color: const Color(0xFF1E293B),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: GestureDetector(
+              onTap: controller.onEdit,
+              child: Container(
+                width: 38.r,
+                height: 38.r,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 6,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.edit_outlined,
+                  size: 18,
+                  color: Color(0xFF1D61E7),
+                ),
+              ),
             ),
           ),
         ],
@@ -213,30 +243,47 @@ class ScannedDetailsScreen extends StatelessWidget {
               ),
             ),
           ],
-          SizedBox(height: 14.h),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-          SizedBox(height: 14.h),
+          SizedBox(height: 16.h),
 
-          // ── Merchant Header ─────────────────────────────────────────
-          _buildMerchantHeader(controller),
-          SizedBox(height: 14.h),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-          SizedBox(height: 14.h),
-
-          // ── Reference & Date ────────────────────────────────────────
-          _buildReferenceDate(controller),
-          SizedBox(height: 14.h),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-          SizedBox(height: 14.h),
+          // ── Receipt Details Card ──────────────────────────────────
+          _buildDetailsSection(controller),
+          SizedBox(height: 18.h),
 
           // ── Purchase Breakdown ──────────────────────────────────────
           _buildPurchaseBreakdown(controller),
-          SizedBox(height: 14.h),
-          const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-          SizedBox(height: 14.h),
+          SizedBox(height: 18.h),
 
           // ── Totals ──────────────────────────────────────────────────
           _buildTotals(controller),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDetailsSection(ScannedDetailsController controller) {
+    return Container(
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEF3F8),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildMerchantHeader(controller),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: const Divider(height: 1, thickness: 1, color: Color(0xFFCBD5E1)),
+          ),
+          _buildReferenceDate(controller),
         ],
       ),
     );
@@ -393,14 +440,41 @@ class ScannedDetailsScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'PURCHASE BREAKDOWN',
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w700,
-            color: const Color(0xFF94A3B8),
-            letterSpacing: 0.6,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'PURCHASE BREAKDOWN',
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF94A3B8),
+                letterSpacing: 0.6,
+              ),
+            ),
+            GestureDetector(
+              onTap: controller.onEdit,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.edit_outlined,
+                    size: 14.sp,
+                    color: const Color(0xFF008DFE),
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(
+                    'Edit Items',
+                    style: TextStyle(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF008DFE),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         SizedBox(height: 12.h),
         if (controller.items.isEmpty)
@@ -412,33 +486,166 @@ class ScannedDetailsScreen extends StatelessWidget {
             ),
           )
         else
-          ...controller.items.map((item) => _buildLineItem(item)),
+          ...controller.items.asMap().entries.map(
+                (entry) => _buildLineItem(entry.value, entry.key),
+              ),
       ],
     );
   }
 
-  Widget _buildLineItem(PurchaseItem item) {
+  static const List<_ItemPalette> _itemPalettes = [
+    _ItemPalette(
+      gradient: [Color(0xFF008DFE), Color(0xFF00D2FB)], // Cyan / Blue
+      shadow: Color(0x33008DFE),
+      defaultIcon: Icons.shopping_bag_rounded,
+    ),
+    _ItemPalette(
+      gradient: [Color(0xFF8B5CF6), Color(0xFF6366F1)], // Purple / Indigo
+      shadow: Color(0x338B5CF6),
+      defaultIcon: Icons.local_mall_rounded,
+    ),
+    _ItemPalette(
+      gradient: [Color(0xFF10B981), Color(0xFF059669)], // Emerald / Green
+      shadow: Color(0x3310B981),
+      defaultIcon: Icons.shopping_cart_rounded,
+    ),
+    _ItemPalette(
+      gradient: [Color(0xFFF59E0B), Color(0xFFF97316)], // Amber / Orange
+      shadow: Color(0x33F97316),
+      defaultIcon: Icons.inventory_2_rounded,
+    ),
+    _ItemPalette(
+      gradient: [Color(0xFFEC4899), Color(0xFFE11D48)], // Pink / Rose
+      shadow: Color(0x33EC4899),
+      defaultIcon: Icons.loyalty_rounded,
+    ),
+    _ItemPalette(
+      gradient: [Color(0xFF06B6D4), Color(0xFF0EA5E9)], // Cyan / Sky
+      shadow: Color(0x3306B6D4),
+      defaultIcon: Icons.storefront_rounded,
+    ),
+  ];
+
+  IconData _getIconForName(String name, IconData fallback) {
+    final lower = name.toLowerCase();
+
+    // Drinks / Beverages
+    if (lower.contains('coffee') ||
+        lower.contains('tea') ||
+        lower.contains('drink') ||
+        lower.contains('juice') ||
+        lower.contains('water') ||
+        lower.contains('beverage') ||
+        lower.contains('coke') ||
+        lower.contains('beer') ||
+        lower.contains('wine')) {
+      return Icons.local_cafe_rounded;
+    }
+
+    // Food / Meals / Groceries
+    if (lower.contains('burger') ||
+        lower.contains('pizza') ||
+        lower.contains('food') ||
+        lower.contains('meal') ||
+        lower.contains('bread') ||
+        lower.contains('sandwich') ||
+        lower.contains('chicken') ||
+        lower.contains('meat') ||
+        lower.contains('salad') ||
+        lower.contains('rice') ||
+        lower.contains('noodle') ||
+        lower.contains('snack')) {
+      return Icons.restaurant_rounded;
+    }
+
+    // Clothing / Apparel
+    if (lower.contains('shirt') ||
+        lower.contains('pant') ||
+        lower.contains('shoe') ||
+        lower.contains('dress') ||
+        lower.contains('jean') ||
+        lower.contains('wear') ||
+        lower.contains('sock') ||
+        lower.contains('cloth') ||
+        lower.contains('hat')) {
+      return Icons.checkroom_rounded;
+    }
+
+    // Tech / Electronics
+    if (lower.contains('phone') ||
+        lower.contains('cable') ||
+        lower.contains('usb') ||
+        lower.contains('charge') ||
+        lower.contains('battery') ||
+        lower.contains('laptop') ||
+        lower.contains('headphone') ||
+        lower.contains('tech')) {
+      return Icons.devices_rounded;
+    }
+
+    // Medicine / Health
+    if (lower.contains('med') ||
+        lower.contains('pill') ||
+        lower.contains('pharma') ||
+        lower.contains('care') ||
+        lower.contains('drug')) {
+      return Icons.medication_rounded;
+    }
+
+    // Books / Stationery
+    if (lower.contains('book') ||
+        lower.contains('pen') ||
+        lower.contains('paper')) {
+      return Icons.menu_book_rounded;
+    }
+
+    return fallback;
+  }
+
+  Widget _buildLineItem(PurchaseItem item, int index) {
+    final palette = _itemPalettes[index % _itemPalettes.length];
+    final iconData = _getIconForName(item.name, palette.defaultIcon);
+
     return Container(
       margin: EdgeInsets.only(bottom: 10.h),
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12.r),
+        color: const Color(0xFFEEF3F8),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withOpacity(0.04),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          // Shopping bag icon
+          // Colorful Item Icon with gradient and matching shadow
           Container(
-            width: 36.r,
-            height: 36.r,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE0F2FE),
-              shape: BoxShape.circle,
+            width: 40.r,
+            height: 40.r,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: palette.gradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(12.r),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.shadow,
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Icon(
-              Icons.shopping_bag_outlined,
-              size: 18.sp,
-              color: const Color(0xFF0284C7),
+              iconData,
+              size: 20.sp,
+              color: Colors.white,
             ),
           ),
           SizedBox(width: 12.w),
@@ -451,27 +658,28 @@ class ScannedDetailsScreen extends StatelessWidget {
                 Text(
                   item.name,
                   style: TextStyle(
-                    fontSize: 13.sp,
+                    fontSize: 13.5.sp,
                     fontWeight: FontWeight.w600,
                     color: const Color(0xFF1E293B),
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: 5.h),
                 Container(
                   padding:
-                      EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                      EdgeInsets.symmetric(horizontal: 9.w, vertical: 3.h),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0F2FE),
-                    borderRadius: BorderRadius.circular(8.r),
+                    color: const Color(0xFFBFDBFE),
+                    borderRadius: BorderRadius.circular(6.r),
+                    border: Border.all(color: const Color(0xFF93C5FD), width: 1),
                   ),
                   child: Text(
                     'Qty: ${item.quantity}',
                     style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF0284C7),
+                      fontSize: 11.5.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1D4ED8),
                     ),
                   ),
                 ),
@@ -479,13 +687,23 @@ class ScannedDetailsScreen extends StatelessWidget {
             ),
           ),
 
-          // Price
-          Text(
-            '\$${item.amount.toStringAsFixed(2)}',
-            style: TextStyle(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E293B),
+          SizedBox(width: 8.w),
+
+          // Price Chip
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8.r),
+              border: Border.all(color: const Color(0xFFCBD5E1)),
+            ),
+            child: Text(
+              '\$${item.amount.toStringAsFixed(2)}',
+              style: TextStyle(
+                fontSize: 13.5.sp,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF1E293B),
+              ),
             ),
           ),
         ],
@@ -494,80 +712,97 @@ class ScannedDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildTotals(ScannedDetailsController controller) {
-    return Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Subtotal',
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF64748B),
+    return Container(
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEF3F8),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.0),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withOpacity(0.03),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Subtotal',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF64748B),
+                ),
               ),
-            ),
-            Text(
-              '\$${controller.subtotal.value.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF1E293B),
+              Text(
+                '\$${controller.subtotal.value.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1E293B),
+                ),
               ),
-            ),
-          ],
-        ),
-        SizedBox(height: 8.h),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Tax (${controller.taxPercentage.value.toStringAsFixed(3)}%)',
-              style: TextStyle(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF64748B),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Tax (${controller.taxPercentage.value.toStringAsFixed(3)}%)',
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF64748B),
+                ),
               ),
-            ),
-            Text(
-              '\$${controller.taxAmount.value.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontSize: 15.sp,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF1E293B),
+              Text(
+                '\$${controller.taxAmount.value.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1E293B),
+                ),
               ),
-            ),
-          ],
-        ),
-        SizedBox(height: 14.h),
-        const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
-        SizedBox(height: 14.h),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Total Paid',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF1E293B),
+            ],
+          ),
+          SizedBox(height: 12.h),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFCBD5E1)),
+          SizedBox(height: 12.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Total Paid',
+                style: TextStyle(
+                  fontSize: 17.sp,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1E293B),
+                ),
               ),
-            ),
-            Text(
-              '\$${controller.totalPaid.value.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontSize: 22.sp,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF1E293B),
+              Text(
+                '\$${controller.totalPaid.value.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1E293B),
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildBottomBar(ScannedDetailsController controller) {
+    final bool isExistingReceipt = controller.receiptId.value.isNotEmpty;
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -584,7 +819,7 @@ class ScannedDetailsScreen extends StatelessWidget {
         top: false,
         child: Row(
           children: [
-            // EDIT Button
+            // EDIT Button - stays in the exact same place beside the action button
             GestureDetector(
               onTap: controller.onEdit,
               child: Container(
@@ -619,41 +854,96 @@ class ScannedDetailsScreen extends StatelessWidget {
             ),
             SizedBox(width: 12.w),
 
-            // SAVE RECEIPT Button
+            // Action Button: Delete Receipt (if existing) or Save Receipt (if new)
             Expanded(
-              child: GestureDetector(
-                onTap: controller.onSave,
-                child: Container(
-                  height: 52.h,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1D61E7),
-                    borderRadius: BorderRadius.circular(14.r),
-                  ),
-                  child: Center(
-                    child: controller.isLoading.value
-                        ? SizedBox(
-                            width: 20.w,
-                            height: 20.h,
-                            child: const CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(
-                            'Save Receipt',
-                            style: TextStyle(
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                  ),
-                ),
-              ),
+              child: isExistingReceipt
+                  ? GestureDetector(
+                      onTap: controller.isDeleting.value
+                          ? null
+                          : controller.confirmAndDeleteReceipt,
+                      child: Container(
+                        height: 52.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: Center(
+                          child: controller.isDeleting.value
+                              ? SizedBox(
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: const CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.delete_outline_rounded,
+                                      color: Colors.white,
+                                      size: 20.sp,
+                                    ),
+                                    SizedBox(width: 8.w),
+                                    Text(
+                                      'Delete Receipt',
+                                      style: TextStyle(
+                                        fontSize: 16.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    )
+                  : GestureDetector(
+                      onTap: controller.onSave,
+                      child: Container(
+                        height: 52.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1D61E7),
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        child: Center(
+                          child: controller.isLoading.value
+                              ? SizedBox(
+                                  width: 20.w,
+                                  height: 20.h,
+                                  child: const CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  'Save Receipt',
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class _ItemPalette {
+  final List<Color> gradient;
+  final Color shadow;
+  final IconData defaultIcon;
+
+  const _ItemPalette({
+    required this.gradient,
+    required this.shadow,
+    required this.defaultIcon,
+  });
 }

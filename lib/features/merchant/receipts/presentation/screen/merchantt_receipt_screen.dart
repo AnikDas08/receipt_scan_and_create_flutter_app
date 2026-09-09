@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
 import '../../../../../component/image/common_image.dart';
+import '../../../../../component/shimmer/common_shimmer.dart';
 import '../../../../../component/text/common_text.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_icons.dart';
@@ -272,12 +273,18 @@ class MerchantReceiptScreen extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: AppColors.textColor,
             ),
-            AppText(
-              text: '${controller.filteredItems.length} Results',
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-              color: const Color(0xFF667085),
-            ),
+            controller.isLoading.value
+                ? CommonShimmer(
+                    width: 55.w,
+                    height: 14.h,
+                    borderRadius: 4.r,
+                  )
+                : AppText(
+                    text: '${controller.filteredItems.length} Results',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: const Color(0xFF667085),
+                  ),
           ],
         ));
   }
@@ -285,39 +292,133 @@ class MerchantReceiptScreen extends StatelessWidget {
   Widget _buildList(MerchantReceiptController controller) {
     return Obx(() {
       if (controller.isLoading.value) {
-        return const Center(
-          child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+        return ListView.builder(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.only(bottom: 20.h),
+          itemCount: 6,
+          itemBuilder: (_, __) => const RecentActivityShimmerCard(),
         );
       }
 
       final items = controller.filteredItems;
       if (items.isEmpty) {
-        return Center(
-          child: AppText(
-            text: 'No results found',
-            fontSize: 14,
-            color: const Color(0xFF98A2B3),
+        final bool isSearching =
+            controller.searchQuery.value.trim().isNotEmpty;
+        final tab = controller.selectedTab.value;
+
+        String emptyTitle = 'No Receipts Yet';
+        String emptyDesc =
+            'You haven’t issued any digital receipts to customers yet. Create a receipt to get started.';
+
+        if (isSearching) {
+          emptyTitle = 'No receipts found';
+          emptyDesc =
+              'Try searching with a different receipt ID or customer name.';
+        } else if (tab == ReceiptTab.sent) {
+          emptyTitle = 'No Sent Receipts';
+          emptyDesc =
+              'You haven’t sent any receipts to customers yet.';
+        } else if (tab == ReceiptTab.draft) {
+          emptyTitle = 'No Draft Receipts';
+          emptyDesc =
+              'You don’t have any saved draft receipts.';
+        }
+
+        return RefreshIndicator(
+          color: const Color(0xFF0094DA),
+          onRefresh: () => controller.fetchReceipts(isRefresh: true),
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Container(
+              padding: EdgeInsets.only(top: 24.h, bottom: 20.h),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 20.w,
+                  vertical: 24.h,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(color: const Color(0xFFE4E7EC)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 52.r,
+                      height: 52.r,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0094DA).withValues(alpha: 0.08),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isSearching
+                            ? Icons.search_off_rounded
+                            : Icons.receipt_long_outlined,
+                        size: 26.sp,
+                        color: const Color(0xFF0094DA),
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      emptyTitle,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF101828),
+                      ),
+                    ),
+                    SizedBox(height: 6.h),
+                    Text(
+                      emptyDesc,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF667085),
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         );
       }
 
-      return ListView.builder(
-        controller: controller.scrollController,
-        padding: EdgeInsets.only(bottom: 20.h),
-        physics: const BouncingScrollPhysics(),
-        itemCount: items.length + (controller.isLoadingMore.value ? 1 : 0),
-        itemBuilder: (_, index) {
-          if (index < items.length) {
-            return RecentActivityCard(activity: items[index]);
-          } else {
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.h),
-              child: const Center(
-                child: CircularProgressIndicator(color: Color(0xFF0094DA)),
-              ),
-            );
-          }
-        },
+      return RefreshIndicator(
+        color: const Color(0xFF0094DA),
+        onRefresh: () => controller.fetchReceipts(isRefresh: true),
+        child: ListView.builder(
+          controller: controller.scrollController,
+          padding: EdgeInsets.only(bottom: 20.h),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          itemCount: items.length + (controller.isLoadingMore.value ? 1 : 0),
+          itemBuilder: (_, index) {
+            if (index < items.length) {
+              return RecentActivityCard(activity: items[index]);
+            } else {
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: 16.h),
+                child: const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+                ),
+              );
+            }
+          },
+        ),
       );
     });
   }

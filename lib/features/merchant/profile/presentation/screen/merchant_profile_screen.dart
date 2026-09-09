@@ -14,6 +14,7 @@ import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
 import '../../../../../component/image/common_image.dart';
 import '../../../../../component/image/full_screen_image_viewer.dart';
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
+import 'merchant_edit_profile_screen.dart';
 
 class MerchantProfileScreen extends StatefulWidget {
   const MerchantProfileScreen({super.key});
@@ -185,79 +186,49 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
       final File? image = _c.profileImage.value;
       final String networkUrl = _c.userImageUrl.value;
 
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // White border container — square with rounded corners
-          GestureDetector(
-            onTap: () {
-              FullScreenImageViewer.open(
-                imageFile: image,
-                imageSrc: networkUrl,
-                defaultImage: 'assets/images/profile.png',
-              );
-            },
-            child: Container(
-              width: radius * 2 + 6,
-              height: radius * 2 + 6,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16), // square rounded corners
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+      return GestureDetector(
+        onTap: () {
+          FullScreenImageViewer.open(
+            imageFile: image,
+            imageSrc: networkUrl,
+            defaultImage: 'assets/images/profile.png',
+          );
+        },
+        child: Container(
+          width: radius * 2 + 6,
+          height: radius * 2 + 6,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16), // square rounded corners
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.12),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(3),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(13),
+            child: image != null
+                ? Image.file(
+                    image,
+                    fit: BoxFit.cover,
+                    width: radius * 2,
+                    height: radius * 2,
+                  )
+                : CommonImage(
+                    imageSrc: networkUrl.isNotEmpty
+                        ? networkUrl
+                        : 'assets/images/profile.png',
+                    defaultImage: 'assets/images/profile.png',
+                    fill: BoxFit.cover,
+                    width: radius * 2,
+                    height: radius * 2,
                   ),
-                ],
-              ),
-              padding: const EdgeInsets.all(3), // same padding as before
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(13), // inner clip matches
-                child: image != null
-                    ? Image.file(
-                        image,
-                        fit: BoxFit.cover,
-                        width: radius * 2,
-                        height: radius * 2,
-                      )
-                    : CommonImage(
-                        imageSrc: networkUrl.isNotEmpty
-                            ? networkUrl
-                            : 'assets/images/profile.png',
-                        defaultImage: 'assets/images/profile.png',
-                        fill: BoxFit.cover,
-                        width: radius * 2,
-                        height: radius * 2,
-                      ),
-              ),
-            ),
           ),
-
-          // Camera button — same position, unchanged
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _c.onEditProfileImage,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0094DA),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: const Icon(
-                  Icons.camera_alt,
-                  color: Colors.white,
-                  size: 15,
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       );
     });
   }
@@ -269,27 +240,13 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
     return Column(
       children: [
         Obx(
-          () => Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                _c.name.value,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF101828),
-                ),
-              ),
-              const SizedBox(width: 6),
-              GestureDetector(
-                onTap: () => _c.onEditProfile(context),
-                child: const Icon(
-                  Icons.edit,
-                  size: 16,
-                  color: Color(0xFF667085),
-                ),
-              ),
-            ],
+          () => Text(
+            _c.name.value.isNotEmpty ? _c.name.value : '',
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF101828),
+            ),
           ),
         ),
         const SizedBox(height: 4),
@@ -346,6 +303,19 @@ class _MerchantProfileScreen extends State<MerchantProfileScreen> {
           ),
         ),
         const SizedBox(height: 10),
+        _buildUnderlinedRow(
+          icon: Icons.person_outline,
+          label: 'Edit Profile',
+          trailing: const Icon(
+            Icons.chevron_right,
+            color: Color(0xFF0094DA),
+            size: 22,
+          ),
+          onTap: () {
+            Get.to(() => const MerchantEditProfileScreen());
+          },
+          showDivider: true,
+        ),
         _buildUnderlinedRow(
           icon: Icons.lock_outline,
           label: 'Change Password',

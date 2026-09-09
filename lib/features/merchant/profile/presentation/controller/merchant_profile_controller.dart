@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../../config/api/api_end_point.dart';
 import '../../../../../config/route/app_routes.dart';
+import '../../../../../services/api/api_response_model.dart';
 import '../../../../../services/api/api_service.dart';
 import '../../../../../utils/app_snackbar.dart';
 
@@ -344,6 +345,152 @@ class MerchantProfileController extends GetxController {
       debugPrint('❌ updateProfileName error: $e');
       debugPrintStack(stackTrace: s);
       AppSnackbar.error(title: 'Error', message: e.toString());
+    } finally {
+      isUpdatingName.value = false;
+    }
+  }
+
+  Future<bool> saveProfile({
+    required String first,
+    required String last,
+    File? imageFile,
+  }) async {
+    final trimmedFirst = first.trim();
+    final trimmedLast = last.trim();
+
+    if (trimmedFirst.isEmpty && trimmedLast.isEmpty) {
+      AppSnackbar.error(
+        title: 'Error',
+        message: 'First name and last name cannot both be empty.',
+      );
+      return false;
+    }
+
+    try {
+      isUpdatingName.value = true;
+
+      ApiResponseModel response;
+
+      if (imageFile != null) {
+        // When updating image (and name), use multipartImage with FormData
+        debugPrint(
+            '🚀 Updating merchant profile with image and name using multipartImage (FormData)...');
+        response = await ApiService.multipartImage(
+          ApiEndPoint.userProfile,
+          method: "PATCH",
+          body: {
+            'firstName': trimmedFirst,
+            'lastName': trimmedLast,
+          },
+          files: [
+            {
+              'name': 'image',
+              'image': imageFile.path,
+            },
+          ],
+        );
+
+        // Fallback in case backend expects uploadMedia first
+        if (!response.isSuccess) {
+          debugPrint(
+              '⚠️ Direct multipart on userProfile failed (${response.statusCode}), trying uploadMedia...');
+          final uploadResponse = await ApiService.multipartImage(
+            ApiEndPoint.uploadMedia,
+            files: [
+              {
+                'name': 'image',
+                'image': imageFile.path,
+              },
+            ],
+          );
+
+          if (uploadResponse.isSuccess) {
+            final Map<String, dynamic> body =
+                uploadResponse.data is Map ? uploadResponse.data : {};
+            final Map<String, dynamic> data =
+                body['data'] is Map ? body['data'] : {};
+            final List<dynamic> images =
+                data['images'] is List ? data['images'] : [];
+            if (images.isNotEmpty) {
+              final uploadedImageUrl = images.first.toString();
+              debugPrint('✅ Image uploaded via uploadMedia: $uploadedImageUrl');
+              response = await ApiService.patch(
+                ApiEndPoint.userProfile,
+                body: {
+                  'firstName': trimmedFirst,
+                  'lastName': trimmedLast,
+                  'image': uploadedImageUrl,
+                },
+              );
+              // Also sync merchant logo
+              await ApiService.patch(
+                ApiEndPoint.merchantProfile,
+                body: {'logo': uploadedImageUrl},
+              );
+            }
+          }
+        } else {
+          // If direct multipart succeeded, also sync merchant logo if image returned
+          final Map<String, dynamic> data =
+              response.data is Map && response.data['data'] is Map
+                  ? response.data['data']
+                  : (response.data is Map ? response.data : {});
+          final String? resImage = data['image']?.toString();
+          if (resImage != null && resImage.isNotEmpty) {
+            await ApiService.patch(
+              ApiEndPoint.merchantProfile,
+              body: {'logo': resImage},
+            );
+          }
+        }
+      } else {
+        // When only changing name, use general PATCH with JSON body (NO FormData)
+        debugPrint('🚀 Updating merchant name only using general PATCH (JSON)...');
+        response = await ApiService.patch(
+          ApiEndPoint.userProfile,
+          body: {
+            'firstName': trimmedFirst,
+            'lastName': trimmedLast,
+          },
+        );
+      }
+
+      if (response.isSuccess) {
+        firstName.value = trimmedFirst;
+        lastName.value = trimmedLast;
+        final fullName = '$trimmedFirst $trimmedLast'.trim();
+        name.value = fullName;
+
+        if (imageFile != null) {
+          profileImage.value = imageFile;
+        }
+
+        final Map<String, dynamic> data =
+            response.data is Map && response.data['data'] is Map
+                ? response.data['data']
+                : (response.data is Map ? response.data : {});
+        final String? resImage = data['image']?.toString();
+        if (resImage != null && resImage.isNotEmpty) {
+          userImageUrl.value = resImage;
+          profileImage.value = null;
+        }
+
+        await fetchMerchantProfile();
+        return true;
+      } else {
+        AppSnackbar.error(
+          title: 'Error',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to update profile.',
+        );
+        return false;
+      }
+    } catch (e, s) {
+      debugPrint('❌ saveProfile error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(title: 'Error', message: e.toString());
+      return false;
     } finally {
       isUpdatingName.value = false;
     }

@@ -7,6 +7,7 @@ import 'package:rizipt_receipt_app/features/merchant/home/merchent_home_screen/p
 import 'package:rizipt_receipt_app/features/merchant/home/merchent_home_screen/presentation/screens/recent_activity_screen.dart';
 
 import '../../../../../../component/image/common_image.dart';
+import '../../../../../../component/shimmer/common_shimmer.dart';
 import '../../../../../../component/text/common_text.dart';
 import '../../../../../../utils/constants/app_colors.dart';
 import '../../../../../../utils/constants/app_icons.dart';
@@ -250,12 +251,7 @@ class MerchantHomeScreen extends StatelessWidget {
 
   Widget _buildPerformanceOverview(MerchantHomeController controller) {
     if (controller.isLoadingOverview) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 16.h),
-        child: const Center(
-          child: CircularProgressIndicator(color: Color(0xFF0094DA)),
-        ),
-      );
+      return const PerformanceOverviewShimmer();
     }
 
     return Row(
@@ -444,24 +440,70 @@ class MerchantHomeScreen extends StatelessWidget {
 
   Widget _buildRecentActivityList(MerchantHomeController controller) {
     if (controller.isLoadingRecentActivities) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 24.h),
-        child: const Center(
-          child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+      return Column(
+        children: List.generate(
+          4,
+          (_) => const RecentActivityShimmerCard(),
         ),
       );
     }
 
     if (controller.recentActivities.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 24.h),
-        child: const Center(
-          child: AppText(
-            text: 'No recent activity',
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            color: Color(0xFF98A2B3),
-          ),
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(
+          horizontal: 16.w,
+          vertical: 20.h,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: const Color(0xFFE4E7EC)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 44.r,
+              height: 44.r,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0094DA).withOpacity(0.08),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.receipt_long_outlined,
+                color: Color(0xFF0094DA),
+                size: 24,
+              ),
+            ),
+            SizedBox(height: 10.h),
+            Text(
+              "No Recent Activity",
+              style: TextStyle(
+                fontSize: 15.sp,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF101828),
+              ),
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              "You haven't created or issued any receipts yet. Tap 'Create Receipt' above to start generating digital receipts for your customers.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF667085),
+                height: 1.4,
+              ),
+            ),
+          ],
         ),
       );
     }

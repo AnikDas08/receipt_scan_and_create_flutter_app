@@ -6,11 +6,13 @@ import '../container/rezipt_controller.dart';
 class FolderListCard extends StatelessWidget {
   final FolderItem folder;
   final VoidCallback onTap;
+  final VoidCallback? onDelete;
 
   const FolderListCard({
     super.key,
     required this.folder,
     required this.onTap,
+    this.onDelete,
   });
 
   @override
@@ -76,11 +78,50 @@ class FolderListCard extends StatelessWidget {
               ),
             ),
 
-            // Chevron
-            Icon(
-              Icons.chevron_right_rounded,
-              color: Colors.grey.shade400,
-              size: 22,
+            // Three-dot options menu
+            PopupMenuButton<String>(
+              icon: Icon(
+                Icons.more_vert_rounded,
+                color: Colors.grey.shade600,
+                size: 22.sp,
+              ),
+              color: Colors.white,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints(minWidth: 140.w),
+              onSelected: (value) {
+                if (value == 'delete') {
+                  onDelete?.call();
+                }
+              },
+              itemBuilder: (context) => [
+                PopupMenuItem<String>(
+                  value: 'delete',
+                  height: 40.h,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.delete_outline_rounded,
+                        color: const Color(0xFFDC2626),
+                        size: 18.sp,
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        'Delete Folder',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFFDC2626),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),

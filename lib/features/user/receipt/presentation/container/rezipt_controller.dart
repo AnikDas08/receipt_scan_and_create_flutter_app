@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/config/api/api_end_point.dart';
 import 'package:rizipt_receipt_app/features/user/receipt/presentation/screen/foulder_details_screen.dart';
 import 'package:rizipt_receipt_app/services/api/api_service.dart';
+import 'package:rizipt_receipt_app/utils/app_snackbar.dart';
 
 // ── Models ─────────────────────────────────────────────────────────────────
 
@@ -178,6 +180,145 @@ class ReceiptController extends GetxController {
   void removeFolder(String id) {
     allFolders.removeWhere((f) => f.id == id);
     _filterFolders();
+  }
+
+  Future<void> confirmAndDeleteFolder(FolderItem folder) async {
+    final confirmed = await Get.dialog<bool>(
+      Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56.r,
+                height: 56.r,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFEE2E2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.delete_forever_rounded,
+                  color: const Color(0xFFDC2626),
+                  size: 30.sp,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                'Delete Folder',
+                style: TextStyle(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF1E293B),
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                'Are you sure you want to delete "${folder.name}"? This action cannot be undone.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  color: const Color(0xFF64748B),
+                  height: 1.4,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Get.back(result: false),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Get.back(result: true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFDC2626),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                      ),
+                      child: Text(
+                        'Delete',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      barrierDismissible: true,
+    );
+
+    if (confirmed == true) {
+      await Future.delayed(const Duration(milliseconds: 100));
+      await deleteFolder(folder.id);
+    }
+  }
+
+  Future<void> deleteFolder(String folderId) async {
+    final String cleanId = folderId.replaceAll('#', '').trim();
+    if (cleanId.isEmpty) return;
+
+    try {
+      debugPrint('🚀 Deleting folder: folders/$cleanId');
+      final response = await ApiService.delete('folders/$cleanId');
+
+      final statusCode = response.statusCode ?? 0;
+      if (statusCode >= 200 && statusCode < 300) {
+        removeFolder(cleanId);
+        AppSnackbar.success(
+          title: 'Deleted',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Folder deleted successfully!',
+        );
+      } else {
+        AppSnackbar.error(
+          title: 'Delete Failed',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to delete folder.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ deleteFolder error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(
+        title: 'Error',
+        message: 'An error occurred while deleting the folder.',
+      );
+    }
   }
 }
 

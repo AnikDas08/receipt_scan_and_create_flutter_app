@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../../../../component/image/common_image.dart';
+import '../../../../../component/shimmer/common_shimmer.dart';
 import '../../../../../component/text/common_text.dart';
 import '../../../../../utils/constants/app_colors.dart';
 import '../../../../../utils/constants/app_icons.dart';
@@ -156,10 +157,11 @@ class ReceiptScreen extends StatelessWidget {
               Expanded(
                 child: Obx(() {
                   if (controller.isLoading.value) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: Color(0xFF008DFE),
-                      ),
+                    return ListView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.only(bottom: 90.h),
+                      itemCount: 6,
+                      itemBuilder: (_, __) => const FolderListShimmerCard(),
                     );
                   }
 
@@ -203,6 +205,8 @@ class ReceiptScreen extends StatelessWidget {
                         return FolderListCard(
                           folder: folder,
                           onTap: () => controller.onFolderTap(folder),
+                          onDelete: () =>
+                              controller.confirmAndDeleteFolder(folder),
                         );
                       },
                     ),

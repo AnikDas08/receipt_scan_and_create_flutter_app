@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../../../../config/api/api_end_point.dart';
 import '../../../../../../services/api/api_service.dart';
 import '../../../../../../utils/app_snackbar.dart';
 import '../../../../merchant/home/merchent_home_screen/presentation/controller/merchant_home_controller.dart';
+import '../../../../merchant/home/merchent_home_screen/presentation/controller/recent_activity_controller.dart';
 import 'merchant_receipt_controller.dart';
 
 class PurchaseItem {
@@ -99,6 +101,7 @@ class ReceiptDetailsController extends GetxController {
   final TextEditingController customerNameController = TextEditingController();
 
   final RxBool isSendingDraft = false.obs;
+  final RxBool isDeleting = false.obs;
 
   bool get isSent => status.value.toLowerCase() == 'sent';
   bool get isDraft => status.value.toLowerCase() == 'draft';
@@ -245,8 +248,7 @@ class ReceiptDetailsController extends GetxController {
       if (searchController.text.trim() != query) return;
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> body =
-            response.data is Map ? response.data : {};
+        final Map<String, dynamic> body = response.data;
         final List<dynamic> list = body['data'] is List ? body['data'] : [];
 
         searchResults.value = list
@@ -334,8 +336,7 @@ class ReceiptDetailsController extends GetxController {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        final Map<String, dynamic> body =
-            response.data is Map ? response.data : {};
+        final Map<String, dynamic> body = response.data;
         final Map<String, dynamic> data =
             body['data'] is Map ? body['data'] : {};
 
@@ -366,9 +367,153 @@ class ReceiptDetailsController extends GetxController {
     }
   }
 
-  void onPrintPdf() {
-    Get.snackbar('Print', 'Generating PDF...',
-        snackPosition: SnackPosition.BOTTOM);
+  Future<void> confirmDeleteReceipt(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: EdgeInsets.all(20.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 54.r,
+                height: 54.r,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFEE4E2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.delete_outline_rounded,
+                  color: const Color(0xFFD92D20),
+                  size: 28.sp,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                'Delete Receipt',
+                style: TextStyle(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF101828),
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                'Are you sure you want to delete this receipt? This action cannot be undone.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w400,
+                  color: const Color(0xFF667085),
+                  height: 1.4,
+                ),
+              ),
+              SizedBox(height: 20.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFD0D5DD)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF344054),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFD92D20),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        padding: EdgeInsets.symmetric(vertical: 12.h),
+                      ),
+                      child: Text(
+                        'Delete',
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed == true) {
+      await deleteReceipt();
+    }
+  }
+
+  Future<void> deleteReceipt() async {
+    if (isDeleting.value) return;
+
+    final String cleanId = rawReceiptId.replaceAll('#', '').trim();
+    if (cleanId.isEmpty) {
+      AppSnackbar.error(
+        title: 'Error',
+        message: 'Receipt ID is missing.',
+      );
+      return;
+    }
+
+    try {
+      isDeleting.value = true;
+      debugPrint('🚀 Deleting receipt: receipts/$cleanId');
+
+      final response = await ApiService.delete('receipts/$cleanId');
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        _refreshParentReceiptLists();
+        Get.back();
+        AppSnackbar.success(
+          title: 'Success',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Receipt deleted successfully!',
+        );
+      } else {
+        AppSnackbar.error(
+          title: 'Error',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to delete receipt.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ deleteReceipt error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(title: 'Error', message: e.toString());
+    } finally {
+      isDeleting.value = false;
+    }
   }
 
   // PATCH receipts/:id when sending draft
@@ -437,14 +582,32 @@ class ReceiptDetailsController extends GetxController {
   }
 
   void _refreshParentReceiptLists() {
+    final String cleanId = rawReceiptId.replaceAll('#', '').trim();
+
     if (Get.isRegistered<MerchantHomeController>()) {
       final homeCtrl = Get.find<MerchantHomeController>();
+      homeCtrl.recentActivities.removeWhere((item) {
+        final itemId = item.rawData?['_id']?.toString() ?? item.id;
+        return itemId == cleanId || item.id == cleanId;
+      });
       homeCtrl.fetchMerchantOverview();
       homeCtrl.fetchRecentActivities();
     }
     if (Get.isRegistered<MerchantReceiptController>()) {
       final receiptCtrl = Get.find<MerchantReceiptController>();
+      receiptCtrl.allItems.removeWhere((item) {
+        final itemId = item.rawData?['_id']?.toString() ?? item.id;
+        return itemId == cleanId || item.id == cleanId;
+      });
       receiptCtrl.fetchReceipts(isRefresh: true);
+    }
+    if (Get.isRegistered<RecentActivityController>()) {
+      final actCtrl = Get.find<RecentActivityController>();
+      actCtrl.allItems.removeWhere((item) {
+        final itemId = item.rawData?['_id']?.toString() ?? item.id;
+        return itemId == cleanId || item.id == cleanId;
+      });
+      actCtrl.fetchRecentActivities(isRefresh: true);
     }
   }
 

@@ -298,13 +298,13 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFEEF3F8),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 8,
+            color: Color(0x06000000),
+            blurRadius: 6,
             offset: Offset(0, 2),
           ),
         ],
@@ -321,7 +321,7 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF94A3B8),
+                  color: const Color(0xFF64748B),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -354,7 +354,7 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
             style: TextStyle(
               fontSize: 10.sp,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF94A3B8),
+              color: const Color(0xFF64748B),
               letterSpacing: 0.5,
             ),
           ),
@@ -363,7 +363,7 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(color: const Color(0xFFCBD5E1)),
             ),
             child: TextField(
               controller: model.nameController,
@@ -403,7 +403,7 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFF64748B),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -412,7 +412,7 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
                       ),
                       child: TextField(
                         controller: model.qtyController,
@@ -452,7 +452,7 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
                       style: TextStyle(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFF64748B),
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -461,7 +461,7 @@ class _EditItemsBottomSheetState extends State<EditItemsBottomSheet> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(10.r),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFCBD5E1)),
                       ),
                       child: TextField(
                         controller: model.priceController,

@@ -137,7 +137,7 @@ class _ViewAllCuratedScreenState extends State<ViewAllCuratedScreen> {
                                         SizedBox(height: 12.h),
                                         Text(
                                           controller.curatedOffers.isEmpty
-                                              ? 'No curated coupons available'
+                                              ? 'No Curated Coupons Available'
                                               : 'No coupons found',
                                           style: TextStyle(
                                             fontSize: 16.sp,
@@ -148,8 +148,9 @@ class _ViewAllCuratedScreenState extends State<ViewAllCuratedScreen> {
                                         SizedBox(height: 6.h),
                                         Text(
                                           controller.curatedOffers.isEmpty
-                                              ? 'Check back later for new offers'
+                                              ? 'Merchants create special coupons and discounts. When new merchant offers are posted, they will appear here.'
                                               : 'Try searching with a different keyword',
+                                          textAlign: TextAlign.center,
                                           style: TextStyle(
                                             fontSize: 12.sp,
                                             color: const Color(0xFF98A2B3),

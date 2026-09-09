@@ -6,6 +6,8 @@ import 'package:rizipt_receipt_app/features/user/receipt/presentation/container/
 import 'package:rizipt_receipt_app/services/api/api_service.dart';
 import 'package:rizipt_receipt_app/services/ocr/receipt_ocr_service.dart';
 import 'package:rizipt_receipt_app/utils/app_snackbar.dart';
+import '../../../../common/nav_bar/home_nav_controller.dart';
+import '../../../../common/nav_bar/nav_bar.dart';
 import '../../../receipt/presentation/container/folder_details_controller.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
 import '../widget/save_receipt_dialog.dart';
@@ -72,6 +74,7 @@ class ScannedDetailsController extends GetxController {
   final isExtractingAi = false.obs;
   final isSaved = false.obs;
   final isSaving = false.obs;
+  final isDeleting = false.obs;
 
   late final TextEditingController receiptTitleController;
   late final TextEditingController folderNameController;
@@ -114,6 +117,7 @@ class ScannedDetailsController extends GetxController {
     totalPaid.value = 0.0;
     isSaved.value = false;
     isSaving.value = false;
+    isDeleting.value = false;
     receiptTitleController.text = '';
     folderNameController.text = '';
   }
@@ -770,9 +774,12 @@ class ScannedDetailsController extends GetxController {
           Get.find<FolderDetailsController>().fetchReceiptsByFolder();
         }
 
-        // Return from ScannedDetailsScreen
+        // Return cleanly to Home Screen
+        if (Get.isRegistered<HomeNavController>()) {
+          Get.find<HomeNavController>().changeIndex(0);
+        }
         await Future.delayed(const Duration(milliseconds: 300));
-        Get.back();
+        Get.offAll(() => HomeNavScreen(initialIndex: 0));
       } else {
         AppSnackbar.error(
           title: 'Error',
@@ -790,6 +797,186 @@ class ScannedDetailsController extends GetxController {
       );
     } finally {
       isSaving.value = false;
+    }
+  }
+
+  // ── Delete Receipt ──────────────────────────────────────────────────────────
+
+  Future<void> confirmAndDeleteReceipt() async {
+    final confirmed = await Get.dialog<bool>(
+      Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFEE2E2),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.delete_forever_rounded,
+                  color: Color(0xFFDC2626),
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Delete Receipt',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1E293B),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Are you sure you want to delete this receipt? This action cannot be undone.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF64748B),
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Get.back(result: false),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: Color(0xFFCBD5E1)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Get.back(result: true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFDC2626),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: const Text(
+                        'Delete',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed == true) {
+      // Small pause to allow dialog transition to settle before deleting
+      await Future.delayed(const Duration(milliseconds: 100));
+      await deleteReceipt();
+    }
+  }
+
+  Future<void> deleteReceipt() async {
+    final String cleanId = receiptId.value.replaceAll('#', '').trim();
+    if (cleanId.isEmpty) return;
+
+    try {
+      isDeleting.value = true;
+
+      debugPrint('🚀 Deleting receipt: receipts/$cleanId');
+      final response = await ApiService.delete('receipts/$cleanId');
+
+      final statusCode = response.statusCode ?? 0;
+      if (statusCode >= 200 && statusCode < 300) {
+        final successMsg = response.message.isNotEmpty
+            ? response.message
+            : 'Receipt deleted successfully!';
+
+        // 1. Real-time update lists
+        if (Get.isRegistered<HomeController>()) {
+          final homeCtrl = Get.find<HomeController>();
+          homeCtrl.recentArchives.removeWhere((a) => a.id == cleanId);
+          homeCtrl.update();
+          homeCtrl.fetchRecentArchives();
+          homeCtrl.fetchUserOverview();
+        }
+
+        if (Get.isRegistered<FolderDetailsController>()) {
+          final folderCtrl = Get.find<FolderDetailsController>();
+          folderCtrl.allArchives.removeWhere((a) => a.id == cleanId);
+          folderCtrl.filteredArchives.removeWhere((a) => a.id == cleanId);
+          folderCtrl.fetchReceiptsByFolder();
+        }
+
+        if (Get.isRegistered<ReceiptController>()) {
+          Get.find<ReceiptController>().fetchFolders();
+        }
+
+        // 2. Pop ScannedDetailsScreen reliably to return to previous screen
+        if (Get.key.currentState?.canPop() ?? false) {
+          Get.key.currentState?.pop('deleted');
+        } else if (Navigator.of(Get.context!).canPop()) {
+          Navigator.of(Get.context!).pop('deleted');
+        } else {
+          if (Get.isRegistered<HomeNavController>()) {
+            Get.find<HomeNavController>().changeIndex(0);
+          }
+          Get.offAll(() => HomeNavScreen(initialIndex: 0));
+        }
+
+        // 3. Show success snackbar on the destination screen
+        await Future.delayed(const Duration(milliseconds: 150));
+        AppSnackbar.success(
+          title: 'Deleted',
+          message: successMsg,
+        );
+      } else {
+        AppSnackbar.error(
+          title: 'Delete Failed',
+          message: response.message.isNotEmpty
+              ? response.message
+              : 'Failed to delete receipt.',
+        );
+      }
+    } catch (e, s) {
+      debugPrint('❌ deleteReceipt error: $e');
+      debugPrintStack(stackTrace: s);
+      AppSnackbar.error(
+        title: 'Error',
+        message: 'An error occurred while deleting the receipt.',
+      );
+    } finally {
+      isDeleting.value = false;
     }
   }
 }

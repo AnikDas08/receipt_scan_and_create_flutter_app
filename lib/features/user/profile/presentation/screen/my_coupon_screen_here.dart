@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -8,7 +5,6 @@ import 'package:rizipt_receipt_app/component/appbar/common_app_bar_screen.dart';
 import 'package:rizipt_receipt_app/component/image/common_image.dart';
 import 'package:rizipt_receipt_app/component/shimmer/common_shimmer.dart';
 import 'package:rizipt_receipt_app/features/user/profile/presentation/controller/my_coupon_controller.dart';
-import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 
 class MyCouponScreen extends StatelessWidget {
   const MyCouponScreen({super.key});
@@ -44,11 +40,11 @@ class MyCouponScreen extends StatelessWidget {
                   hintText: 'Search here...',
                   hintStyle: TextStyle(
                     fontSize: 14.sp,
-                    color: const Color(0xff6A7282),
+                    color: const Color(0xFF99A1AF),
                   ),
                   prefixIcon: const Icon(
                     Icons.search_rounded,
-                    color: Color(0xff6A7282),
+                    color: Color(0xFF99A1AF),
                     size: 20,
                   ),
                   border: OutlineInputBorder(
@@ -64,7 +60,12 @@ class MyCouponScreen extends StatelessWidget {
               child: Obx(
                 () {
                   if (controller.isLoading.value) {
-                    return const SizedBox.shrink();
+                    return ListView.builder(
+                      itemCount: 6,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.only(bottom: 20.h),
+                      itemBuilder: (_, __) => const MyCouponShimmerCard(),
+                    );
                   }
 
                   if (controller.filteredRedeems.isEmpty) {
@@ -98,7 +99,14 @@ class MyCouponScreen extends StatelessWidget {
                     padding: EdgeInsets.only(bottom: 20.h),
                     itemBuilder: (context, index) {
                       if (index == controller.filteredRedeems.length) {
-                        return const SizedBox.shrink();
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 12.0),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: Color(0xFF0094DA),
+                            ),
+                          ),
+                        );
                       }
 
                       final item = controller.filteredRedeems[index];

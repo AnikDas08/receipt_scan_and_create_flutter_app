@@ -103,7 +103,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
 
       return Positioned.fill(
         child: Container(
-          color: Colors.black.withOpacity(0.50),
+          color: Colors.black.withValues(alpha: 0.50),
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: SingleChildScrollView(
@@ -116,7 +116,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                   borderRadius: BorderRadius.circular(20.r),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.20),
+                      color: Colors.black.withValues(alpha: 0.20),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -657,7 +657,7 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
                       border: Border.all(color: const Color(0xFFE4E7EC)),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -849,19 +849,21 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
         ],
       ),
       child: SafeArea(
-        child: _c.isSent ? _buildSentBottomBar() : _buildDraftBottomBar(),
+        child: _c.isSent
+            ? _buildSentBottomBar(context)
+            : _buildDraftBottomBar(context),
       ),
     );
   }
 
-  Widget _buildSentBottomBar() {
+  Widget _buildSentBottomBar(BuildContext context) {
     return Row(
       children: [
         Expanded(
@@ -895,26 +897,41 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
         ),
         Container(width: 1, height: 40, color: const Color(0xFFE4E7EC)),
         Expanded(
-          child: InkWell(
-            onTap: _c.onPrintPdf,
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 16.h),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.print_outlined,
-                    color: Color(0xFF667085),
-                    size: 22,
-                  ),
-                  SizedBox(height: 4.h),
-                  const AppText(
-                    text: 'PRINT PDF',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF667085),
-                  ),
-                ],
+          child: Obx(
+            () => InkWell(
+              onTap: _c.isDeleting.value
+                  ? null
+                  : () => _c.confirmDeleteReceipt(context),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 16.h),
+                child: _c.isDeleting.value
+                    ? Center(
+                        child: SizedBox(
+                          width: 20.w,
+                          height: 20.h,
+                          child: const CircularProgressIndicator(
+                            color: Color(0xFFD92D20),
+                            strokeWidth: 2,
+                          ),
+                        ),
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.delete_outline_rounded,
+                            color: Color(0xFFD92D20),
+                            size: 22,
+                          ),
+                          SizedBox(height: 4.h),
+                          const AppText(
+                            text: 'DELETE RECEIPT',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFD92D20),
+                          ),
+                        ],
+                      ),
               ),
             ),
           ),
@@ -923,57 +940,96 @@ class _ReceiptDetailsScreenState extends State<ReceiptDetailsScreen> {
     );
   }
 
-  Widget _buildDraftBottomBar() {
+  Widget _buildDraftBottomBar(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      child: GestureDetector(
-        onTap: _c.onSendDraft,
-        child: Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 15.h),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF008DFE), Color(0xFF00D2FB)],
-            ),
-            borderRadius: BorderRadius.circular(50.r),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0094DA).withOpacity(0.3),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Obx(
-            () => _c.isSendingDraft.value
-                ? Center(
-                    child: Platform.isIOS
-                        ? const CupertinoActivityIndicator(color: Colors.white)
-                        : const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const AppText(
-                        text: 'Send Receipt',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
+      child: Row(
+        children: [
+          // Delete Draft button
+          Obx(
+            () => InkWell(
+              onTap: _c.isDeleting.value
+                  ? null
+                  : () => _c.confirmDeleteReceipt(context),
+              borderRadius: BorderRadius.circular(14.r),
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEE4E2),
+                  borderRadius: BorderRadius.circular(14.r),
+                  border: Border.all(color: const Color(0xFFFDA29B)),
+                ),
+                child: _c.isDeleting.value
+                    ? SizedBox(
+                        width: 20.r,
+                        height: 20.r,
+                        child: const CircularProgressIndicator(
+                          color: Color(0xFFD92D20),
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Icon(
+                        Icons.delete_outline_rounded,
+                        color: const Color(0xFFD92D20),
+                        size: 22.sp,
                       ),
-                      SizedBox(width: 8.w),
-                      const Icon(Icons.send, color: Colors.white, size: 16),
-                    ],
-                  ),
+              ),
+            ),
           ),
-        ),
+          SizedBox(width: 10.w),
+          // Send Receipt Button
+          Expanded(
+            child: GestureDetector(
+              onTap: _c.onSendDraft,
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 15.h),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF008DFE), Color(0xFF00D2FB)],
+                  ),
+                  borderRadius: BorderRadius.circular(50.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0094DA).withValues(alpha: 0.3),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                alignment: Alignment.center,
+                child: Obx(
+                  () => _c.isSendingDraft.value
+                      ? Center(
+                          child: Platform.isIOS
+                              ? const CupertinoActivityIndicator(
+                                  color: Colors.white)
+                              : const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const AppText(
+                              text: 'Send Receipt',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 8.w),
+                            const Icon(Icons.send, color: Colors.white, size: 16),
+                          ],
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

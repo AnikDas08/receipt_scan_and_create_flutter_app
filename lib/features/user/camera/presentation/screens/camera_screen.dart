@@ -6,6 +6,7 @@ import 'package:rizipt_receipt_app/component/image/common_image.dart';
 import 'package:rizipt_receipt_app/features/user/camera/presentation/controller/camera_controller.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_colors.dart';
 import 'package:rizipt_receipt_app/utils/constants/app_icons.dart';
+import '../../../../../component/shimmer/common_shimmer.dart';
 import '../../../../../component/text/common_text.dart';
 import '../../../../notifications/presentation/screen/notifications_screen.dart';
 import '../../../home/presentation/controller/user_home_controller.dart';
@@ -341,6 +342,17 @@ class CameraScreen extends StatelessWidget {
                 GetBuilder<HomeController>(
                   init: HomeController(),
                   builder: (homeController) {
+                    if (homeController.isArchivesLoading) {
+                      return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Column(
+                          children: List.generate(
+                            3,
+                            (_) => const RecentArchiveShimmerCard(),
+                          ),
+                        ),
+                      );
+                    }
                     if (homeController.recentArchives.isEmpty) {
                       return Padding(
                         padding: EdgeInsets.symmetric(

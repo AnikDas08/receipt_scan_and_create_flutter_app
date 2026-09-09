@@ -28,7 +28,7 @@ class HomeScreen extends StatelessWidget {
         init: HomeController(),
         builder: (controller) {
           return SingleChildScrollView(
-            physics: ClampingScrollPhysics(),
+            physics: const ClampingScrollPhysics(),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -285,6 +285,58 @@ class HomeScreen extends StatelessWidget {
                             },
                           ),
                         )
+                      else if (controller.curatedOffers.isEmpty)
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 18.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(color: const Color(0xFFE4E7EC)),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 42.r,
+                                height: 42.r,
+                                decoration: BoxDecoration(
+                                  color:
+                                      const Color(0xFF0094DA).withOpacity(0.08),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.local_offer_outlined,
+                                  color: Color(0xFF0094DA),
+                                  size: 22,
+                                ),
+                              ),
+                              SizedBox(height: 10.h),
+                              Text(
+                                "No Curated Coupons Available",
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF101828),
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                "Merchants create special coupons and discounts. When new merchant offers are posted, they will appear here.",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w400,
+                                  color: const Color(0xFF667085),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
                       else
                         SizedBox(
                           height: 175.h,
@@ -323,27 +375,62 @@ class HomeScreen extends StatelessWidget {
 
                       // ── Recent Archives vertical list ────────────
                       if (controller.isArchivesLoading)
-                        Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24.h),
-                          child: Center(
-                            child: Platform.isIOS
-                                ? const CupertinoActivityIndicator(radius: 14)
-                                : const CircularProgressIndicator(
-                                    color: AppColors.primaryColor,
-                                  ),
+                        Column(
+                          children: List.generate(
+                            4,
+                            (_) => const RecentArchiveShimmerCard(),
                           ),
                         )
                       else if (controller.recentArchives.isEmpty)
-                        Padding(
-                          padding: EdgeInsets.symmetric(vertical: 24.h),
-                          child: Center(
-                            child: Text(
-                              "No recent archives",
-                              style: TextStyle(
-                                fontSize: 14.sp,
-                                color: Colors.grey,
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 18.h,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(color: const Color(0xFFE4E7EC)),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                width: 42.r,
+                                height: 42.r,
+                                decoration: BoxDecoration(
+                                  color:
+                                      const Color(0xFF0094DA).withOpacity(0.08),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.receipt_long_outlined,
+                                  color: Color(0xFF0094DA),
+                                  size: 22,
+                                ),
                               ),
-                            ),
+                              SizedBox(height: 10.h),
+                              Text(
+                                "No Receipt Archives",
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF101828),
+                                ),
+                              ),
+                              SizedBox(height: 4.h),
+                              Text(
+                                "You haven't scanned or archived any receipts yet. Tap the camera button below to scan a receipt and it will appear here.",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w400,
+                                  color: const Color(0xFF667085),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
                           ),
                         )
                       else

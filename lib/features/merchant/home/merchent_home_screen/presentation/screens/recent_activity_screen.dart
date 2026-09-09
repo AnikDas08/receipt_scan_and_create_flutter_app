@@ -1,4 +1,5 @@
 import 'package:rizipt_receipt_app/component/appbar/common_app_bar.dart';
+import 'package:rizipt_receipt_app/component/shimmer/common_shimmer.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -56,18 +57,84 @@ class _RecentActivityScreenState extends State<RecentActivityScreen> {
             Expanded(
               child: Obx(() {
                 if (_c.isLoading.value) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF0094DA)),
+                  return ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding:
+                        EdgeInsets.only(left: 16.w, right: 16.w, bottom: 20.h),
+                    itemCount: 6,
+                    itemBuilder: (_, __) => const RecentActivityShimmerCard(),
                   );
                 }
                 final items = _c.filteredItems;
                 if (items.isEmpty) {
+                  final bool isSearching =
+                      _c.searchQuery.value.trim().isNotEmpty;
                   return Center(
-                    child: Text(
-                      'No results found',
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: const Color(0xFF98A2B3),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20.w,
+                          vertical: 24.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16.r),
+                          border: Border.all(color: const Color(0xFFE4E7EC)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 52.r,
+                              height: 52.r,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0094DA).withOpacity(0.08),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isSearching
+                                    ? Icons.search_off_rounded
+                                    : Icons.receipt_long_outlined,
+                                size: 26.sp,
+                                color: const Color(0xFF0094DA),
+                              ),
+                            ),
+                            SizedBox(height: 12.h),
+                            Text(
+                              isSearching
+                                  ? 'No results found'
+                                  : 'No Recent Activity',
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFF101828),
+                              ),
+                            ),
+                            SizedBox(height: 6.h),
+                            Text(
+                              isSearching
+                                  ? 'Try searching with a different customer name or receipt number.'
+                                  : 'You haven’t created or issued any receipts yet. New transactions will appear here once generated.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w400,
+                                color: const Color(0xFF667085),
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
@@ -100,40 +167,7 @@ class _RecentActivityScreenState extends State<RecentActivityScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // AppBar
-  // ─────────────────────────────────────────────────────────────────────────
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: const Color(0xFFF2F6FB),
-      elevation: 0,
-      centerTitle: true,
-      leading: GestureDetector(
-        onTap: () => Get.back(),
-        child: Container(
-          margin: EdgeInsets.only(left: 16.w),
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE4E7EC), width: 1),
-          ),
-          child: const Icon(Icons.chevron_left,
-              color: Color(0xFF344054), size: 22),
-        ),
-      ),
-      leadingWidth: 60.w,
-      title: const Text(
-        'Recent Activity',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: Color(0xFF101828),
-        ),
-      ),
-    );
-  }
+
 
   // ─────────────────────────────────────────────────────────────────────────
   // Tab bar — All Receipts | Sent | Draft
