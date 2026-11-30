@@ -28,7 +28,6 @@ class SettingController extends GetxController {
       return;
     }
 
-    return;
     try {
       _setLoading(true);
 

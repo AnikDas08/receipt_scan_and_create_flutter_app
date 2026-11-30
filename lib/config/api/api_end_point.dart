@@ -1,7 +1,12 @@
 class ApiEndPoint {
-  static const baseUrl = 'https://rahad5001.naimulhassan.me/api/v1/';
-  static const imageUrl = 'https://rahad5001.naimulhassan.me';
-  static const socketUrl = 'https://rahad5001.naimulhassan.me';
+  // static const baseUrl = 'https://rahad5001.naimulhassan.me/api/v1/';
+  // static const imageUrl = 'https://rahad5001.naimulhassan.me';
+  // static const socketUrl = 'https://rahad5001.naimulhassan.me';
+  // static const refreshToken = 'auth/refresh-token';
+
+  static const baseUrl = 'https://api.rizipt.com/api/v1/';
+  static const imageUrl = 'https://api.rizipt.com';
+  static const socketUrl = 'https://api.rizipt.com';
   static const refreshToken = 'auth/refresh-token';
 
   static const signUp = 'users/create-user';
