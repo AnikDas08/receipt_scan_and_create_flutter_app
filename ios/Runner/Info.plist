@@ -74,5 +74,9 @@
 	<string>This app needs permission to save processed receipt images to your photo library.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs location access to automatically detect your location for account registration.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app may initialize camera audio hardware when capturing receipt photos.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
