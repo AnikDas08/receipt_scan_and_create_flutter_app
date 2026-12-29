@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../../../config/api/api_end_point.dart';
 import '../../../../../../services/api/api_service.dart';
 import '../../../../../../utils/app_snackbar.dart';
+import '../../../../../../utils/helpers/validation.dart';
 import '../widget/success_popup.dart';
 
 class ChangePasswordController extends GetxController {
@@ -27,6 +28,12 @@ class ChangePasswordController extends GetxController {
     if (newPass.isEmpty) {
       AppSnackbar.error(
           title: 'Error', message: 'Please enter your new password');
+      return;
+    }
+    if (!PasswordRules.isStrong(newPass)) {
+      AppSnackbar.error(
+          title: 'Weak Password',
+          message: 'Your new password does not meet all the requirements.');
       return;
     }
     if (confirmPass.isEmpty) {

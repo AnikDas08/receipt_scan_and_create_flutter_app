@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../../../utils/extensions/extension.dart';
 import '../../../../../../component/button/common_button.dart';
+import '../../../../../../component/password/password_requirements.dart';
 import '../../../../../../component/text/common_text.dart';
 import '../../../../../../component/text_field/common_text_field.dart';
 import '../../../../../../utils/helpers/validation.dart';
@@ -152,7 +153,10 @@ class ChangePasswordScreen extends StatelessWidget {
                                 size: 18,
                                 color: Colors.grey,
                               ),
-                              //validator: AppValidation.password,
+                              validator: AppValidation.strongPassword,
+                            ),
+                            PasswordRequirements(
+                              controller: controller.newPasswordController,
                             ),
                             SizedBox(height: 12.h,),
 
@@ -184,11 +188,11 @@ class ChangePasswordScreen extends StatelessWidget {
                                 size: 18,
                                 color: Colors.grey,
                               ),
-                              // validator: (value) =>
-                              //     AppValidation.confirmPassword(
-                              //       value,
-                              //       controller.newPasswordController,
-                              //     ),
+                              validator: (value) =>
+                                  AppValidation.confirmPassword(
+                                    value,
+                                    controller.newPasswordController,
+                                  ),
                             ),
                           ],
                         ),

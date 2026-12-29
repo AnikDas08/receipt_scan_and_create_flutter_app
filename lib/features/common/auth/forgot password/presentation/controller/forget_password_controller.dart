@@ -22,11 +22,12 @@ class ForgetPasswordController extends GetxController {
   final ApiClient apiClient = DioApiClient();
 
   void setValue() {
-    if (kDebugMode) return;
+    // Test values only for debug builds. Never prefill in release.
+    if (!kDebugMode) return;
     emailController.text = 'developernaimul00@gmail.com';
     otp = '123456';
-    passwordController.text = 'hello123';
-    confirmPasswordController.text = 'hello123';
+    passwordController.text = 'Hello@123';
+    confirmPasswordController.text = 'Hello@123';
   }
 
   bool isLoading = false;

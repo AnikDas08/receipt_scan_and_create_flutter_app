@@ -73,6 +73,8 @@ class AppString {
   static const String enterValidEmail = 'Enter valid email';
   static const String passwordMustBeeEightCharacters =
       'Password must be 8 characters & contain both alphabets and numerics';
+  static const String passwordNotStrong =
+      'Password does not meet all the requirements below';
   static const String thePasswordDoesNotMatch = 'The password does not match';
   static const String startServer = 'Please, start the Server';
   static const String unknownError = 'Unknown Error';

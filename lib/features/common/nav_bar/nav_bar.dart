@@ -16,6 +16,10 @@ import '../../user/camera/presentation/screens/camera_screen.dart';
 class HomeNavScreen extends StatelessWidget {
   final int? initialIndex;
 
+  /// Icon + label colour for tabs that are not selected (both roles).
+  /// Dark charcoal, near black, instead of light grey.
+  static const Color _unselectedColor = AppColors.textColor; // 0xff333333
+
   HomeNavScreen({super.key, this.initialIndex});
 
   // ── Personal tabs ──────────────────────────────────────────────────────
@@ -130,7 +134,7 @@ class HomeNavScreen extends StatelessWidget {
           Icon(
             icon,
             size: isSelected ? 26 : 24,
-            color: isSelected ? AppColors.primaryColor : const Color(0xffC3C3C3),
+            color: isSelected ? AppColors.primaryColor : _unselectedColor,
           ),
           const SizedBox(height: 2),
           Text(
@@ -138,7 +142,7 @@ class HomeNavScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.sp,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-              color: isSelected ? AppColors.primaryColor : const Color(0xffC3C3C3),
+              color: isSelected ? AppColors.primaryColor : _unselectedColor,
             ),
           ),
           const SizedBox(height: 6),

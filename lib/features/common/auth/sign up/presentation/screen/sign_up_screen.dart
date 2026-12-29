@@ -26,7 +26,11 @@ class SignUpScreen extends StatelessWidget {
       body: GetBuilder<SignUpController>(
         init: Get.put(SignUpController()),
         builder: (controller) {
-          return SingleChildScrollView(
+          // top: false → blue header still draws behind the status bar.
+          // bottom: true → content stays above the Android navigation bar.
+          return SafeArea(
+            top: false,
+            child: SingleChildScrollView(
             child: Form(
               key: _formKey,
               child: Column(
@@ -165,6 +169,7 @@ class SignUpScreen extends StatelessWidget {
                   const SizedBox(height: 30),
                 ],
               ),
+            ),
             ),
           );
         },

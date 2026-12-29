@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:rizipt_receipt_app/config/route/app_routes.dart';
 import 'package:rizipt_receipt_app/utils/app_snackbar.dart';
 import '../../../../../../component/button/common_button.dart';
+import '../../../../../../component/password/password_requirements.dart';
 import '../../../../../../component/text/common_text.dart';
 import '../../../../../../component/text_field/common_text_field.dart';
 import '../../../../../../utils/constants/app_colors.dart';
@@ -135,9 +136,12 @@ class CreatePassword extends StatelessWidget {
                                 color: Color(0xFF6A7282),
                                 size: 18,
                               ),
-                              validator: AppValidation.password,
+                              validator: AppValidation.strongPassword,
                               paddingVertical: 12,
                               paddingHorizontal: 16,
+                            ),
+                            PasswordRequirements(
+                              controller: controller.passwordController,
                             ),
                             const SizedBox(height: 16),
                             const AppText(

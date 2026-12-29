@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/src/simple/get_state.dart';
+import '../../../../../../component/password/password_requirements.dart';
 import '../../../../../../component/text/common_text.dart';
 import '../../../../../../component/text_field/common_text_field.dart';
 import '../../../../../../utils/constants/app_colors.dart';
@@ -174,13 +175,14 @@ class SignUpAllField extends StatelessWidget {
             size: 18,
           ),
           hintText: AppString.password,
-          validator: AppValidation.password,
+          validator: AppValidation.strongPassword,
           paddingVertical: 12,
           onChanged: (value) {
             controller.signUpEntity.password = value;
           },
           paddingHorizontal: 16,
         ),
+        PasswordRequirements(controller: controller.passwordController),
 
         /// User Confirm Password here
         const AppText(
